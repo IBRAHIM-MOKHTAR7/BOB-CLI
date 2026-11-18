@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320" width="500" height="320" fill="none">
+  <defs>
+    <linearGradient id="glowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#06b6d4" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#18181b" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0.95"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Ambient background glow circles -->
+  <circle cx="250" cy="160" r="110" fill="url(#glowGrad)" opacity="0.18" filter="url(#glow)"/>
+  <circle cx="160" cy="120" r="70" fill="#6366f1" opacity="0.15" filter="url(#glow)"/>
+  <circle cx="340" cy="200" r="80" fill="#06b6d4" opacity="0.15" filter="url(#glow)"/>
+
+  <!-- Tech Grid Lines -->
+  <path d="M50 160 H450 M250 30 V290" stroke="#27272a" stroke-width="1" stroke-dasharray="4 4"/>
+  <circle cx="250" cy="160" r="130" stroke="#3f3f46" stroke-width="1" stroke-dasharray="6 6" opacity="0.4"/>
+  <circle cx="250" cy="160" r="90" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="8 4" opacity="0.6"/>
+
+  <!-- Main Terminal / Auth Box -->
+  <rect x="130" y="60" width="240" height="180" rx="16" fill="url(#cardGrad)" stroke="#3f3f46" stroke-width="1.5"/>
+  <rect x="130" y="60" width="240" height="36" rx="16" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
+  <!-- Hide bottom border radius for header -->
+  <rect x="130" y="80" width="240" height="16" fill="#18181b"/>
+
+  <!-- Window controls -->
+  <circle cx="152" cy="78" r="4.5" fill="#ef4444" opacity="0.8"/>
+  <circle cx="168" cy="78" r="4.5" fill="#eab308" opacity="0.8"/>
+  <circle cx="184" cy="78" r="4.5" fill="#22c55e" opacity="0.8"/>
+  <text x="250" y="82" text-anchor="middle" font-family="monospace" font-size="10" fill="#a1a1aa" font-weight="600">BOB // AUTH-FLOW</text>
+
+  <!-- Central Hologram Shield / Key Icon -->
+  <g transform="translate(250, 160)">
+    <!-- Rotating Pulse Rings -->
+    <circle cx="0" cy="0" r="42" fill="#09090b" stroke="url(#glowGrad)" stroke-width="2"/>
+    <circle cx="0" cy="0" r="32" fill="#18181b" stroke="#6366f1" stroke-width="1" stroke-dasharray="3 3"/>
+    
+    <!-- Shield Icon -->
+    <path d="M0 -18 L16 -10 V6 C16 16 0 22 0 22 C0 22 -16 16 -16 6 V-10 Z" fill="#6366f1" fill-opacity="0.2" stroke="#818cf8" stroke-width="2" stroke-linejoin="round"/>
+    <!-- Keyhole / Check -->
+    <circle cx="0" cy="-2" r="3.5" fill="#06b6d4"/>
+    <path d="M-2 0 H2 L3 8 H-3 Z" fill="#06b6d4"/>
+  </g>
+
+  <!-- Code elements on the sides -->
+  <!-- Left Side Badges -->
+  <g transform="translate(70, 100)">
+    <rect width="90" height="30" rx="8" fill="#18181b" stroke="#3f3f46" stroke-width="1"/>
+    <circle cx="15" cy="15" r="4" fill="#22c55e"/>
+    <text x="26" y="19" font-family="monospace" font-size="9" fill="#a1a1aa">CLI READY</text>
+  </g>
+  <g transform="translate(50, 190)">
+    <rect width="110" height="30" rx="8" fill="#18181b" stroke="#3f3f46" stroke-width="1"/>
+    <text x="14" y="19" font-family="monospace" font-size="9" fill="#06b6d4">&gt; bob login</text>
+  </g>
+
+  <!-- Right Side Badges -->
+  <g transform="translate(340, 100)">
+    <rect width="105" height="30" rx="8" fill="#18181b" stroke="#3f3f46" stroke-width="1"/>
+    <circle cx="15" cy="15" r="4" fill="#6366f1"/>
+    <text x="26" y="19" font-family="monospace" font-size="9" fill="#a1a1aa">DEVICE FLOW</text>
+  </g>
+  <g transform="translate(345, 190)">
+    <rect width="100" height="30" rx="8" fill="#18181b" stroke="#3f3f46" stroke-width="1"/>
+    <text x="14" y="19" font-family="monospace" font-size="9" fill="#22c55e">✓ SECURED</text>
+  </g>
+
+  <!-- Floating Sparkles -->
+  <path d="M120 50 L122 56 L128 58 L122 60 L120 66 L118 60 L112 58 L118 56 Z" fill="#06b6d4"/>
+  <path d="M380 50 L382 56 L388 58 L382 60 L380 66 L378 60 L372 58 L378 56 Z" fill="#818cf8"/>
+  <path d="M250 270 L251.5 274.5 L256 276 L251.5 277.5 L250 282 L248.5 277.5 L244 276 L248.5 274.5 Z" fill="#a855f7"/>
+</svg>

@@ -1,0 +1,39 @@
+# ملف Render Blueprint لخدمة API الخاصة بـ BOB CLI.
+# استخدمه من لوحة Render عبر New + > Blueprint، أو أنشئ الخدمة يدويًا
+# واتبع الخطوات في DEPLOY.md. القيم السرية تُطلب عند الإنشاء ولا تُكتب هنا.
+services:
+  - type: web
+    name: bob-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # بيئة الإنتاج تُفعّل التحقق الصارم من الأسرار وCORS.
+      - key: NODE_ENV
+        value: production
+      # رابط قاعدة بيانات Neon/Postgres الكامل مع sslmode=verify-full.
+      - key: DATABASE_URL
+        sync: false
+      # رابط خدمة Render العامة، مثل https://bob-api.onrender.com
+      - key: BETTER_AUTH_URL
+        sync: false
+      # سر عشوائي طويل (32 حرفًا على الأقل) لتوقيع الجلسات.
+      - key: BETTER_AUTH_SECRET
+        sync: false
+      # بيانات تطبيق GitHub OAuth مع تفعيل Device Flow.
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      # رابط تطبيق Vercel، مثل https://bob-app.vercel.app
+      - key: CLIENT_APP_URL
+        sync: false
+      # أصول إضافية اختيارية لمعاينات Vercel أو النطاقات الفرعية.
+      - key: EXTRA_TRUSTED_ORIGINS
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false

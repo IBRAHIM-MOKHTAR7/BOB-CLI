@@ -1,0 +1,138 @@
+// ملف مخطط قاعدة البيانات (Prisma schema) لمشروع BOB-CLI.
+// يحدد هذا الملف نوع قاعدة البيانات (PostgreSQL) ونماذج البيانات التي يعتمد عليها
+// الخادم: حسابات المستخدمين وجلسات المصادقة والمحادثات ورسائلها. ومن هذا الملف
+// يولّد Prisma Client الذي يستخدمه الخادم للوصول إلى قاعدة البيانات.
+// لمزيد من المعلومات حول الصيغة: https://pris.ly/d/prisma-schema
+//
+// هل تبحث عن تسريع الاستعلامات أو التوسع بسهولة مع الدوال السحابية أو Edge؟
+// جرّب Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+// مولّد Prisma Client: ينتج العميل البرمجي (prisma-client-js) المستخدم للوصول إلى قاعدة البيانات.
+generator client {
+  provider = "prisma-client-js"
+
+}
+
+// مصدر البيانات: قاعدة PostgreSQL التي يتصل بها التطبيق.
+datasource db {
+  provider = "postgresql"
+}
+
+// نموذج المستخدم: يمثل حساباً مسجّلاً، ويجمع جلسات الدخول والحسابات الخارجية والمحادثات.
+model User {
+  id            String    @id // المعرّف الفريد للمستخدم
+  name          String // الاسم الظاهر للمستخدم
+  email         String // البريد الإلكتروني
+  emailVerified Boolean   @default(false) // هل تم التحقق من البريد الإلكتروني؟
+  image         String? // رابط صورة الملف الشخصي (اختياري)
+  createdAt     DateTime  @default(now()) // تاريخ إنشاء الحساب
+  updatedAt     DateTime  @default(now()) @updatedAt // تاريخ آخر تحديث للحساب
+  sessions      Session[] // علاقة: جلسات الدخول الخاصة بالمستخدم
+  accounts      Account[] // علاقة: حسابات مزوّدي الهوية (OAuth) المرتبطة بالمستخدم
+
+  conversation Conversation[] // علاقة: محادثات المستخدم
+
+  @@unique([email]) // قيد تفرد: لا يمكن تكرار البريد الإلكتروني
+  @@map("user") // اسم الجدول الفعلي في قاعدة البيانات
+}
+
+// نموذج الجلسة: يمثل جلسة دخول نشطة لمستخدم، ويُستخدم للتحقق من الهوية في الطلبات.
+model Session {
+  id        String   @id // المعرّف الفريد للجلسة
+  expiresAt DateTime // وقت انتهاء صلاحية الجلسة
+  token     String // رمز الجلسة السري
+  createdAt DateTime @default(now()) // تاريخ إنشاء الجلسة
+  updatedAt DateTime @updatedAt // تاريخ آخر تحديث
+  ipAddress String? // عنوان IP الذي أُنشئت منه الجلسة
+  userAgent String? // معلومات متصفح/عميل المستخدم
+  userId    String // معرّف المستخدم صاحب الجلسة
+  // علاقة: الجلسة تنتمي إلى مستخدم واحد، وتُحذف تلقائياً عند حذف المستخدم
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token]) // قيد تفرد: رمز الجلسة فريد
+  @@map("session") // اسم الجدول الفعلي
+  @@index([userId]) // فهرس لتسريع البحث عن جلسات المستخدم
+}
+
+// نموذج الحساب: يمثل حساب مزوّد هوية خارجي (مثل OAuth) مرتبطاً بمستخدم.
+model Account {
+  id                    String    @id // المعرّف الفريد للحساب
+  accountId             String // معرّف الحساب لدى المزوّد الخارجي
+  providerId            String // معرّف المزوّد (مثل github أو google)
+  userId                String // معرّف المستخدم المرتبط
+  // علاقة: الحساب ينتمي إلى مستخدم واحد، ويُحذف تلقائياً عند حذف المستخدم
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String? // رمز الوصول الصادر من المزوّد
+  refreshToken          String? // رمز تحديث الوصول
+  idToken               String? // رمز الهوية (OpenID Connect)
+  accessTokenExpiresAt  DateTime? // وقت انتهاء صلاحية رمز الوصول
+  refreshTokenExpiresAt DateTime? // وقت انتهاء صلاحية رمز التحديث
+  scope                 String? // الصلاحيات الممنوحة للحساب
+  password              String? // كلمة المرور المشفرة عند تسجيل الدخول المحلي
+  createdAt             DateTime  @default(now()) // تاريخ إنشاء الحساب
+  updatedAt             DateTime  @updatedAt // تاريخ آخر تحديث
+
+  @@map("account") // اسم الجدول الفعلي
+  @@index([userId]) // فهرس لتسريع جلب حسابات المستخدم
+}
+
+// نموذج التحقق: يخزّن رموز تحقق مؤقتة (البريد الإلكتروني، إعادة تعيين كلمة المرور، إلخ).
+model Verification {
+  id         String   @id // المعرّف الفريد للسجل
+  identifier String // المعرّف الذي يُتحقق منه (مثل البريد الإلكتروني)
+  value      String // قيمة رمز التحقق
+  expiresAt  DateTime // وقت انتهاء صلاحية الرمز
+  createdAt  DateTime @default(now()) // تاريخ الإنشاء
+  updatedAt  DateTime @default(now()) @updatedAt // تاريخ آخر تحديث
+
+  @@map("verification") // اسم الجدول الفعلي
+  @@index([identifier]) // فهرس لتسريع البحث بالمعرّف
+}
+
+// نموذج رمز الجهاز: يدعم تدفق تسجيل الدخول عبر الأجهزة (Device Authorization Flow)،
+// حيث يعرض الجهاز رمزاً للمستخدم لإدخاله في المتصفح ثم ينتظر الموافقة.
+model DeviceCode {
+  id              String    @id // المعرّف الفريد للسجل
+  deviceCode      String // الرمز السري الذي يستخدمه الجهاز للاستعلام
+  userCode        String // الرمز المختصر الذي يدخله المستخدم في المتصفح
+  userId          String? // معرّف المستخدم بعد الموافقة (اختياري قبل ذلك)
+  expiresAt       DateTime // وقت انتهاء صلاحية الرمز
+  status          String // حالة الطلب (مثل pending أو approved أو denied)
+  lastPolledAt    DateTime? // وقت آخر استعلام من الجهاز
+  pollingInterval Int? // الفاصل الزمني المطلوب بين الاستعلامات بالثواني
+  clientId        String? // معرّف العميل الطالب
+  scope           String? // الصلاحيات المطلوبة
+
+  @@map("deviceCode") // اسم الجدول الفعلي
+  @@unique([deviceCode], map: "deviceCode_deviceCode_uidx") // قيد تفرد: رمز الجهاز
+  @@unique([userCode], map: "deviceCode_userCode_uidx") // قيد تفرد: رمز المستخدم
+}
+
+// نموذج المحادثة: يمثل محادثة واحدة بين المستخدم وBOB، وقد تكون في وضع chat أو tool أو agent.
+model Conversation {
+  id        String   @id @default(cuid()) // المعرّف الفريد (CUID)
+  userId    String // معرّف المستخدم صاحب المحادثة
+  title     String? // عنوان المحادثة (اختياري)
+  mode      String   @default("chat") // وضع المحادثة: chat أو tool أو agent
+  createdAt DateTime @default(now()) // تاريخ الإنشاء
+  updatedAt DateTime @default(now()) @updatedAt // تاريخ آخر تحديث
+
+  // علاقة: المحادثة تنتمي إلى مستخدم واحد، وتُحذف تلقائياً عند حذف المستخدم
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // علاقة: للمحادثة رسائل متعددة
+  messages Message[]
+
+}
+
+// نموذج الرسالة: يمثل رسالة واحدة داخل محادثة، مع دورها ومحتواها.
+model Message {
+  id             String       @id @default(cuid()) // المعرّف الفريد (CUID)
+  conversationId String // معرّف المحادثة التي تنتمي إليها الرسالة
+  role           String // دور الرسالة: user أو assistant أو system أو tool
+  content        String // محتوى الرسالة؛ سلسلة JSON عند المحتوى المركّب
+  createdAt      DateTime     @default(now()) // تاريخ إنشاء الرسالة
+  // علاقة: الرسالة تنتمي إلى محادثة واحدة، وتُحذف تلقائياً عند حذف المحادثة
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId]) // فهرس لتسريع جلب رسائل المحادثة
+}
