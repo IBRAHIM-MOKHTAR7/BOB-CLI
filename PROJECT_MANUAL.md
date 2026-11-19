@@ -7229,7 +7229,7 @@ cd ../client && npx tsc --noEmit && npx eslint .
 - **49**: خريطة ذهنية — "أين أبحث عن X" و"لماذا صُمم هكذا".
 - **50**: سيناريوهات E2E — ما يراه المستخدم + ما يحدث خلفياً.
 
-الدليل الآن **73 فصلاً** — مرجع كامل للبناء من الصفر (1–40) والشرح الحي (41–73).
+الدليل الآن **74 فصلاً** — مرجع كامل للبناء من الصفر (1–40) والشرح الحي (41–74).
 
 ---
 
@@ -9048,7 +9048,7 @@ BOB-CLI هو مساعد AI من سطر الأوامر مع:
 - **الفصول 51–59**: العمق التقني — الحراس، CLI، الواجهة، الإعدادات، الحدود، الرموز، الأنماط، الأعراض، الاختبار.
 - **الفصول 60–68**: المرجع — أوامر، ERD، middlewares، هجمات، أداء، مستقبل، إعادة بناء، مساهمة، cheat sheet.
 
-**73 فصلاً** — المشروع موثّق بالكامل.
+**74 فصلاً** — المشروع موثّق بالكامل.
 
 ---
 
@@ -9925,4 +9925,61 @@ AI SDK, Better Auth, Prisma, Next.js, Express, Zod, Commander, @clack/prompts �
 
 ---
 
+
+---
+
+## 74. ملحق: جدول الأوامر الكامل (Full Command Tables)
+
+### أوامر CLI
+
+| الأمر | الوصف | يتطلب auth |
+| :--- | :--- | :--- |
+| BOB up | جلسة محادثة | ✅ |
+| BOB login | device flow | ❌ |
+| BOB logout | حذف الجلسة | ❌ |
+| BOB whoami | عرض الهوية | ✅ |
+| BOB history | المحادثات | ✅ |
+| BOB setup | إعداد المزوّد | ❌ |
+| BOB doctor | فحص صحي | ❌ |
+| BOB -v | الإصدار | ❌ |
+
+### أوامر npm
+
+| الأمر | المجلد | الوصف |
+| :--- | :--- | :--- |
+| npm run dev | server | tsx watch :3005 |
+| npm run build | server | tsc → dist |
+| npm run typecheck | server | tsc --noEmit + scripts |
+| npm run dev | client | next dev :3000 |
+| npm run build | client | next build |
+| npm run lint | client | eslint |
+| npm run postinstall | root | prisma generate |
+
+### endpoints API
+
+| Method | Path | الوصف | Auth |
+| :--- | :--- | :--- | :--- |
+| GET | /health | فحص صحي | ❌ |
+| GET | /device | redirect لصفحة الموافقة | ❌ |
+| POST | /api/auth/device/code | طلب device code | ❌ |
+| POST | /api/auth/device/token | polling للتوكن | ❌ |
+| GET | /api/me | بيانات المستخدم | ✅ |
+| GET | /api/conversations | قائمة | ✅ |
+| POST | /api/conversations | إنشاء | ✅ |
+| GET | /api/conversations/:id | تفاصيل | ✅ |
+| PATCH | /api/conversations/:id | تحديث عنوان | ✅ |
+| DELETE | /api/conversations/:id | حذف | ✅ |
+| GET | /api/conversations/:id/messages | الرسائل | ✅ |
+| POST | /api/conversations/:id/messages | إضافة رسالة | ✅ |
+
+### أوضاع المحادثة
+
+| الوضع | mode | الوصف | الأدوات |
+| :--- | :--- | :--- | :--- |
+| Plan | plan | محادثة + أدوات | ✅ (محددة) |
+| Agent | agent | توليد تطبيقات | ❌ (structured) |
+
+**74 فصلاً — اكتمل الدليل.**
+
+---
 </div>
