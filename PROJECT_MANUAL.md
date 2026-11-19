@@ -75,6 +75,9 @@
 63. [سيناريوهات عدائية](#63-سيناريوهات-عدائية)
 64. [الأداء وإدارة السياق](#64-الأداء-وإدارة-السياق)
 65. [خارطة الطريق والقيود المعروفة](#65-خارطة-الطريق-والقيود-المعروفة)
+66. [دليل إعادة البناء خطوة بخطوة](#66-دليل-إعادة-البناء-خطوة-بخطوة)
+67. [المساهمة والتطوير](#67-المساهمة-والتطوير)
+68. [الملحق النهائي — Cheat Sheet](#68-الملحق-النهائي--cheat-sheet-وملخص-تنفيذي)
 
 ---
 
@@ -7867,7 +7870,7 @@ NEXT_PUBLIC_AUTH_SERVER_URL=http://localhost:3005
 - **54**: الإعدادات — env، package.json، scripts، render، tsconfig.
 - **55**: الحدود — كل سقف وسببه.
 
-الدليل الآن **65 فصلاً** — المرجع الكامل للبناء والشرح الحي.
+الدليل الآن **68 فصلاً** — المرجع الكامل للبناء والشرح الحي.
 
 ---
 
@@ -8715,6 +8718,332 @@ export async function requireAuth(req, res, next) {
 - **65**: المستقبل — ما يعمل، القيود، الأولويات.
 
 الدليل الآن **65 فصلاً** — من البناء للحماية للمستقبل.
+
+---
+
+
+---
+
+## 66. دليل إعادة البناء خطوة بخطوة (Complete Rebuild Runbook)
+
+هذا الفصل هو "الوصفة النهائية": إذا مسحت كل شيء وأردت إعادة بناء BOB من الصفر — اتبع هذه الخطوات بالترتيب. كل خطوة تشير للفصل الذي يشرحها بعمق.
+
+### الخطوة 0 — المتطلبات
+
+- Node.js ≥ 20 (يدعم `fetch`, `AbortSignal.timeout`, `crypto.scryptSync`).
+- npm ≥ 10.
+- PostgreSQL ≥ 14 (محلي أو Render/Neon/Supabase).
+- حساب GitHub OAuth App (للمصادقة).
+- اختياري: مفتاح AI (Google مجاني من aistudio.google.com).
+
+### الخطوة 1 — هيكل المستودع
+
+```
+BOB-CLI/
+├── package.json          # bob-ai-cli — bin: BOB/bob → dist/cli/main.js
+├── tsconfig.json         # TypeScript config (ESM)
+├── tsconfig.build.json   # build → dist/
+├── render.yaml           # نشر السيرفر على Render
+├── .gitignore            # node_modules, dist, .env, token.json...
+├── server/               # Express API + CLI + Prisma
+│   ├── package.json      # name: bob-server (أو مشترك)
+│   ├── src/
+│   │   ├── index.ts      # entrypoint — dotenv, init, listen
+│   │   ├── app.ts        # createApp — middleware chain
+│   │   ├── env.ts        # zod env validation
+│   │   ├── http/         # routes, controllers, middleware
+│   │   ├── services/     # chat.service, repositories
+│   │   ├── cli/          # BOB CLI (main, commands, chat, tools, ai)
+│   │   ├── config/       # agent.config, local-tools, power-tools
+│   │   ├── lib/          # guards: safe-path, ssrf, shell, sanitizer
+│   │   └── prisma/       # schema.prisma + migrations
+│   └── scripts/          # postinstall.mjs, prepare.mjs
+└── client/               # Next.js dashboard
+    ├── package.json
+    ├── app/              # App Router pages
+    ├── components/       # ui/, landing/, dashboard components
+    └── lib/              # api.ts, auth-client, conversations
+```
+
+→ الفصل 14 (خريطة الملفات) + الفصل 49 (الخريطة الذهنية).
+
+### الخطوة 2 — قاعدة البيانات
+
+```bash
+cd server
+# .env:
+#   DATABASE_URL=postgresql://user:pass@host:5432/bob
+#   BETTER_AUTH_SECRET=<32+ random chars>
+#   GITHUB_CLIENT_ID=<oauth app id>
+#   GITHUB_CLIENT_SECRET=<oauth app secret>
+#   CLIENT_APP_URL=http://localhost:3000
+#   ALLOWED_ORIGINS=http://localhost:3000
+#   NODE_ENV=development
+
+npx prisma migrate deploy   # أو prisma migrate dev للتطوير
+npx prisma generate
+```
+
+النماذج: `User`, `Session`, `Account`, `Verification`, `DeviceCode`, `Conversation`, `Message` — انظر الفصل 61.
+
+### الخطوة 3 — السيرفر
+
+```bash
+cd server
+npm install
+npm run dev        # tsx watch src/index.ts → http://localhost:3005
+# أو:
+npm run build && npm start
+```
+
+الـ middleware chain (الفصل 62): securityHeaders → cors → auth.handler → json → originGuard → rateLimit → routes → 404 → errorHandler.
+
+تحقق: `curl http://localhost:3005/health` → `{ ok: true, service: "bob-api" }`.
+
+### الخطوة 4 — الواجهة
+
+```bash
+cd client
+npm install
+# .env.local:
+#   NEXT_PUBLIC_APP_URL=http://localhost:3000
+#   NEXT_PUBLIC_AUTH_SERVER_URL=http://localhost:3005
+npm run dev        # http://localhost:3000
+```
+
+الصفحات: `/` (landing), `/sign-in`, `/device`, `/approve`, `/profile`, `/settings`, `/dashboard`, `/dashboard/[id]` — الفصل 53.
+
+### الخطوة 5 — CLI
+
+```bash
+# من جذر المستودع — BOB هو symlink للـ server/src/cli/main.ts
+# أو تثبيت عام:
+npm install -g .    # يستدعي prepare.mjs → build → dist/cli/main.js
+
+BOB setup           # اختر google → الصق مفتاح → اختر نموذج
+BOB login           # device flow → وافق في المتصفح
+BOB up              # أدوات → وضع → محادثة
+```
+
+أو بدون تثبيت: `npx tsx server/src/cli/main.ts up` من جذر المستودع.
+
+### الخطوة 6 — أول محادثة
+
+```
+BOB up
+  → Web Search (مثلاً) → Plan Mode
+  → "read package.json and summarize" → read_file → رد
+  → /agent → "build html todo app" → توليد
+```
+
+### الخطوة 7 — النشر (اختياري)
+
+- **السيرفر**: `render.yaml` → Render (Node, rootDir=server, healthCheck=/health).
+- **الواجهة**: Vercel أو Netlify — `NEXT_PUBLIC_*` env vars.
+- **GitHub OAuth**: أضف callback URL `https://<api>/api/auth/callback/github`.
+- **قاعدة البيانات**: Neon/Supabase/Railway PostgreSQL — `DATABASE_URL` + `sslmode=verify-full`.
+
+### قائمة التحقق قبل "تم"
+
+```
+□ /health → 200
+□ /api/me بدون token → 401
+□ sign-in GitHub → redirect → /dashboard
+□ BOB login → user_code → /device → موافقة
+□ BOB up → welcome → Plan → رسالة → رد
+□ BOB up → Agent → "index.html" → ملف واحد فقط
+□ POST محادثة بدون auth → 401
+□ GET محادثة غيرك → 404
+□ write_file "../evil" → "escapes"
+□ write_file ".env" → "protected"
+□ terminal "rm -rf /" → "REFUSED"
+□ url_context "http://localhost" → "internal"
+```
+
+---
+
+## 67. المساهمة والتطوير (Contributing & Development)
+
+### 67.1 إعداد بيئة التطوير
+
+```bash
+git clone <repo>
+cd BOB-CLI
+npm install              # root (postinstall → prisma generate)
+cd server && npm install # server deps
+cd ../client && npm install
+
+# .env للـ server + .env.local للـ client (انظر .env.example)
+```
+
+### 67.2 الأوامر
+
+| الأمر | مجلد | يفعل |
+| :--- | :--- | :--- |
+| `npm run dev` | server | `tsx watch` — reload تلقائي |
+| `npm run typecheck` | server | `tsc --noEmit` + scripts checkJs |
+| `npm run build` | server | `tsc -p tsconfig.build.json` → dist |
+| `npm run dev` | client | `next dev` |
+| `npm run build` | client | `next build` |
+| `npm run lint` | client | `next lint` |
+
+### 67.3 قواعد الكود
+
+- **TypeScript صارم**: لا `any` إلا بتوثيق سبب.
+- **ESM**: كل imports بـ `.js` extension حتى في `.ts` (`moduleResolution: nodenext`).
+- **لا تعليقات زائدة**: تعليق يشرح "لماذا" لا "ماذا".
+- **Controllers رفيعة**: validation → service → response؛ لا منطق أعمال.
+- **Services سميكة**: كل منطق DB/AI هنا.
+- **Guards في lib/**: كل فحص أمني ملف مستقل قابل للاختبار.
+- **Prompts في system-prompts.ts**: لا نصوص AI مبعثرة.
+- **UI text إنجليزي**: الواجهة والـ CLI بالإنجليزية (الموديلات + المستخدمون).
+
+### 67.4 إضافة أداة جديدة (Plan Mode)
+
+1. أنشئ `createXxxTool()` في `power-tools.ts` أو `local-tools.ts`.
+2. أضف `ToolConfig` للـ catalog في `tool-registry.ts`.
+3. أضف guards: `resolveJailedPath` للملفات، `analyzeShellCommand` للطرفية.
+4. approval gate للأدوات الخطرة (`approveCommand`).
+5. حدّث `TOOL_CATEGORIES` و`TOOL_DISPLAY_NAMES`.
+6. حدّث الفصل 42 من هذا الدليل.
+
+### 67.5 إضافة وضع محادثة جديد
+
+1. `CONVERSATION_MODES` في `validators.ts`.
+2. `MODE_META` في `client/lib/conversations.ts`.
+3. `buildXxxPrompt` في `system-prompts.ts`.
+4. `startXxxChat` في `server/src/cli/chat/`.
+5. command في `wakeUp.ts` + `/xxx` switch.
+6. UI: `mode-showcase` + `landing-data`.
+
+### 67.6 Pull Request Checklist
+
+```
+□ typecheck يمر (server + client)
+□ build يمر (server + client)
+□ lint نظيف (client)
+□ لا secrets في diff
+□ لا `any` جديد بدون سبب
+□ كل مدخل API له Zod schema
+□ كل مسار ملف يمر بـ safe-path
+□ كل أمر طرفية يمر بـ shell-command-guard
+□ كل fetch خارجي يمر بـ ssrf-guard
+□rate limit/ownership على أي endpoint جديد
+□ الدليل محدّث إن تغيّر سلوك
+```
+
+---
+
+## 68. الملحق النهائي — Cheat Sheet وملخص تنفيذي (Final Appendix)
+
+### 68.1 الأوامر السريعة
+
+```bash
+# CLI
+BOB up            # جلسة (أدوات → وضع)
+BOB login         # device auth
+BOB logout        # إنهاء
+BOB whoami        # الهوية
+BOB history       # المحادثات
+BOB setup         # إعداد المزوّد
+BOB doctor        # فحص صحي
+BOB --version     # الإصدار
+
+# Server
+cd server
+npm run dev       # tsx watch :3005
+npm run build     # tsc → dist
+npm run typecheck # tsc --noEmit + scripts
+
+# Client
+cd client
+npm run dev       # next dev :3000
+npm run build     # next build
+npm run lint      # eslint
+```
+
+### 68.2 متغيرات البيئة
+
+```bash
+# server/.env
+DATABASE_URL=postgresql://...
+BETTER_AUTH_SECRET=...
+BETTER_AUTH_URL=http://localhost:3005
+GITHUB_CLIENT_ID=...
+GITHUB_CLIENT_SECRET=...
+CLIENT_APP_URL=http://localhost:3000
+ALLOWED_ORIGINS=http://localhost:3000
+NODE_ENV=development
+GOOGLE_GENERATIVE_AI_API_KEY=...   # أو OPENAI_API_KEY / ANTHROPIC_API_KEY
+OLLAMA_BASE_URL=http://localhost:11434  # اختياري
+
+# client/.env.local
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_AUTH_SERVER_URL=http://localhost:3005
+```
+
+### 68.3 إعدادات المستخدم (~/.better-auth/config.json)
+
+```json
+{
+  "aiProvider": "google",
+  "apiKey": "...",
+  "model": "gemini-3.6-flash",
+  "fallbackModel": "gemini-flash-latest",
+  "ollamaBaseUrl": "http://localhost:11434",
+  "serverUrl": "http://localhost:3005"
+}
+```
+
+### 68.4 حدود سريعة
+
+| ما | الحد |
+| :--- | :--- |
+| رسالة | 100k حرف |
+| عنوان | 200 حرف |
+| مخرجات طرفية | 10k حرف |
+| ملف مقروء | 20k حرف |
+| ملف مكتوب | 1MB |
+| ملف مولّد | 5MB |
+| مخرجات AI | 32k token |
+| خطوات AI | 20 |
+| مهلة أمر | 60s |
+| rate limit | 300/min |
+| redirects SSRF | 5 |
+
+### 68.5 الملفات الأهم (إذا قرأت 5 فقط)
+
+1. `server/src/app.ts` — middleware chain
+2. `server/src/cli/chat/chat-with-plan.ts` — Plan Mode loop
+3. `server/src/cli/ai/ai-service.ts` — AI SDK wrapper
+4. `server/src/lib/safe-path.ts` — filesystem jail
+5. `server/prisma/schema.prisma` — data model
+
+### 68.6 ملخص تنفيذي
+
+BOB-CLI هو مساعد AI من سطر الأوامر مع:
+
+- **مصادقة device flow** آمنة (لا كلمات مرور في CLI).
+- **وضعان**: Plan (محادثة + أدوات) و Agent (توليد تطبيقات).
+- **9 أدوات** مع guards أمنية متعددة الطبقات.
+- **4 مزوّدين AI** مع fallback تلقائي.
+- **محادثات محفوظة** في PostgreSQL + dashboard ويب.
+- **أمان دفاعي**: SSRF, path jail, shell guard, sanitization, rate limit, CSRF, ownership.
+
+الملف `PROJECT_MANUAL.md` هذا هو المرجع الكامل — من البناء للحماية للمستقبل.
+
+---
+
+## الخاتمة النهائية
+
+هذا الدليل يغطي:
+
+- **الفصول 1–40**: البناء من الصفر — كل ملف، كل سطر، كل قرار.
+- **الفصول 41–50**: المعمارية الحية — دورة الحياة، الأدوات، القرارات، التحقق.
+- **الفصول 51–59**: العمق التقني — الحراس، CLI، الواجهة، الإعدادات، الحدود، الرموز، الأنماط، الأعراض، الاختبار.
+- **الفصول 60–68**: المرجع — أوامر، ERD، middlewares، هجمات، أداء، مستقبل، إعادة بناء، مساهمة، cheat sheet.
+
+**68 فصلاً** — المشروع موثّق بالكامل.
 
 ---
 
