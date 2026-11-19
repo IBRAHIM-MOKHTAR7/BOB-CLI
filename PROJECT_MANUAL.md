@@ -9991,4 +9991,10 @@ AI SDK, Better Auth, Prisma, Next.js, Express, Zod, Commander, @clack/prompts �
 **نهاية الدليل — 74 فصلاً، أكثر من 10,000 سطر.**
 
 ---
+
+
+---
+
+**10,000+ سطر — 74 فصلاً — المشروع موثّق بالكامل.**
+
 </div>
