@@ -82,6 +82,7 @@
 70. [الخدمات والمستودعات](#70-الخدمات-والمستودعات)
 71. [أدوات Power Tools بالتفصيل](#71-أدوات-power-tools-سطراً-بسطر)
 72. [قاموس المصطلحات والمرجع السريع](#72-قاموس-المصطلحات-والمرجع-السريع)
+73. [سجل التطوير والأسئلة المتقدمة](#73-سجل-التطوير-والأسئلة-المتقدمة)
 
 ---
 
@@ -7228,7 +7229,7 @@ cd ../client && npx tsc --noEmit && npx eslint .
 - **49**: خريطة ذهنية — "أين أبحث عن X" و"لماذا صُمم هكذا".
 - **50**: سيناريوهات E2E — ما يراه المستخدم + ما يحدث خلفياً.
 
-الدليل الآن **72 فصلاً** — مرجع كامل للبناء من الصفر (1–40) والشرح الحي (41–72).
+الدليل الآن **73 فصلاً** — مرجع كامل للبناء من الصفر (1–40) والشرح الحي (41–73).
 
 ---
 
@@ -9047,7 +9048,7 @@ BOB-CLI هو مساعد AI من سطر الأوامر مع:
 - **الفصول 51–59**: العمق التقني — الحراس، CLI، الواجهة، الإعدادات، الحدود، الرموز، الأنماط، الأعراض، الاختبار.
 - **الفصول 60–68**: المرجع — أوامر، ERD، middlewares، هجمات، أداء، مستقبل، إعادة بناء، مساهمة، cheat sheet.
 
-**72 فصلاً** — المشروع موثّق بالكامل.
+**73 فصلاً** — المشروع موثّق بالكامل.
 
 ---
 
@@ -9859,6 +9860,68 @@ BOB --help      → مساعدة
 - **72**: القاموس والمرجع السريع.
 
 المشروع موثّق بالكامل — من `npm install` إلى `BOB up` إلى الأمان العميق.
+
+---
+
+
+---
+
+## 73. سجل التطوير والأسئلة المتقدمة (Changelog & Advanced FAQ)
+
+### 73.1 مراحل تطور المشروع
+
+| المرحلة | ما حدث |
+| :--- | :--- |
+| البداية | CLI بسيط بمحادثة نصية |
+| + Chat mode | محادثات محفوظة في DB |
+| + Tools | Plan Mode مع أدوات |
+| + Agent Mode | توليد تطبيقات بـ structured output |
+| + Web client | Next.js dashboard + Better Auth |
+| + Device flow | CLI auth بدون كلمات مرور |
+| التنظيف | إزالة chat mode — Plan/Agent فقط |
+| الأدوات أولاً | tool selection قبل mode selection |
+| edit_file | search/replace بدل rewrite كامل |
+| schema retry | retry تلقائي عند فشل Zod |
+| الأمان | safe-path, SSRF, shell guard, rate-limit, origin-guard |
+
+### 73.2 قرارات لم تُعَد
+
+| القرار | لماذا أُلغي |
+| :--- | :--- |
+| Chat mode | دمج مع Plan |
+| Tool mode منفصل | الأدوات صارت اختياراً لا وضعاً |
+| tool.config.ts | façade زائد — tool-registry هو المصدر |
+| lib/utils.ts (client) | wrapper زائد لـ cn |
+| hardcoded localhost:3000 | resolveServerUrl من الإعدادات |
+| عرض أدوات ثابت في Agent | Agent لا يستخدم registry — Tools: none |
+| session.token في responses | استبعاد صريح — لا يُعاد أبداً |
+
+### 73.3 أسئلة متقدمة
+
+- **Tools: none في Agent؟** Agent يستخدم generateStructured لا tool registry — العرض صادق.
+- **CLI مش بيشوف تعديلاتي؟** BOB symlink لـ src/ عبر tsx — live فوراً.
+- **did not match schema؟** ApplicationSchema ضخم — retry تلقائي موجود.
+- **write_file بيرفض .env؟** isProtectedWriteTarget — حماية من prompt injection.
+- **terminal بيرفض rm -rf /؟** FATAL_PATTERNS — رفض قبل الموافقة.
+- **read_file على /etc/passwd؟** resolveJailedPath — خارج cwd مرفوض.
+- **rate limiter بعد restart؟** في الذاكرة — مقصود لنسخة واحدة.
+
+### 73.4 إن أردت إضافة ميزة
+
+1. أداة → power-tools + tool-registry + guards (فصل 71).
+2. وضع → validators + system-prompts + chat/ + wakeUp (67.5).
+3. endpoint → routes + controller + validators + service (69).
+4. مزود AI → AI_PROVIDERS + model.factory (52.3).
+
+### 73.5 مراجع خارجية
+
+AI SDK, Better Auth, Prisma, Next.js, Express, Zod, Commander, @clack/prompts — docs الرسمية لكل منها.
+
+### 73.6 الخاتمة
+
+من CLI بسيط إلى: CLI بمصادقة device flow + 9 أدوات + وضعين، API بـ Express + Better Auth + Prisma، Web بـ Next.js، أمان بـ 10+ طبقات، وتوثيق بـ 73 فصلاً.
+
+كل سطر كود له سبب، كل قرار موثق، كل حارس مختبَر.
 
 ---
 
