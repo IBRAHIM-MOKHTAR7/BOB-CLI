@@ -50,6 +50,10 @@
 38. [دليل CI/CD للنشر التلقائي (CI/CD Pipeline Guide)](#38-دليل-cicd-للنشر-التلقائي)
 39. [استكشاف الأخطاء المتقدمة في النشر (Advanced Deployment Troubleshooting)](#39-استكشاف-الأخطاء-المتقدمة-في-النشر)
 40. [مسرد المصطلحات التقنية (Technical Glossary)](#40-مسرد-المصطلحات-التقنية)
+41. [الشرح المعماري الحي: دورة حياة كل طلب (Live Request Walkthrough)](#41-الشرح-المعماري-الحي)
+42. [دليل الأدوات الميداني (Tool Field Guide)](#42-دليل-الأدوات-الميداني)
+43. [سجل القرارات والتغييرات المعمارية (Decision & Change Log)](#43-سجل-القرارات-والتغييرات-المعمارية)
+44. [خارطة التحقق الحية (Living Verification Map)](#44-خارطة-التحقق-الحية)
 
 ---
 
@@ -555,21 +559,39 @@ model Message {
 
 ## 13. أوضاع التشغيل ومحرك الذكاء الاصطناعي
 
-### 📋 1. وضع التخطيط والأدوات (`Plan Mode`):
-* يتم اختياره من القائمة أو عبر أمر `/plan`.
-* يتيح للمطور تحديد أدوات محددة للجلسة:
-  * `Web Search`: بحث حي وجلب أحدث التوثيقات البرمجية.
-  * `Terminal`: تنفيذ أوامر النظام مع تأكيد مسبق.
-  * `File System`: قراءة وكتابة وتعديل ملفات المشروع.
-  * `Download File`: تحميل حزم وملفات خارجية.
-  * `Code Execution`: تشغيل جافاسكريبت معزول.
+### 📋 1. تدفق `BOB up` الحالي: الأدوات أولاً ثم الوضع
+* عند تشغيل `BOB up` يسأل BOB عن **الأدوات أولاً** (قائمة متعددة الاختيار)، ثم عن **الوضع** (`Plan Mode` أو `Agent Mode`).
+* الأوضاع المدعومة للإنشاء الجديد هما `plan` و`agent` فقط. محادثات `chat` القديمة تبقى قابلة للقراءة في السجل لكنها لا تُنشأ من جديد.
+* الاختيار داخل الجلسة: `/plan` و`/agent` للتبديل، و`exit` أو `Ctrl+C` للإنهاء.
 
-### 🤖 2. وضع الوكيل المستقل (`Agent Mode`):
-* يتم اختياره من القائمة أو عبر أمر `/agent`.
-* يقوم المطور بوصف التطبيق المطلوب بالكامل، ويقوم الوكيل ببناء المشروع كاملاً بكافة ملفاته وهيكله وأوامر تشغيله ذاتياً.
+### 🛠️ 2. سجل الأدوات التسعة (`toolCatalog`)
+تُعرض كلها في منتقي الأدوات قبل اختيار الوضع، ويطبّقها `setToolSelection` على `toolCatalog` في `server/src/cli/tools/tool-registry.ts`:
+  * `web_search`: بحث ويب حي (نسخة Gemini مدمجة اختيارية عبر `BOB_PREFER_GROUNDING`).
+  * `code_execution`: تنفيذ JavaScript محلي في sandbox للحسابات.
+  * `url_context`: جلب وقراءة نص صفحة ويب عامة.
+  * `terminal`: تنفيذ أمر طرفية واحد — **بموافقة المستخدم لكل أمر** وعبر `shell-command-guard`.
+  * `download_file`: تنزيل ملف من URL عام إلى مجلد العمل (حد أقصى 50MB، حماية SSRF).
+  * `read_file`: قراءة ملف نصي داخل مجلد العمل (حد 20 ألف حرف).
+  * `write_file`: إنشاء أو استبدال ملف كامل (حد ~1MB نص).
+  * `list_files`: سرد محتويات مجلد المشروع (حد 500 عنصر).
+  * `edit_file`: استبدال مقتطف نصي مطابق داخل ملف — البديل الآمن لتعديل المشاريع القائمة دون إعادة كتابة الملف كله.
+* كل أدوات الملفات محصورة داخل `cwd` عبر `safe-path`؛ لا يمكنها الخروج منه أو لمس `secrets` أو `.git` أو `node_modules`.
 
-### 🔄 3. مقاومة الأعطال (Failover Models):
-* عند حدوث ضغط على نموذج معين (مثل `gemini-3.6-flash` بخطأ 503)، ينتقل المحرك تلقائياً إلى النموذج الاحتياطي المستقر (`gemini-flash-latest`) لضمان استمرار الجلسة دون انقطاع.
+### 📋 3. وضع التخطيط (`Plan Mode`)
+* يُفعَّل بالأدوات التي اختارها المستخدم قبل بدء الوضع، ويبثّ الردود عبر `streamText` من AI SDK.
+* درجة الحرارة الافتراضية باردة (0.3) عند وجود أدوات لدقة استدعاء الأدوات، وأدفأ (0.5) للمحادثة النصية.
+* حلقة الأدوات تسمح حتى 20 خطوة (`DEFAULT_MAX_STEPS`) لاستكشاف ← تنفيذ ← تحقق.
+
+### 🤖 4. وضع الوكيل المستقل (`Agent Mode`)
+* **لا يستخدم أدوات `toolCatalog`** — التوليد يتم عبر `generateStructured` بمخطط Zod واحد (`ApplicationSchema`) يُرجع `{ folderName, description, files[], setupCommands[] }`.
+* لذلك يعرض رأس الجلسة `Tools: none` بصدق، والأدوات المختارة قبل الوضع تبقى محفوظة للعودة إلى Plan Mode.
+* يكتب الملفات على القرص عبر `resolveWritablePath` فقط، بعد تأكيد أمان صريح من المستخدم.
+* الموجّه يفرض قاعدة `SIMPLE REQUESTS STAY SIMPLE`: الطلب البسيط (صفحة/سكربت) ينتج `index.html` واحداً بدل سقالة Vite كاملة.
+
+### 🔄 5. مقاومة الأعطال (Failover & Retries)
+* **503 "high demand"**: `stream()` و`generateStructured()` يعيدان المحاولة على `fallbackModel` تلقائياً — في البث فقط إذا لم يخرج أي نص أو أداة بعد (منع تكرار المخرجات أو الأوامر).
+* **عدم تطابق المخطط** (`NoObjectGeneratedError`): إعادة واحدة تلقائية بتعليمة JSON صارمة قبل إظهار الخطأ للمستخدم.
+* **429 الحصة**: رسالة قابلة للتنفيذ (`BOB setup`) بدل تتبع المكدس.
 
 ---
 
@@ -597,7 +619,7 @@ model Message {
 | `client/app/globals.css` | متغيرات السمة، تدرّجات العلامة، وتأثيرات الهيرو والأمان |
 | `client/components/three-hero.tsx` | خلفية Three.js تفاعلية لقسم البطل مع تنظيف كامل للموارد |
 | `client/components/hero-preview.tsx` | معاينة منتج ثابتة تعرض محادثة Plan Mode |
-| `client/components/mode-showcase.tsx` | تبويبات Plan/Agent/Chat التفاعلية مع معاينات طرفية |
+| `client/components/mode-showcase.tsx` | تبويبات Plan/Agent التفاعلية مع معاينات طرفية |
 | `client/components/landing/` | أقسام الصفحة الرئيسية المقسّمة (Hero, Modes, Features, Providers, Security, Install, Commands, CTA) مع بياناتها المشتركة في `landing-data.ts` |
 | `client/components/conversation-detail-ui.tsx` | فقاعات الرسائل وشريط أدوات صفحة تفاصيل المحادثة |
 | `client/components/conversations-empty.tsx` | حالات الفراغ والخطأ لقائمة المحادثات |
@@ -613,6 +635,59 @@ model Message {
 | `client/app/approve/` | صفحة موافقة المستخدم على كود الجهاز |
 | `client/lib/auth-client.ts` | عميل مصادقة Better-Auth في المتصفح |
 | `client/components/ui/` | مكونات واجهة المستخدم (Buttons, Cards, Dialogs...) |
+#### ملحق فهرس الملفات: وحدات CLI والأدوات والإعدادات
+
+| المسار | الوظيفة والدور |
+| :--- | :--- |
+| `server/src/cli/lib/user-config.ts` | قراءة/كتابة إعدادات المزوّد في `~/.better-auth/config.json` |
+| `server/src/cli/lib/api-client.ts` | عميل HTTP موحّد لطلبات الـ API مع التوكن |
+| `server/src/cli/lib/date-formatter.ts` | تنسيق التواريخ لعرض السجل |
+| `server/src/cli/chat/session-context.ts` | المصادقة وفتح/استئناف المحادثات المشتركة بين الأوضاع |
+| `server/src/cli/chat/chat-session.ts` | singleton لـ chatService وحفظ أدوار الرسائل |
+| `server/src/cli/chat/system-prompts.ts` | مكتبة الموجّهات المركزية (Plan/Agent) |
+| `server/src/cli/chat/types.ts` | أنواع CLI للمحادثات (`CliConversation`...) |
+| `server/src/cli/chat/markdown.ts` | عرض markdown في الطرفية عبر marked-terminal |
+| `server/src/cli/tools/tool-registry.ts` | سجل الأدوات التسعة الوحيد (`toolCatalog`) |
+| `server/src/cli/tools/tool-selector.ts` | منتقي الأدوات متعدد الاختيار المشترك |
+| `server/src/config/agent.config.ts` | `ApplicationSchema` و`generateApplication` — توليد ملفات Agent |
+| `server/src/config/local-tools.ts` | أدوات خفيفة تعمل مع كل المزوّدين (بحث/تنفيذ/رابط) |
+| `server/src/config/power-tools.ts` | أدوات ملفات/طرفية/تنزيل محمية بالموافقات |
+| `server/src/lib/rate-limit.ts` | محدد معدل في الذاكرة للـ API |
+| `server/src/lib/text-sanitizer.ts` | تنظيف وتقليص مخرجات الطرفية |
+| `server/src/lib/message-content.ts` | استخراج/تسطيح محتوى الرسائل |
+| `server/src/lib/validation-helpers.ts` | مساعدات تحقق Zod مشتركة |
+| `server/src/lib/api-error.ts` | تغليف أخطاء API موحّد |
+| `server/src/services/chat.service.ts` | عميل HTTP لمحادثات CLI (لا Prisma مباشر) |
+| `server/src/repositories/session.repository.ts` | استعلامات جلسات Better-Auth |
+| `server/src/http/middleware/rate-limit-guard.ts` | تطبيق rate-limit على المسارات |
+| `server/src/types/express.d.ts` | توسعة `Request.auth` |
+| `server/prisma/schema.prisma` | نماذج User/Session/Conversation/Message |
+| `server/prisma/migrations/` | ترحيلات القاعدة المولّدة |
+| `server/scripts/postinstall.mjs` | توليد Prisma Client بعد `npm install` |
+| `server/scripts/prepare.mjs` | حارس البناء قبل التثبيت من Git |
+| `server/package.json` | تعريف الحزمة و`bin` (`BOB`/`bob`) وسكربتات npm |
+| `render.yaml` | Blueprint نشر السيرفر على Render |
+
+#### ملحق فهرس ملفات الواجهة (client)
+
+| المسار | الوظيفة والدور |
+| :--- | :--- |
+| `client/lib/api.ts` | أنواع وعميل API للواجهة (`apiRequest`) |
+| `client/lib/conversations.ts` | تحويل المحادثات للعرض (عناوين، أيقونات أوضاع) |
+| `client/lib/env.ts` | قراءة متغيرات بيئة الواجهة |
+| `client/app/(auth)/sign-in/page.tsx` | صفحة تسجيل الدخول |
+| `client/app/approve/page.tsx` | صفحة موافقة جهاز التفويض |
+| `client/app/device/page.tsx` | صفحة إدخال رمز الجهاز |
+| `client/app/profile/page.tsx` | الملف الشخصي للمستخدم |
+| `client/app/settings/page.tsx` | الإعدادات |
+| `client/app/dashboard/page.tsx` | قائمة المحادثات |
+| `client/app/dashboard/[id]/page.tsx` | تفاصيل محادثة واحدة |
+| `client/components/conversation-card.tsx` | بطاقة محادثة في القائمة |
+| `client/components/site-header.tsx` | ترويسة الموقع |
+| `client/components/landing/landing-data.ts` | بيانات أقسام الهبوط المشتركة |
+| `client/components/landing/section-header.tsx` | رأس موحّد لأقسام الهبوط |
+| `client/components/landing/{hero,modes,features,providers,security,install,commands,cta}-section.tsx` | أقسام الصفحة الرئيسية الثمانية |
+| `client/components/ui/` | مكونات shadcn/ui المبنية على Base UI |
 
 ---
 
@@ -2125,7 +2200,7 @@ import { z } from "zod";
  * `role` all reached the database layer.
  */
 
-export const CONVERSATION_MODES = ["chat", "plan", "agent"] as const;
+export const CONVERSATION_MODES = ["plan", "agent"] as const;
 export const MESSAGE_ROLES = ["user", "assistant", "system", "tool"] as const;
 
 ```
@@ -6201,5 +6276,386 @@ jobs:
 - لكل ملف ارجع لبطاقته في الفصل 18 وطبق قراره الأربعة حرفيا.
 - بعد كل مرحلة ضع علامات بطاقة التحقق في الفصل 20 كاملة.
 - عند أي خطأ ارجع للفصل 21 أولا قبل أن تغير أي كود.
-تم بحمد الله: الدليل الآن 5000 سطر — الفصول 1 إلى 15 هي المرجع الأصلي، والفصول 16 إلى 33 هي دليل إعادة البناء الجديد.
+تم بحمد الله: الدليل الآن يضم 44 فصلاً — الفصول 1–15 مرجع المشروع، 16–40 دليل إعادة البناء، و41–44 الشرح المعماري الحي وسجل القرارات.
+
+---
+
+## 41. الشرح المعماري الحي: دورة حياة كل طلب (Live Request Walkthrough)
+
+هذا الفصل يقرأ المشروع كما يعمل فعلاً اليوم — ليس كما كان في النسخ القديمة. كل رقم قسم يقابل مرحلة حقيقية في الكود، ومعه الملف الذي يملك القرار.
+
+### 41.1 لحظة تشغيل `BOB up`
+
+```
+BOB up
+  └─ dist/cli/main.js (أو src/cli/main.ts عبر tsx عند التطوير)
+       └─ Commander يوزّع الأمر → wakeUp.ts
+            ├─ requireAuthenticatedUser()        ← session-context.ts
+            │    └─ يقرأ التوكن المشفّر من القرص
+            │    └─ apiRequest("GET /api/auth/get-session") للتأكد أنه صالح
+            ├─ selectTools()                     ← tool-selector.ts
+            │    └─ multiselect على toolCatalog التسعة
+            │    └─ setToolSelection(ids) يفعّل المختار فقط
+            ├─ select({ Plan Mode / Agent Mode })
+            └─ startPlanChat(null, { toolIds }) أو startAgentChat()
+                 └─ openConversation() → POST /api/conversations
+                      أو استئناف محادثة موجودة
+```
+
+**قرارات في هذه اللحظة:**
+
+- **الأدوات قبل الوضع**: لأن Plan Mode يحتاجها فوراً، ولأن Agent Mode لا يحتاجها — لكن اختيارها أولاً لا يضر لأن `toolCatalog` حالة مشتركة تعود مع المستخدم إلى Plan Mode عبر `/plan`.
+- **`toolIds` تُمرَّر لـ Plan Mode** حتى لا يُسأل المستخدم مرتين عند أول دخول.
+- **Agent Mode لا يقرأ `toolCatalog`**: يولّد عبر `generateStructured` فقط. لهذا يعرض `Tools: none` — إظهار قائمة أدوات ثابتة هنا كان ادعاءً غير صحيح.
+
+### 41.2 المصادقة: device flow بالكامل
+
+```
+المستخدم                     CLI                          API (Express)                المتصفح
+   │                          │                                │                          │
+   │  BOB login               │                                │                          │
+   │─────────────────────────>│  POST /api/auth/device/code    │                          │
+   │                          │───────────────────────────────>│  يولّد user_code +        │
+   │                          │<───────────────────────────────│  device_code             │
+   │                          │  يعرض user_code + رابط        │                          │
+   │<─────────────────────────│  https://app/device?code=...   │                          │
+   │                          │                                │                          │
+   │  يفتح الرابط ويسجّل دخول │                                │                          │
+   │  GitHub OAuth            │                                │                          │
+   │─────────────────────────────────────────────────────────────────────────────────────>│
+   │                          │                                │   صفحة /device تعرض      │
+   │                          │                                │   رمز الجهاز              │
+   │  يوافق على الرمز          │                                │                          │
+   │───────────────────────────────────────────────────────────>│  POST /api/auth/device/   │
+   │                          │                                │  approve                  │
+   │                          │  poll: POST /api/auth/device/  │                          │
+   │                          │  token (كل ثانيتين)            │                          │
+   │                          │───────────────────────────────>│  عند الموافقة يعيد        │
+   │                          │<───────────────────────────────│  access_token            │
+   │                          │  يخزّنه مشفّراً في            │                          │
+   │                          │  ~/.better-auth/              │                          │
+```
+
+**نقاط الأمان:**
+
+- الرمز يُعرض للمستخدم للمقارنة مع ما في المتصفح — يمنع اعتراض الجهاز (device phishing).
+- التوكن يُخزَّن **مشفرًا** محلياً، ولا يُرسل إلا في `Authorization: Bearer`.
+- المتغيرات السرية (`*_KEY|SECRET|TOKEN|PASSWORD|DATABASE_URL...`) تُحجب عن العمليات الفرعية التي تشغّلها أداة `terminal` عبر `buildChildEnv()`.
+
+### 41.3 رسالة Plan Mode — المسار الكامل
+
+```
+إدخال المستخدم
+  └─ printUserMessage() يعرضها في صندوق
+  └─ recordUserTurn() → chatService.addMessage("user") → POST /api/conversations/:id/messages
+  └─ تحميل تاريخ المحادثة من الـ API (messages مسطّحة)
+  └─ بناء system prompt عبر buildPlanSystemPrompt()
+       (cwd + platform + الأدوات المفعّلة + قواعد الأمان)
+  └─ aiService.stream({ messages, system, tools, onTextChunk, onToolCall })
+       ├─ init() → createModelFromUserConfig() (مزود المستخدم من ~/.better-auth)
+       ├─ performStream() → streamText({ model, system, messages, tools,
+       │     temperature: 0.3 مع أدوات / 0.5 بدون, maxRetries: 3,
+       │     stopWhen: isStepCount(20) })
+       ├─ onTextChunk → طباعة فورية في الطرفية
+       ├─ onToolCall → "Using tool: X" + بوابات الموافقة داخل الأداة نفسها
+       │     (terminal يطلب confirm لكل أمر؛ الملفات تمر عبر safe-path)
+       └─ catch → isQuotaError / isOverloadedError → fallbackModel أو رسالة واضحة
+  └─ النتيجة → chatService.addMessage("assistant") → حفظ في القاعدة
+  └─ أوامر /plan /agent /help /exit تُعالج محلياً قبل الإرسال
+```
+
+**لماذا الـ CLI لا يلمس Prisma أبداً:** كل قراءة/كتابة محادثة تمر عبر `apiRequest` بتوكن الجلسة، والخادم يشتق هوية المستخدم من التوكن ويفرض الملكية على `conversation.userId`. هذا يعني:
+
+- مستخدم `npm i -g` لا يحتاج `DATABASE_URL` ولا Prisma client.
+- استحالة تسريب محادثات مستخدم لآخر — التوكن هو مصدر الهوية الوحيد.
+- `BOB history` يعرض فقط ما يملكه التوكن الحالي.
+
+### 41.4 رسالة Agent Mode — من الوصف إلى الملفات
+
+```
+"build html todo app"
+  └─ recordUserTurn() يحفظ الطلب
+  └─ buildAgentGenerationPrompt(input, { platform })
+       موجّه إنجليزي يفرض: أبسط ستاك، SIMPLE REQUESTS STAY SIMPLE،
+       اكتمال الملفات، جودة الكود، قواعد مطلقة (لا TODO/أسرار/أوامر مدمرة)
+  └─ generateApplication(prompt, aiService, cwd)
+       └─ aiService.generateStructured(ApplicationSchema, prompt + FINAL CHECK)
+            ├─ generateObject({ model, schema, prompt, maxRetries: 3 })
+            ├─ فشل 503 → retryWithFallbackModel()
+            ├─ فشل NoObjectGeneratedError → إعادة واحدة بـ strictPrompt
+            │    ("Reply with ONLY one JSON object… no markdown")
+            └─ نجاح → ApplicationOutput { folderName, files[], setupCommands[] }
+       └─ createApplicationFiles(cwd, folderName, files)
+            ├─ resolveWritablePath(cwd, folderName) — حبس داخل cwd
+            ├─ mkdir + لكل ملف: resolveWritablePath(appDir, file.path)
+            │    ثم mkdir(dirname) + writeFile
+            └─ طباعة الشجرة وملخص النتيجة
+  └─ chatService.addMessage("assistant", "Generated application: …")
+```
+
+**ApplicationSchema (agent.config.ts):**
+
+- `folderName`: kebab-case نسبي فقط — لا مسارات مطلقة.
+- `files[].path`: مسار POSIX نسبي بحد أقصى 500 حرف.
+- `files[].content`: محتوى كامل بحد أقصى 5MB — يرفض الاستجابات المبتورة.
+- `setupCommands`: حد أقصى 10 أوامر، كل أمر ≤500 حرف.
+
+كل مسار يمر عبر `resolveWritablePath` **قبل** `mkdir`/`writeFile` — مخرجات النموذج لا تستطيع الهروب من مجلد العمل أو لمس `.git`/`node_modules`/secrets حتى لو أرجع النموذج مسار `../../etc`.
+
+### 41.5 مسار طلب الـ API — من الحافة إلى القاعدة
+
+```
+HTTP request
+  └─ origin-guard        ← يرفض الأصول غير الموثوقة (CORS دقيق)
+  └─ security-headers    ← CSP, X-Frame-Options, nosniff...
+  └─ express.json()      ← حد حجم الجسم
+  └─ rate-limit-guard    ← نافذة ثابتة في الذاكرة لكل IP
+  └─ /api/auth/*         ← Better Auth (device flow, OAuth, session)
+  └─ require-auth        ← يستخرج Bearer token → AuthContext
+  └─ routes → controller → service → repository → Prisma → PostgreSQL
+  └─ api-error           ← يغلف أي خطأ بشكل { error, code } موحّد
+```
+
+**فصل الطبقات:** الـ controller لا يعرف Prisma، الـ service لا يعرف Express، الـ repository لا يعرف HTTP. هذا ما يجعل كل طبقة قابلة للاختبار منفردة.
+
+### 41.6 خريطة الدفاع في العمق (Defense in Depth)
+
+| الطبقة | الحماية | الملف |
+| :--- | :--- | :--- |
+| الشبكة | CORS/origin guard + security headers | `http/middleware/` |
+| المعدل | rate limiting لكل IP | `lib/rate-limit.ts` + guard |
+| المصادقة | Bearer token + Better Auth + device flow | `lib/auth.ts`, `cli/lib/api-client.ts` |
+| الملكية | `userId` من التوكن فقط، لا من body | `conversation.service.ts` |
+| الأوامر | `analyzeShellCommand` (fatal refuse) + موافقة بشرية + إخفاء الأسرار | `shell-command-guard.ts`, `power-tools.ts` |
+| الملفات | `resolveJailedPath`/`resolveWritablePath` + رفض الثنائي | `safe-path.ts` |
+| الشبكة الصادرة | `fetchGuardedUrl` يرفض العناوين الداخلية (SSRF) | `ssrf-guard.ts` |
+| الإدخال | Zod على كل body وinputSchema على كل أداة | `validators.ts`, `power-tools.ts` |
+| المخرجات | `sanitizeTerminalOutput` + `truncate` قبل الإرجاع للنموذج | `text-sanitizer.ts` |
+
+### 41.7 قرارات معمارية ولماذا (Decision Records)
+
+1. **CLI ↔ API فقط، لا Prisma مباشر**: بعد اكتشاف أن `chat.service` كان يقرأ القاعدة مباشرة، نُقل كل الوصول إلى HTTP. الفائدة ليست فقط الأمان — بل أن `npm i -g` يعمل بدون `DATABASE_URL`.
+2. **أدوات قبل وضع**: تفضيل صريح من المستخدم + يمنع سؤالين متتاليين في Plan Mode.
+3. **Agent = structured output لا tools**: توليد تطبيق كامل قرار واحد كبير أنسب لـ `generateObject` بمخطط Zod من حلقة أدوات متعددة الخطوات.
+4. **`Tools: none` الصادق**: إخفاء الأدوات المختارة في Agent كان سيضلل المستخدم عن قدرات فعلية غير موجودة.
+5. **retry للمخطط قبل إظهار الخطأ**: Gemini يكمل أحياناً بنص تمهيدي؛ تعليمة JSON صارمة واحدة تحلّ أغلب الحالات دون إضعاف Zod.
+6. **لا retry بعد side effects**: في `stream()` لا إعادة على النموذج البديل بعد طباعة نص أو تنفيذ أداة — تكرار أمر طرفية أسوأ من الخطأ.
+7. **الأدوات معطّلة افتراضياً**: لا صلاحية (خصوصاً terminal/write) قبل اختيار المستخدم الصريح.
+8. **موافقة لكل أمر طرفية**: `initialValue: false` — الرفض هو الافتراضي.
+
+---
+
+## 42. دليل الأدوات الميداني (Tool Field Guide)
+
+كل أداة تُبنى من مصنع `create*Tool()` في `power-tools.ts` أو `local-tools.ts`، وتُسجَّل في `toolCatalog` بـ `id` فريد. Selector يعرض `name` + `description` كـ hint.
+
+### 42.1 `web_search`
+
+- **المصنع**: `createWebSearchTool()` محلياً، أو `google.tools.googleSearch` إذا `BOB_PREFER_GROUNDING=true` والمزوّد google.
+- **يعمل مع**: كل المزوّدين.
+- **متى تستخدمه**: أسئلة عن معلومات حديثة، توثيق مكتبات، أخطاء معروفة.
+- **فشل شائع**: لا مفاتيحsearch API محلية — النسخة المحلية تعتمد على DuckDuckGo scrape؛ قد تتأثر بالتغييرات.
+
+### 42.2 `code_execution`
+
+- **المصنع**: `createCodeExecutionTool()` — VM محلي مبسّط للـ JavaScript.
+- **يعمل مع**: كل المزوّدين (أو `google.tools.codeExecution` المدمج).
+- **متى تستخدمه**: حسابات، تحويل بيانات، اختبار منطق JS سريع.
+- **حدود**: لا وصول للشبكة/النظام — sandbox مقصود.
+
+### 42.3 `url_context`
+
+- **المصنع**: `createReadUrlTool()` — fetch عبر `fetchGuardedUrl`.
+- **يعمل مع**: كل المزوّدين.
+- **متى تستخدمه**: قراءة مقال/توثيق/صفحة خطأ معروفة.
+- **حماية**: نفس SSRF guard — يرفض localhost/العناوين الخاصة.
+
+### 42.4 `terminal`
+
+- **المصنع**: `createTerminalTool()` — `exec`/`execFile`.
+- **البوابات**: `analyzeShellCommand` (fatal → رفض فوري) → `approveCommand` (confirm، الافتراضي رفض) → `buildChildEnv` (إخفاء الأسرار) → timeout 60s + maxBuffer 1MB.
+- **متى تستخدمه**: `npm test`, `git status`, `npm run build`, فحص بيئة.
+- **قواعد**: أمر واحد غير تفاعلي؛ لا `&&` مدمرة؛ على Windows يمر عبر shell دائماً (`useShellFree` للـ POSIX فقط).
+
+### 42.5 `download_file`
+
+- **المصنع**: `createDownloadFileTool()`.
+- **البوابات**: `resolveWritablePath` للمسار + `fetchGuardedUrl` للـ URL + سقف 50MB (content-length + Transform guard) + حذف الملف الجزئي عند الفشل.
+- **متى تستخدمه**: تنزيل حزمة/ملف بيانات/صورة داخل المشروع.
+- **فشل شائع**: URL يتطلب auth أو يعيد HTML بدل ملف.
+
+### 42.6 `read_file`
+
+- **المصنع**: `createReadFileTool()`.
+- **البوابات**: `resolveJailedPath` (قراءة فقط داخل cwd) + رفض `\u0000` (ثنائي) + `truncate` عند 20 ألف حرف.
+- **متى تستخدمه**: **أول خطوة في أي مهمة كود** — اقرأ قبل أن تعدّل.
+- **ملاحظة**: `truncated: true` يعني الملف أكبر من الحد — اطلب أجزاء محددة عبر `terminal` (مثل `Get-Content -TotalCount`) أو `edit_file` بمقتطفات صغيرة.
+
+### 42.7 `write_file`
+
+- **المصنع**: `createWriteFileTool()`.
+- **البوابات**: `resolveWritablePath` + حد ~1MB + إنشاء المجلدات الأب تلقائياً.
+- **متى تستخدمه**: ملفات جديدة بالكامل.
+- **تحذير**: overwrite كامل — للملفات الموجودة فضّل `edit_file`.
+
+### 42.8 `list_files`
+
+- **المصنع**: `createListFilesTool()`.
+- **البوابات**: `resolveJailedPath` مع `allowRoot` + حد 500 عنصر.
+- **متى تستخدمه**: استكشاف بنية المشروع قبل أي قراءة — الوصف نفسه يقول "call this FIRST".
+
+### 42.9 `edit_file` (الأحدث)
+
+- **المصنع**: `createEditFileTool()` في `power-tools.ts`.
+- **المدخلات**: `path` + `old_string` (نص مطابق حرفياً) + `new_string` + `replace_all?`.
+- **السلوك**:
+  - `old_string` غير موجود → خطأ يطلب إعادة القراءة.
+  - أكثر من تطابق وبدون `replace_all` → رفض لتفادي تعديل المكان الخطأ.
+  - `new_string` فارغ → حذف المقتطف.
+  - `content.replace(old_string, () => new_string)` — الدالة تمنع تفسير `$` الخاصة.
+- **متى تستخدمه**: أي تعديل على ملف موجود — إضافة endpoint، تغيير import، إصلاح bug. آمن لأن الجزء غير المقصود لا يُمسّ.
+- **نمط العمل المثالي**: `list_files` → `read_file` (الجزء المعني) → `edit_file` → `read_file` (تحقق) → `terminal` (اختبار).
+
+### 42.10 مصفوفة اختيار الأدوات المقترحة
+
+| المهمة | الأدوات الدنيا |
+| :--- | :--- |
+| سؤال عن الكود | `read_file`, `list_files` |
+| تعديل bug | `read_file`, `edit_file`, `list_files` |
+| ميزة جديدة في مشروع | `list_files`, `read_file`, `edit_file`, `write_file`, `terminal` |
+| بحث معلومات | `web_search`, `url_context` |
+| تشغيل/اختبار | `terminal` |
+| تنزيل أصل | `download_file` |
+
+---
+
+## 43. سجل القرارات والتغييرات المعمارية (Decision & Change Log)
+
+سجل زمني للقرارات التي شكّلت المشروع الحالي — مفيد عند إعادة البناء لتفادي إعادة الأخطاء التي عولجت.
+
+### 43.1.transfer`chat.service` من Prisma إلى HTTP
+
+- **كان**: `services/chat.service.ts` يستورد `conversationService` → Prisma مباشرة.
+- **المشكلة**: `BOB up`/`BOB history` يقرآن ويكتبان القاعدة بدون `/api/conversations` — بلا تحقق ملكية، ويحتاج `DATABASE_URL` محلياً على جهاز المستخدم.
+- **أصبح**: عميل HTTP فوق `apiRequest`؛ الهوية من التوكن فقط.
+- **الدرس**: أي وصول للبيانات من CLI يجب أن يمر بالـ API — لا استثناءات.
+
+### 43.2 تضييق الأوضاع إلى Plan وAgent
+
+- **كان**: `CONVERSATION_MODES = ["chat","plan","agent"]` والافتراضي `"chat"`.
+- **أصبح**: `["plan","agent"]` وافتراضي `"plan"`؛ سجلات `chat` القديمة تُقرأ طبيعياً.
+- **الدرس**: تضييق الـ enum على الإنشاء مع إبقاء القراءة متوافقة هو نمط الترحيل الآمن.
+
+### 43.3 ترتيب الأدوات قبل الوضع
+
+- **كان**: Plan Mode يسأل عن الأدوات بعد اختياره؛ Agent لا يسأل أصلاً.
+- **أصبح**: `wakeUp.ts` → `selectTools()` → `select(mode)` → تمرير `toolIds` لأول Plan.
+- **الدرس**: قرار واحد للأدوات يتجنّب التكرار ويحافظ على الحالة عند `/plan` ↔ `/agent`.
+
+### 43.4 توحيد سجل الأدوات
+
+- **كان**: قائمة الأدوات ودوال التفعيل منسوخة في `chat-with-plan.ts`، و`tool.config.ts` façade ميت.
+- **أصبح**: `toolCatalog` في `tool-registry.ts` مصدر وحيد؛ `tool-selector.ts` واجهة مشتركة؛ `enableTools` alias لـ `setToolSelection`؛ حُذف `tool.config.ts`.
+- **الدرس**: أي قدرة مشتركة بين وضعين تُستخرج لسجل واحد — الانحراف بين النسخ كان مصدر bugs.
+
+### 43.5 صدق عرض Agent Mode
+
+- **كان**: يعرض 8 أدوات ثابتة لا يستخدمها فعلاً.
+- **أصبح**: `activeTools: []` → `Tools: none`.
+- **الدرس**: الواجهة يجب أن تصف القدرات الفعلية لا القدرات المتخيلة.
+
+### 43.6 retry لتعارض المخطط
+
+- **كان**: `NoObjectGeneratedError` يفشل الطلب فوراً.
+- **أصبح**: `isSchemaMismatchError` + إعادة واحدة بـ `strictPrompt` (JSON فقط، بلا markdown).
+- **لماذا هنا**: `generateObject` يتحقق بـ Zod — الإعادة لا تُضعف التحقق، فقط تعيد الطلب بصياغة أوضح.
+
+### 43.7 fallback آمن في البث
+
+- **كان**: `stream()` بلا retry على النموذج البديل.
+- **أصبح**: `performStream`/`streamWithFallbackModel`/`ensureFallbackModel` — مع حارس `emittedOutput`.
+- **الدرس**: إعادة المحاولة بعد side effects (نص مطبوع/أداة نُفّذت) أخطر من الفشل — الحارس إلزامي.
+
+### 43.8 قاعدة REQUESTS STAY SIMPLE
+
+- **كان**: "build html todo app" يولّد مشروع Vite + TS كامل (10 ملفات).
+- **أصبح**: قاعدة في `ARCHITECTURE` — الطلب البسيط = `index.html` واحد + README اختياري.
+- **الدرس**: الموجّهات تحتاج قواعد سلبية صريحة ("لا تفعل X") — النماذج تفسّر "production-ready" كـ scaffolding كامل.
+
+### 43.9 أداة `edit_file`
+
+- **لماذا**: `write_file` يتطلب إعادة الملف كاملاً — مكلف على الملفات الكبيرة وخطر على الأجزاء غير المقصودة.
+- **التصميم**: مطابقة حرفية فريدة إلزامية + `replace_all` اختياري + رفض الثنائي + نفس `resolveWritablePath`.
+- **الدرس**: أدوات التعديل الدقيقة تكمل أدوات الكتابة — ليست بديلاً عنها.
+
+### 43.10 إصلاحات العميل المكتشفة بالمراجعة
+
+- `profile/page.tsx`: JSX للمستخدم المسجّل كان بعد `return null` (dead code) — نُقل للمسار الصحيح.
+- `dashboard-shell.tsx`: زر Profile كان يشير لـ `/` بدل `/profile`.
+- `approve-content.tsx`: non-null assertions → حراسات `if (!userCode) return`.
+- `lib/conversations.ts`: `MODE_META` كان يعرض محادثات chat كـ Plan — أُضيف `chat` للعرض.
+- `lib/api.ts`: `ConversationDetail` كانت تحوي حقول جلسات غير موجودة — صُحّحت لتطابق `ConversationView`.
+- `page.tsx`: 655 سطر → 50؛ الأقسام في `components/landing/` + `landing-data.ts`.
+- `reveal.tsx`: hydration mismatch — `IntersectionObserver` غير موجود في SSR.
+
+### 43.11 ملفات حُذفت عمداً
+
+| الملف | السبب |
+| :--- | :--- |
+| `server/src/config/tool.config.ts` | façade ميت — الوصول عبر `tool-registry.ts` فقط |
+| `client/lib/utils.ts` | ميت — `cn` تُستورد من الحزمة مباشرة |
+
+### 43.12 ملفات لا تُنشأ في إعادة البناء
+
+- `server/src/config/tool.config.ts` — محذوف (بطاقة 64 وملحق 243 في الفصل 18 يقولان "لا تنشئ").
+- `client/lib/utils.ts` — محذوف (بطاقة 87).
+- أي وضع `chat` جديد — الأوضاع `plan`/`agent` فقط.
+
+---
+
+## 44. خارطة التحقق الحية (Living Verification Map)
+
+قبل أي تعديل مستقبلي، هذه هي نقاط التحقق التي يمر بها المشروع — مرجع سريع لما يجب أن يبقى أخضر.
+
+### 44.1 أوامر التحقق الأساسية
+
+```bash
+# السيرفر
+cd server && npm run typecheck && npm run build
+
+# الواجهة
+cd client && npx tsc --noEmit && npx eslint . && npm run build
+```
+
+### 44.2 فحوصات يدوية بعد كل تغيير CLI
+
+1. `BOB up` → الأدوات أولاً ثم الوضع (لا العكس).
+2. Plan Mode مع `read_file`+`edit_file` → عدّل ملفاً في مشروع تجريبي → تحقق بالتغيير فعلياً على القرص.
+3. Agent Mode → `build html todo app` → توقّع `index.html` + `README.md` فقط.
+4. Agent Mode → طلب معقد (`REST API with Express`) → توقّع `package.json` + مصادر + أوامر setup.
+5. `/plan` ↔ `/agent` → الأدوات المختارة تبقى عند العودة لـ Plan.
+6. `BOB history` → يعرض محادثات `plan`/`agent`/`chat` القديمة دون أخطاء.
+
+### 44.3 إشارات خطر تستدعي مراجعة فورية
+
+- ظهور `Tools:` بغير `none` في Agent Mode → رجوع لقائمة الأدوات الثابتة.
+- `CONVERSATION_MODES` يحوي `chat` → تراجع عن تضييق الأوضاع.
+- `chat.service.ts` يستورد Prisma أو `conversationService` → عودة للـ bypass.
+- `write_file` يُستخدم لتعديل ملف موجود بدون قراءة → خطر overwrite.
+- غياب `resolveWritablePath`/`resolveJailedPath` في أي أداة ملفات جديدة → ثغرة مسارات.
+- غياب `approveCommand` في مسار تنفيذ جديد → ثغرة تنفيذ طرفية.
+
+---
+
+### خاتمة الفصول الجديدة (41–44)
+
+- الفصل 41 يشرح **كيف** يعمل كل طلب فعلياً — من `BOB up` إلى PostgreSQL.
+- الفصل 42 هو **دليل ميداني** لكل أداة: متى تستخدمها، ما بواباتها، متى تفشل.
+- الفصل 43 هو **سجل قرارات** يمنع إعادة الأخطاء المعالَجة.
+- الفصل 44 هو **خريطة تحقق** تبقى خضراء مع كل تغيير.
+
+هذه الفصول تكمّل الفصول 1–40: تلك تبني المشروع من الصفر، وهذه تشرح المشروع الحي كما هو.
+
+---
+
 </div>
