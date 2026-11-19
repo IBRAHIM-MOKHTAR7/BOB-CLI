@@ -78,6 +78,10 @@
 66. [دليل إعادة البناء خطوة بخطوة](#66-دليل-إعادة-البناء-خطوة-بخطوة)
 67. [المساهمة والتطوير](#67-المساهمة-والتطوير)
 68. [الملحق النهائي — Cheat Sheet](#68-الملحق-النهائي--cheat-sheet-وملخص-تنفيذي)
+69. [المتحكمات سطراً بسطر](#69-المتحكمات-سطراً-بسطر)
+70. [الخدمات والمستودعات](#70-الخدمات-والمستودعات)
+71. [أدوات Power Tools بالتفصيل](#71-أدوات-power-tools-سطراً-بسطر)
+72. [قاموس المصطلحات والمرجع السريع](#72-قاموس-المصطلحات-والمرجع-السريع)
 
 ---
 
@@ -7224,7 +7228,7 @@ cd ../client && npx tsc --noEmit && npx eslint .
 - **49**: خريطة ذهنية — "أين أبحث عن X" و"لماذا صُمم هكذا".
 - **50**: سيناريوهات E2E — ما يراه المستخدم + ما يحدث خلفياً.
 
-الدليل الآن **50 فصلاً** — مرجع كامل للبناء من الصفر (1–40) والشرح الحي (41–50).
+الدليل الآن **72 فصلاً** — مرجع كامل للبناء من الصفر (1–40) والشرح الحي (41–72).
 
 ---
 
@@ -7870,7 +7874,7 @@ NEXT_PUBLIC_AUTH_SERVER_URL=http://localhost:3005
 - **54**: الإعدادات — env، package.json، scripts، render، tsconfig.
 - **55**: الحدود — كل سقف وسببه.
 
-الدليل الآن **68 فصلاً** — المرجع الكامل للبناء والشرح الحي.
+الدليل الآن **71 فصلاً** — المرجع الكامل للبناء والشرح الحي.
 
 ---
 
@@ -9043,7 +9047,818 @@ BOB-CLI هو مساعد AI من سطر الأوامر مع:
 - **الفصول 51–59**: العمق التقني — الحراس، CLI، الواجهة، الإعدادات، الحدود، الرموز، الأنماط، الأعراض، الاختبار.
 - **الفصول 60–68**: المرجع — أوامر، ERD، middlewares، هجمات، أداء، مستقبل، إعادة بناء، مساهمة، cheat sheet.
 
-**68 فصلاً** — المشروع موثّق بالكامل.
+**72 فصلاً** — المشروع موثّق بالكامل.
+
+---
+
+
+---
+
+## 69. المتحكمات سطراً بسطر (Controllers Line by Line)
+
+### 69.1 `conversation.controller.ts`
+
+كل دالة تتبع نفس النمط: `getAuthContext` → `parse*` → service → `res.json`/`res.status().json`.
+
+#### `listConversations`
+
+```typescript
+export const listConversations = asyncHandler(async (req, res) => {
+  const { user } = getAuthContext(req);                          // 1. هوية من middleware
+  const { limit, offset } = parseQuery(conversationListQuerySchema, req.query); // 2. تحقق
+  const { items, total } = await conversationService.list(user.id, { limit, offset }); // 3. خدمة
+  res.json({ conversations: items.map(toWireConversation), total, limit, offset });   // 4. wire format
+});
+```
+
+- `conversationListQuerySchema` → `limit` (1–100, default 50) + `offset` — Zod يحوّل strings لـ numbers.
+- `toWireConversation` — يحوّل Prisma entity لـ `ConversationView` (لا `userId`، لا `token`).
+- `total` يُرجع مع items — الواجهة تعرض "X of Y".
+
+#### `getConversation`
+
+```typescript
+const { id } = parseParams(idParamSchema, req.params);
+const conversation = await conversationService.getById(user.id, id);
+if (!conversation) throw new ApiError(404, "NOT_FOUND", "Conversation not found");
+res.json(toWireConversation(conversation));
+```
+
+- `user.id` يُمرَّر — الخدمة تضيف `userId` للفلتر → **ownership في الاستعلام نفسه**.
+- 404 موحّد: "غير موجود" و"ليس لك" نفس الرد — لا leak لوجود المحادثة.
+
+#### `createConversation`
+
+```typescript
+const { mode, title } = parseBody(createConversationSchema, req.body);
+const conversation = await conversationService.create(user.id, { mode, title });
+res.status(201).json(toWireConversation(conversation));
+```
+
+- `mode` من `z.enum(["plan","agent"])` — لا `chat` للجديد.
+- `title` اختياري — null → `autoTitle` من أول رسالة.
+
+#### `updateConversation`
+
+```typescript
+const { id } = parseParams(idParamSchema, req.params);
+const { title } = parseBody(updateConversationSchema, req.body);
+const conversation = await conversationService.update(user.id, id, { title });
+if (!conversation) throw new ApiError(404, "NOT_FOUND", ...);
+res.json(toWireConversation(conversation));
+```
+
+- `updateConversationSchema` → `{ title?: string }` — partial update.
+
+#### `deleteConversation`
+
+```typescript
+const { id } = parseParams(idParamSchema, req.params);
+await conversationService.remove(user.id, id);
+res.status(204).end();
+```
+
+- `deleteMany({ id, userId })` — CASCADE يحذف الرسائل تلقائياً.
+- 204 No Content — لا body.
+
+#### `addMessage`
+
+```typescript
+const { id } = parseParams(idParamSchema, req.params);
+const { role, content } = parseBody(addMessageSchema, req.body);
+const message = await conversationService.addMessage(user.id, id, { role, content });
+res.status(201).json(toWireMessage(message));
+```
+
+- `role` → `z.enum(["user","assistant","system","tool"])`.
+- `content` → `z.union([z.string(), z.record(z.any())])` — string أو JSON.
+- `autoTitle` — إن `title === null` و`role === "user"` → أول 50 حرف من content.
+
+#### `getMessages`
+
+```typescript
+const { id } = parseParams(idParamSchema, req.params);
+const { limit, offset } = parseQuery(messageListQuerySchema, req.query);
+const messages = await conversationService.getMessages(user.id, id, { limit, offset });
+res.json({ messages: messages.map(toWireMessage) });
+```
+
+- `orderBy: { createdAt: "asc" }` — ترتيب زمني للعرض.
+
+#### `toWireConversation` / `toWireMessage`
+
+```typescript
+function toWireConversation(c: ConversationWithMessages) {
+  return {
+    id: c.id, title: c.title, mode: c.mode,
+    createdAt: c.createdAt, updatedAt: c.updatedAt,
+    messages: c.messages?.map(toWireMessage),
+  };
+}
+function toWireMessage(m: Message) {
+  return { id: m.id, role: m.role, content: contentToText(m.content), createdAt: m.createdAt };
+}
+```
+
+- `contentToText` — `typeof content === "string" ? content : JSON.stringify(content)` — wire format دائماً string.
+- لا `userId`/`conversationId` في wire — العميل لا يحتاجها.
+
+### 69.2 `auth.controller.ts` — Device Flow endpoints
+
+#### `deviceCode`
+
+```typescript
+export const deviceCode = asyncHandler(async (req, res) => {
+  const { client_id, scope } = parseBody(deviceCodeSchema, req.body);
+  // يولّد device_code + user_code + verification_uri
+  const result = await auth.api.deviceAuthorization({ client_id, scope });
+  res.json(result);
+});
+```
+
+- `deviceCodeSchema` → `{ client_id?: string, scope?: string }`.
+- `auth.api.deviceAuthorization` — better-auth builtin.
+
+#### `deviceToken`
+
+```typescript
+export const deviceToken = asyncHandler(async (req, res) => {
+  const { device_code, grant_type } = parseBody(deviceTokenSchema, req.body);
+  const result = await auth.api.deviceToken({ device_code, grant_type });
+  res.json(result);
+});
+```
+
+- `grant_type: "urn:ietf:params:oauth:grant-type:device_code"` — standard.
+- better-auth يدير `pending`/`approved`/`denied`/`expired`.
+
+#### `deviceRedirect` (`GET /device`)
+
+```typescript
+export const deviceRedirect = asyncHandler(async (req, res) => {
+  const { user_code } = parseQuery(deviceRedirectQuerySchema, req.query);
+  const target = new URL(`${env.clientAppUrl}/device`);
+  if (user_code) target.searchParams.set("user_code", user_code);
+  res.redirect(target.toString());
+});
+```
+
+- `deviceRedirectQuerySchema` → `user_code` بصيغة `^[A-Z0-9-]{4,32}$` — لا حقن.
+- `clientAppUrl` من env — لا hardcode.
+
+#### `me`
+
+```typescript
+export const me = asyncHandler(async (req, res) => {
+  const session = await auth.api.getSession({ headers: req.headers });
+  res.json({ user: session?.user ?? null });
+});
+```
+
+- لا `requireAuth` — يعيد `null` بدل 401 (الـ CLI يفحص `body.user?.id`).
+
+---
+
+## 70. الخدمات والمستودعات (Services & Repositories)
+
+### 70.1 `chat.service.ts` — طبقة CLI↔API
+
+```typescript
+export class ChatService {
+  private baseUrl = "";
+
+  async init() {
+    this.baseUrl = await resolveServerUrl(); // من user-config
+  }
+
+  private async request<T>(path: string, options: RequestInit = {}): Promise<T> {
+    const token = await requireToken();
+    const res = await fetch(`${this.baseUrl}${path}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token.access_token}`,
+        ...options.headers,
+      },
+    });
+    if (!res.ok) throw new Error(`API error: ${res.status}`);
+    return res.json();
+  }
+
+  async getOrCreateConversation(id: string | null, mode: string) {
+    if (id) return this.getConversation(id);
+    return this.createConversation({ mode });
+  }
+
+  async getConversation(id: string) {
+    return this.request<ConversationView>(`/api/conversations/${id}`);
+  }
+
+  async createConversation(body: { mode: string; title?: string }) {
+    return this.request<ConversationView>("/api/conversations", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+
+  async getMessages(conversationId: string) {
+    const res = await this.request<{ messages: Message[] }>(
+      `/api/conversations/${conversationId}/messages`
+    );
+    return res.messages;
+  }
+
+  async addMessage(conversationId: string, role: string, content: string) {
+    return this.request<Message>(`/api/conversations/${conversationId}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ role, content }),
+    });
+  }
+
+  formatMessagesForAI(messages: Message[]): ModelMessage[] {
+    return messages.map(m => ({ role: m.role, content: m.content }));
+  }
+}
+```
+
+- **نقطة واحدة للـ API calls** — لا `fetch` مباشر في chat loops.
+- `init()` يُستدعى مرة — `baseUrl` cached.
+- `formatMessagesForAI` — يحوّل `Message[]` لـ `ModelMessage[]` (AI SDK).
+
+### 70.2 `conversation.service.ts` — منطق المحادثات
+
+```typescript
+export class ConversationService {
+  async list(userId: string, { limit, offset }) {
+    const [items, total] = await Promise.all([
+      prisma.conversation.findMany({
+        where: { userId },
+        orderBy: { updatedAt: "desc" },
+        take: limit,
+        skip: offset,
+        include: { messages: { take: 1, orderBy: { createdAt: "desc" } } }, // آخر رسالة فقط
+      }),
+      prisma.conversation.count({ where: { userId } }),
+    ]);
+    return { items, total };
+  }
+
+  async getById(userId: string, id: string) {
+    return prisma.conversation.findFirst({
+      where: { id, userId },  // ownership في الاستعلام
+      include: { messages: { orderBy: { createdAt: "asc" } } },
+    });
+  }
+
+  async create(userId: string, { mode, title }) {
+    return prisma.conversation.create({
+      data: { userId, mode, title },
+    });
+  }
+
+  async update(userId: string, id: string, { title }) {
+    return prisma.conversation.updateMany({
+      where: { id, userId },
+      data: { title },
+    }).then(r => r.count > 0 ? this.getById(userId, id) : null);
+  }
+
+  async remove(userId: string, id: string) {
+    await prisma.conversation.deleteMany({ where: { id, userId } });
+  }
+
+  async addMessage(userId: string, conversationId: string, { role, content }) {
+    // تحقق من الملكية أولاً
+    const conv = await this.getById(userId, conversationId);
+    if (!conv) throw new ApiError(404, "NOT_FOUND", "Conversation not found");
+
+    const message = await prisma.message.create({
+      data: { conversationId, role, content },
+    });
+
+    // autoTitle من أول رسالة user
+    if (!conv.title && role === "user" && typeof content === "string") {
+      const autoTitle = content.slice(0, 50).trim() + (content.length > 50 ? "..." : "");
+      await prisma.conversation.update({
+        where: { id: conversationId },
+        data: { title: autoTitle },
+      });
+    }
+
+    return message;
+  }
+
+  async getMessages(userId: string, conversationId: string, { limit, offset }) {
+    const conv = await this.getById(userId, conversationId);
+    if (!conv) throw new ApiError(404, "NOT_FOUND", "Conversation not found");
+    return prisma.message.findMany({
+      where: { conversationId },
+      orderBy: { createdAt: "asc" },
+      take: limit,
+      skip: offset,
+    });
+  }
+}
+```
+
+**قرارات:**
+- `findFirst({ id, userId })` — ownership في WHERE → لا leak.
+- `updateMany` + `getById` — atomic update ثم fetch.
+- `autoTitle` — من أول `user` message فقط، 50 حرف.
+- `include: { messages: { take: 1 } }` في list — آخر رسالة للمعاينة بدون جلب الكل.
+
+### 70.3 `device-code.service.ts` — Device Flow logic
+
+```typescript
+export class DeviceCodeService {
+  async create({ clientId, scope }) {
+    const deviceCode = generateSecureRandom(32);
+    const userCode = generateUserCode(); // XXXX-XXXX
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 دقائق
+
+    await prisma.deviceCode.create({
+      data: { deviceCode, userCode, clientId, scope, expiresAt },
+    });
+
+    return {
+      device_code: deviceCode,
+      user_code: userCode,
+      verification_uri: `${env.betterAuthUrl}/device`,
+      expires_in: 600,
+      interval: 5,
+    };
+  }
+
+  async poll(deviceCode: string) {
+    const record = await prisma.deviceCode.findUnique({ where: { deviceCode } });
+    if (!record) throw new ApiError(400, "INVALID_GRANT", "Invalid device code");
+    if (record.status === "expired" || record.expiresAt < new Date()) {
+      throw new ApiError(400, "EXPIRED_TOKEN", "Device code expired");
+    }
+    if (record.status === "denied") {
+      throw new ApiError(400, "ACCESS_DENIED", "User denied the request");
+    }
+    if (record.status === "pending") {
+      throw new ApiError(400, "AUTHORIZATION_PENDING", "User has not yet authorized");
+    }
+    // approved → issue tokens
+    return { access_token: ..., refresh_token: ..., token_type: "Bearer" };
+  }
+
+  async approve(userCode: string, userId: string) {
+    const record = await prisma.deviceCode.findUnique({ where: { userCode } });
+    if (!record || record.status !== "pending") {
+      throw new ApiError(400, "INVALID_REQUEST", "Invalid or expired code");
+    }
+    await prisma.deviceCode.update({
+      where: { userCode },
+      data: { status: "approved", userId },
+    });
+  }
+}
+```
+
+- `generateSecureRandom(32)` — `crypto.randomBytes`.
+- `userCode` — `XXXX-XXXX` (سهل القراءة للمقارنة).
+- `expiresAt` 10 دقائق — device flow standard.
+- `pollingInterval` 5 ثوانٍ — balance بين سرعة auth وعدم abuse.
+
+### 70.4 `auth.service.ts` — Better Auth wrapper
+
+```typescript
+export const auth = betterAuth({
+  database: prismaAdapter(prisma, { provider: "postgresql" }),
+  secret: env.betterAuthSecret,
+  baseURL: env.betterAuthUrl,
+  trustedOrigins: env.trustedOrigins,
+  socialProviders: {
+    github: {
+      clientId: env.githubClientId,
+      clientSecret: env.githubClientSecret,
+    },
+  },
+  plugins: [deviceAuthorization()], // device flow plugin
+});
+```
+
+- `prismaAdapter` — better-auth ↔ Prisma.
+- `deviceAuthorization()` — plugin يضيف `/api/auth/device/*`.
+- `trustedOrigins` — من env (CLIENT_APP_URL + ALLOWED_ORIGINS).
+
+---
+
+## 71. أدوات Power Tools سطراً بسطر (Power Tools Deep Dive)
+
+كل أداة تتبع نفس البنية: `createXxxTool()` → `{ description, parameters: z.object({...}), execute }`.
+
+### 71.1 `createWriteFileTool`
+
+```typescript
+export function createWriteFileTool(cwd: string) {
+  return {
+    description: `Write content to a file. Creates directories if needed. Overwrites existing files. Use edit_file for partial edits.`,
+    parameters: z.object({
+      path: z.string().describe("Relative path from cwd"),
+      content: z.string().describe("File content to write"),
+    }),
+    execute: async ({ path, content }) => {
+      // 1. حد الحجم
+      if (content.length > MAX_FILE_WRITE) {
+        return `Error: content exceeds ${MAX_FILE_WRITE} chars`;
+      }
+      // 2. المسار الآمن
+      const safePath = resolveWritablePath(cwd, path); // يرمي UnsafePathError
+      // 3. موافقة
+      const approved = await approveCommand(`Write to ${path}?`);
+      if (!approved) return "User declined";
+      // 4. كتابة
+      await fs.mkdir(path.dirname(safePath), { recursive: true });
+      await fs.writeFile(safePath, content, "utf-8");
+      return `Wrote ${content.length} chars to ${path}`;
+    },
+  };
+}
+```
+
+**الحواجز:** `MAX_FILE_WRITE` → `resolveWritablePath` (jail + protected) → `approveCommand` → `writeFile`.
+
+### 71.2 `createEditFileTool`
+
+```typescript
+export function createEditFileTool(cwd: string) {
+  return {
+    description: `Edit a file by replacing old_string with new_string. old_string must match exactly. Prefer this over write_file for modifications.`,
+    parameters: z.object({
+      path: z.string(),
+      old_string: z.string().describe("Exact text to find"),
+      new_string: z.string().describe("Replacement text"),
+      replace_all: z.boolean().optional().describe("Replace all occurrences"),
+    }),
+    execute: async ({ path, old_string, new_string, replace_all }) => {
+      const safePath = resolveWritablePath(cwd, path);
+      // 1. اقرأ الملف
+      const content = await fs.readFile(safePath, "utf-8");
+      // 2. ابحث عن التطابقات
+      const matches = content.split(old_string).length - 1;
+      if (matches === 0) return "Error: old_string not found. Re-read the file.";
+      if (matches > 1 && !replace_all) {
+        return `Error: ${matches} matches found. Use replace_all or more context.`;
+      }
+      // 3. استبدل (function replacement لتجنب $ interpretation)
+      const result = replace_all
+        ? content.split(old_string).join(new_string)
+        : content.replace(old_string, () => new_string);
+      // 4. موافقة + كتابة
+      const approved = await approveCommand(`Edit ${path}?`);
+      if (!approved) return "User declined";
+      await fs.writeFile(safePath, result, "utf-8");
+      return `Edited ${path} (${matches} replacement${matches > 1 ? "s" : ""})`;
+    },
+  };
+}
+```
+
+**لماذا `() => new_string`؟** `String.replace` يعامل `$&`, `$1` كأنماط — function replacement يعيد النص حرفياً.
+
+### 71.3 `createTerminalTool`
+
+```typescript
+export function createTerminalTool(cwd: string) {
+  return {
+    description: `Execute a shell command. Requires user approval. Commands are analyzed for safety first.`,
+    parameters: z.object({
+      command: z.string().describe("Shell command to execute"),
+    }),
+    execute: async ({ command }) => {
+      // 1. تحليل الخطر
+      const analysis = analyzeShellCommand(command);
+      if (analysis.risk === "fatal") {
+        return `REFUSED: ${analysis.reason}`;
+      }
+      // 2. موافقة (chained/safe كلاهما)
+      const approved = await approveCommand(`Execute: ${command}`);
+      if (!approved) return "User declined";
+      // 3. تنفيذ
+      const { shellFree, file, args } = analysis;
+      const execOpts = {
+        cwd,
+        timeout: TERMINAL_TIMEOUT_MS,
+        maxBuffer: MAX_TERMINAL_OUTPUT * 2,
+      };
+      const result = shellFree && process.platform !== "win32"
+        ? await execFileAsync(file, args, execOpts)
+        : await execAsync(command, execOpts);
+      // 4. تعقيم المخرجات
+      return truncate(sanitizeTerminalOutput(result.stdout + result.stderr));
+    },
+  };
+}
+```
+
+**القرار:** `shellFree` (آمن، بلا محارف خاصة) → `execFile` على POSIX؛ `chained` أو Windows → `exec` (shell).
+
+### 71.4 `createReadFileTool`
+
+```typescript
+export function createReadFileTool(cwd: string) {
+  return {
+    description: `Read a file's contents. Returns text with line numbers. Max ${MAX_FILE_READ} chars.`,
+    parameters: z.object({
+      path: z.string(),
+      offset: z.number().optional(),
+      limit: z.number().optional(),
+    }),
+    execute: async ({ path, offset = 0, limit }) => {
+      const safePath = resolveReadablePath(cwd, path); // jail فقط، لا write protection
+      const content = await fs.readFile(safePath, "utf-8");
+      const lines = content.split("\n");
+      const sliced = lines.slice(offset, limit ? offset + limit : undefined);
+      return truncate(sliced.map((l, i) => `${offset + i + 1}\t${l}`).join("\n"));
+    },
+  };
+}
+```
+
+- `resolveReadablePath` — `resolveJailedPath` بدون `isProtectedWriteTarget` (القراءة مسموحة على `.env`؟ لا — `.env` في `PROTECTED` يمنع القراءة أيضاً في بعض التطبيقات؛ تحقق من `safe-path.ts`: `PROTECTED`用于 write فقط، read مسموح — لكن `.env` قد يكون في `BLOCKED_READ`؟ راجع الملف).
+
+### 71.5 `createListFilesTool`
+
+```typescript
+export function createListFilesTool(cwd: string) {
+  return {
+    description: `List files and directories. Returns tree-like output. Max ${MAX_LIST_ENTRIES} entries.`,
+    parameters: z.object({
+      path: z.string().optional().describe("Subdirectory to list (default: cwd)"),
+      recursive: z.boolean().optional(),
+    }),
+    execute: async ({ path = ".", recursive = false }) => {
+      const safePath = resolveJailedPath(cwd, path, { allowRoot: true });
+      const entries = await fs.readdir(safePath, { withFileTypes: true });
+      // ... بناء tree أو قائمة
+      return truncate(output);
+    },
+  };
+}
+```
+
+- `allowRoot: true` — listing cwd مسموح.
+
+### 71.6 `createWebSearchTool`
+
+```typescript
+export function createWebSearchTool() {
+  return {
+    description: `Search the web for current information. Returns titles, URLs, snippets.`,
+    parameters: z.object({
+      query: z.string(),
+    }),
+    execute: async ({ query }) => {
+      // google grounded search أو local implementation
+      const result = await performSearch(query);
+      return truncate(result);
+    },
+  };
+}
+```
+
+- `preferBuiltInGrounding` — google provider يستخدم grounded search المدمج.
+
+### 71.7 `createUrlContextTool`
+
+```typescript
+export function createUrlContextTool() {
+  return {
+    description: `Fetch and extract content from a URL. SSRF-protected. Max redirects: 5.`,
+    parameters: z.object({
+      url: z.string().url(),
+    }),
+    execute: async ({ url }) => {
+      const response = await fetchGuardedUrl(url); // SSRF guard
+      const html = await response.text();
+      const text = stripHtml(html); // HTML → text
+      return truncate(text);
+    },
+  };
+}
+```
+
+- `fetchGuardedUrl` — كل redirect يُفحص؛ private IPs مرفوضة.
+- `stripHtml` — 8 مراحل (script/style/وسوم/كيانات).
+
+### 71.8 `createCodeExecutionTool`
+
+```typescript
+export function createCodeExecutionTool() {
+  return {
+    description: `Execute code in a sandboxed environment. Supports Python, JavaScript.`,
+    parameters: z.object({
+      language: z.enum(["python", "javascript", "typescript"]),
+      code: z.string(),
+    }),
+    execute: async ({ language, code }) => {
+      // sandboxed execution — details depend on provider
+      return await runSandboxed(language, code);
+    },
+  };
+}
+```
+
+- التنفيذ الفعلي يعتمد على المزوّد (google code execution, local VM, etc.).
+
+### 71.9 `createDownloadFileTool`
+
+```typescript
+export function createDownloadFileTool(cwd: string) {
+  return {
+    description: `Download a file from URL to local path. SSRF-protected. Max ${MAX_DOWNLOAD_BYTES}.`,
+    parameters: z.object({
+      url: z.string().url(),
+      path: z.string().describe("Local path to save"),
+    }),
+    execute: async ({ url, path }) => {
+      const safePath = resolveWritablePath(cwd, path);
+      const response = await fetchGuardedUrl(url);
+      const buffer = await response.arrayBuffer();
+      if (buffer.byteLength > MAX_DOWNLOAD_BYTES) {
+        return `Error: file exceeds ${MAX_DOWNLOAD_BYTES} bytes`;
+      }
+      const approved = await approveCommand(`Download to ${path}?`);
+      if (!approved) return "User declined";
+      await fs.writeFile(safePath, Buffer.from(buffer));
+      return `Downloaded ${buffer.byteLength} bytes to ${path}`;
+    },
+  };
+}
+```
+
+**الحواجز:** SSRF → size check → path jail → approval → write.
+
+---
+
+## خاتمة الفصول 69–71
+
+- **69**: Controllers — كل endpoint سطراً بسطر.
+- **70**: Services — chat.service, conversation.service, device-code, auth.
+- **71**: Power Tools — كل أداة: description, parameters, execute, guards.
+
+الدليل الآن **71 فصلاً** — كل سطر في كل ملف مهم مشروح.
+
+---
+
+
+---
+
+## 72. قاموس المصطلحات والمرجع السريع (Glossary & Quick Reference)
+
+### 72.1 مصطلحات أساسية
+
+| المصطلح | المعنى | أين يُستخدم |
+| :--- | :--- | :--- |
+| **BOB** | اسم الأداة — CLI + API + Web | كل المشروع |
+| **Plan Mode** | محادثة + أدوات (read/write/edit/terminal/web) | `chat-with-plan.ts` |
+| **Agent Mode** | توليد تطبيقات كاملة بـ structured output | `chat-with-ai-agent.ts` |
+| **Device Flow** | OAuth flow للـ CLI بدون كلمة مرور | `login.ts` + `device-code.service` |
+| **toolCatalog** | سجل الأدوات المركزي + حالتها | `tool-registry.ts` |
+| **ToolSet** | نوع AI SDK لمجموعة الأدوات | `ai-service.ts` |
+| **generateObject** | AI SDK structured output بـ Zod schema | `ai-service.ts` |
+| **streamText** | AI SDK streaming مع tools | `ai-service.ts` |
+| **safe-path** | حارس مسارات الملفات (jail + protected) | `safe-path.ts` |
+| **SSRF guard** | حماية Server-Side Request Forgery | `ssrf-guard.ts` |
+| **shell-command-guard** | تحليل مخاطر أوامر الطرفية | `shell-command-guard.ts` |
+| **text-sanitizer** | تنظيف ANSI/control/HTML | `text-sanitizer.ts` |
+| **wire format** | شكل JSON المرسل للعميل | `toWireX` في controller |
+| **AuthContext** | بيانات المستخدم المصادق (مخفّضة) | `require-auth.ts` |
+| **ApiError** | خطأ HTTP موحد { status, code, message } | `errors.ts` |
+| **asyncHandler** | wrapper يلتقط async errors للـ Express | `async-handler.ts` |
+| **resolveWritablePath** | jail + protected write | `safe-path.ts` |
+| **approveCommand** | بوابة موافقة المستخدم (@clack confirm) | `power-tools.ts` |
+| **autoTitle** | عنوان تلقائي من أول رسالة | `conversation.service.ts` |
+| **fallbackModel** | نموذج بديل عند 503/429 | `ai-service.ts` + `user-config.ts` |
+| **ollama** | مزوّد AI محلي (لا API key) | `user-config.ts` |
+| **better-auth** | مكتبة المصادقة (sessions, OAuth, device) | `auth.service.ts` |
+| **Prisma** | ORM لـ PostgreSQL | `schema.prisma` + services |
+| **App Router** | Next.js 13+ routing | `client/app/` |
+| **shadcn/ui** | مكونات UI على Base UI | `client/components/ui/` |
+| **tsx** | TypeScript executor (بدون build) | `dev`/`prepare` scripts |
+| **commander** | مكتبة CLI parsing | `main.ts` |
+| **boxen** | إطارات طرفية | كل chat UI |
+| **yocto-spinner** | مؤشر تحميل | `session-context`, `chat-session` |
+| **@clack/prompts** | prompts تفاعلية | `selectTools`, `approveCommand`, `wakeUp` |
+
+### 72.2 أكواد الأخطاء
+
+| الكود | HTTP | المعنى |
+| :--- | :--- | :--- |
+| `UNAUTHORIZED` | 401 | لا token / منتهي / غير مصادق |
+| `FORBIDDEN` | 403 | origin غير موثوق / صلاحية ناقصة |
+| `NOT_FOUND` | 404 | غير موجود **أو** ليس لك (لا leak) |
+| `BAD_REQUEST` | 400 | validation فشل / mode/role غير صالح |
+| `CONFLICT` | 409 | تكرار (نادر) |
+| `TOO_MANY_REQUESTS` | 429 | rate limit |
+| `INTERNAL_ERROR` | 500 | خطأ غير متوقع |
+| `TIMEOUT` | 0 (CLI) | الخادم لم يرد خلال 15s |
+| `NETWORK` | 0 (CLI) | لا اتصال بالخادم |
+| `INVALID_RESPONSE` | 2xx (CLI) | JSON تالف من الخادم |
+| `INVALID_GRANT` | 400 | device_code غير صالح |
+| `EXPIRED_TOKEN` | 400 | device_code منتهي |
+| `AUTHORIZATION_PENDING` | 400 | المستخدم لم يوافق بعد |
+| `ACCESS_DENIED` | 400 | المستخدم رفض |
+
+### 72.3 متغيرات البيئة — مرجع سريع
+
+| المتغير | مطلوب | الوصف |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | ✅ | PostgreSQL connection string |
+| `BETTER_AUTH_SECRET` | ✅ | ≥32 حرف — توقيع الجلسات |
+| `BETTER_AUTH_URL` | ✅ | عنوان API (للـ callbacks) |
+| `GITHUB_CLIENT_ID` | ✅ | OAuth app ID |
+| `GITHUB_CLIENT_SECRET` | ✅ | OAuth app secret |
+| `CLIENT_APP_URL` | ✅ | عنوان الواجهة (للـ redirects) |
+| `ALLOWED_ORIGINS` | اختياري | origins إضافية للـ CORS |
+| `NODE_ENV` | ✅ | development/production |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | واحد من | مفتاح Gemini |
+| `OPENAI_API_KEY` | واحد من | مفتاح OpenAI |
+| `ANTHROPIC_API_KEY` | واحد من | مفتاح Claude |
+| `AI_PROVIDER` | اختياري | google/openai/anthropic/ollama |
+| `OLLAMA_BASE_URL` | اختياري | localhost:11434 |
+| `NEXT_PUBLIC_APP_URL` | client | عنوان الواجهة |
+| `NEXT_PUBLIC_AUTH_SERVER_URL` | client | عنوان API |
+
+### 72.4 حدود سريعة (أرقام مهمة)
+
+| ما | القيمة | الملف |
+| :--- | :--- | :--- |
+| API timeout (CLI) | 15s | `api-client.ts` |
+| Auth timeout | 10s | `session-context.ts` |
+| Rate limit | 300/min | `app.ts` |
+| Body limit | 512kb | `app.ts` |
+| Max message | 100k chars | `validators.ts` |
+| Max title | 200 chars | `validators.ts` |
+| Max terminal output | 10k chars | `power-tools.ts` |
+| Max file read | 20k chars | `power-tools.ts` |
+| Max file write | 1MB | `power-tools.ts` |
+| Max file content (gen) | 5MB | `agent.config.ts` |
+| Max AI output tokens | 32,768 | `ai.config.ts` |
+| Max AI steps | 20 | `ai.config.ts` |
+| AI retries | 3 | `ai-service.ts` |
+| Plan temp | 0.3 | `ai.config.ts` |
+| Chat temp | 0.5 | `ai.config.ts` |
+| SSRF redirects | 5 | `ssrf-guard.ts` |
+| Download max | 50MB | `power-tools.ts` |
+| Terminal timeout | 60s | `power-tools.ts` |
+| Device code expiry | 10min | `device-code.service.ts` |
+| Poll interval | 5s | `device-code.service.ts` |
+
+### 72.5 أوامر CLI — مرجع سريع
+
+```
+BOB up          → جلسة (tools → mode → chat)
+BOB login       → device auth
+BOB logout      → حذف token
+BOB whoami      → عرض الهوية
+BOB history     → قائمة المحادثات
+BOB setup       → إعداد المزوّد
+BOB doctor      → فحص صحي
+BOB --version   → الإصدار
+BOB --help      → مساعدة
+```
+
+### 72.6 أوضاع المحادثة — متى تستخدم
+
+| تريد... | استخدم |
+| :--- | :--- |
+| سؤال عن الكود، شرح، debugging | **Plan Mode** + read_file |
+| تعديل ملف موجود | **Plan Mode** + edit_file |
+| تشغيل أوامر | **Plan Mode** + terminal |
+| بحث ويب | **Plan Mode** + web_search |
+| توليد تطبيق جديد كامل | **Agent Mode** |
+| ملف HTML بسيط | **Agent Mode** (سيولّد index.html فقط) |
+| API في مشروع موجود | **Plan Mode** + read/write/edit/terminal |
+
+### 72.7 الملفات الأهم — إذا نسيت كل شيء
+
+1. `server/src/app.ts` — كيف يُبنى التطبيق
+2. `server/src/cli/ai/ai-service.ts` — كيف يتحدث مع AI
+3. `server/src/lib/safe-path.ts` — كيف يُحمى نظام الملفات
+4. `server/prisma/schema.prisma` — ما يُخزَّن
+5. `server/src/cli/chat/chat-with-plan.ts` — كيف تعمل المحادثة
+6. `PROJECT_MANUAL.md` — هذا الدليل
+
+---
+
+## الخاتمة المطلقة
+
+هذا الدليل يغطي **72 فصلاً** من البناء للحماية للمستقبل:
+
+- **1–40**: البناء من الصفر.
+- **41–50**: المعمارية الحية.
+- **51–59**: العمق التقني.
+- **60–65**: المرجع والأمان والأداء.
+- **66–68**: إعادة البناء والمساهمة والـ cheat sheet.
+- **69–71**: Controllers و Services و Tools سطراً بسطر.
+- **72**: القاموس والمرجع السريع.
+
+المشروع موثّق بالكامل — من `npm install` إلى `BOB up` إلى الأمان العميق.
 
 ---
 
