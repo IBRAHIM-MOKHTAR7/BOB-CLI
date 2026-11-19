@@ -50,7 +50,7 @@ async function agentLoop(
   // وأمثلته، لأن مستخدم CLI قد لا يعرف ما الذي يستطيع طلبه.
   const helpBox = boxen(
     `${chalk.cyan.bold("What can the agent do?")}\n\n` +
-      `${chalk.gray("• Generate complete applications from descriptions")}\n` +
+      `${chalk.gray("• Generate complete applications from descriptions (for editing existing projects, use Plan Mode with file tools)")}\n` +
       `${chalk.gray("• Create all necessary files and folders")}\n` +
       `${chalk.gray("• Include setup instructions and commands")}\n` +
       `${chalk.gray("• Generate production-ready code")}\n\n` +
