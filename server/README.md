@@ -54,12 +54,17 @@ inside a session with `/plan` or `/agent`.
 
 The package includes the compiled API server (`dist/index.js`) and the Prisma
 schema. See `.env.example` in the package for the required environment
-variables, and the repository deployment guide for Render/Vercel instructions.
+variables, and the root `README.md` for Render/Vercel deployment instructions.
 
 ## Security
 
 - Session tokens are encrypted locally with AES-256-GCM.
 - AI API keys stay in your local configuration.
+  - Deliberate tradeoff: the key is stored **plaintext** in `~/.better-auth/config.json`
+    (the OS keychain/keytar was rejected to avoid native dependencies breaking global
+    CLI installs). Mitigation: the file is set to `0600` (owner-only) after every write
+    on POSIX, and the `~/.better-auth/` directory is excluded from Git/sync just like
+    `token.json`.
 - The server stores authentication, conversation history, and user settings only.
 - `npm audit` reports 0 vulnerabilities in the current release.
 

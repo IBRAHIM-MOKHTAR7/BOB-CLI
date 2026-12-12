@@ -1,34 +1,22 @@
 "use client"
 
-/**
- * قائمة منسدلة (Dropdown Menu) — قائمة إجراءات أو خيارات تُفتح من زر،
- * مبنية على Menu من Base UI مع تنقّل كامل بلوحة المفاتيح.
- *
- * الأهمية في BOB: تجمع الإجراءات الثانوية (إعادة تسمية، حذف، نسخ، تبديل النموذج)
- * في مساحة صغيرة، وتدعم القوائم الفرعية والتحديد المفرد والمتعدد.
- */
-
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { cn } from "cn"
 import { ChevronRightIcon, CheckIcon } from "lucide-react"
 
-/** الجذر: يدير حالة الفتح والتنقّل بين العناصر. */
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 }
 
-/** يرسم القائمة خارج تسلسل DOM الأصلي لتجنّب القصّ وتضارب الطبقات. */
 function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
   return <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
 }
 
-/** الزر أو العنصر الذي يفتح القائمة. */
 function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
   return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
 }
 
-/** يحدّد الموضع عبر Positioner ثم يرسم Popup؛ الارتفاع والعرض مشتقّان من العنصر المرساة. */
 function DropdownMenuContent({
   align = "start",
   alignOffset = 0,
@@ -60,12 +48,10 @@ function DropdownMenuContent({
   )
 }
 
-/** يجمع عناصر مرتبطة منطقياً تحت عنوان واحد. */
 function DropdownMenuGroup({ ...props }: MenuPrimitive.Group.Props) {
   return <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
 }
 
-/** عنوان مجموعة داخل القائمة؛ inset يزيحه ليطابق محاذاة العناصر ذات الأيقونات. */
 function DropdownMenuLabel({
   className,
   inset,
@@ -86,7 +72,6 @@ function DropdownMenuLabel({
   )
 }
 
-/** عنصر قابل للتنفيذ؛ variant="destructive" يلوّنه بالأحمر للأفعال الخطرة. */
 function DropdownMenuItem({
   className,
   inset,
@@ -110,12 +95,10 @@ function DropdownMenuItem({
   )
 }
 
-/** جذر قائمة فرعية تُفتح من عنصر داخل القائمة الأم. */
 function DropdownMenuSub({ ...props }: MenuPrimitive.SubmenuRoot.Props) {
   return <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />
 }
 
-/** عنصر يفتح القائمة الفرعية ويظهر سهماً يشير إلى وجودها. */
 function DropdownMenuSubTrigger({
   className,
   inset,
@@ -140,7 +123,6 @@ function DropdownMenuSubTrigger({
   )
 }
 
-/** محتوى القائمة الفرعية؛ يُفتح افتراضياً على اليمين مع إزاحة سالبة بسيطة. */
 function DropdownMenuSubContent({
   align = "start",
   alignOffset = -3,
@@ -162,7 +144,6 @@ function DropdownMenuSubContent({
   )
 }
 
-/** عنصر متعدد التحديد مع علامة صح تظهر عند checked. */
 function DropdownMenuCheckboxItem({
   className,
   children,
@@ -197,7 +178,6 @@ function DropdownMenuCheckboxItem({
   )
 }
 
-/** يجمع عناصر الاختيار المفرد ويضمن اختيار عنصر واحد فقط. */
 function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
   return (
     <MenuPrimitive.RadioGroup
@@ -207,7 +187,6 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
   )
 }
 
-/** عنصر اختيار مفرد؛ علامة الصح تُدار تلقائياً ضمن RadioGroup. */
 function DropdownMenuRadioItem({
   className,
   children,
@@ -240,7 +219,6 @@ function DropdownMenuRadioItem({
   )
 }
 
-/** فاصل بصري بين مجموعات العناصر. */
 function DropdownMenuSeparator({
   className,
   ...props
@@ -254,7 +232,6 @@ function DropdownMenuSeparator({
   )
 }
 
-/** اختصار لوحة المفاتيح المعروض على يسار العنصر (مثل Ctrl+C). */
 function DropdownMenuShortcut({
   className,
   ...props

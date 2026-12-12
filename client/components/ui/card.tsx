@@ -1,14 +1,6 @@
-/**
- * بطاقة (Card) — حاوية محتوى منظمة برأس ونص وإجراء وتذييل، بإطار خفيف وزوايا دائرية.
- *
- * الأهمية في BOB: الوحدة الأساسية لتخطيط اللوحات والإعدادات وملخصات النماذج،
- * وتدعم حجمين وتتكيّف مع الصور بفضل متغيّر --card-spacing.
- */
-
 import * as React from "react"
 import { cn } from "cn"
 
-/** الجذر: يضبط المسافات الداخلية عبر متغيّر --card-spacing ويقصّ الصور الزائدة. */
 function Card({
   className,
   size = "default",
@@ -27,7 +19,6 @@ function Card({
   )
 }
 
-/** الرأس: شبكة تستوعب العنوان والوصف وزر إجراء في الزاوية عند وجوده. */
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -41,7 +32,6 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** عنوان البطاقة؛ يصغر تلقائياً في الحجم sm. */
 function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -55,7 +45,6 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** وصف ثانوي بلون خافت يشرح محتوى البطاقة. */
 function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -66,7 +55,6 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** موضع مخصّص لإجراء سريع (زر أو قائمة) في الزاوية العلوية. */
 function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -80,7 +68,6 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** جسم البطاقة مع حشوة أفقية موحّدة. */
 function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -91,7 +78,6 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** التذييل: شريط بخلفية خافتة وحد علوي، مناسب للأزرار أو البيانات الوصفية. */
 function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

@@ -1,15 +1,7 @@
-/**
- * قسم الميزات (Features) — يترجم وعد الصفحة إلى قدرات ملموسة.
- *
- * البطاقات مرتّبة في شبكة ثلاثية تسهل المسح البصري السريع بدل قائمة
- * نصية طويلة، وتظهر بتتابع بسيط عند التمرير.
- */
-
-// أيقونة شارة القسم.
 import { Sparkles } from "lucide-react"
-// تأثير الظهور عند التمرير.
+
 import { Reveal } from "@/components/reveal"
-// رأس القسم الموحّد وبيانات الميزات.
+
 import { SectionHeader } from "./section-header"
 import { FEATURES } from "./landing-data"
 
@@ -24,8 +16,6 @@ export function FeaturesSection() {
           description="BOB brings the power of modern AI models to your workflow — no browser tabs required."
         />
 
-        {/* نولّد البطاقات من المصفوفة، ونتأخّر ظهور كل بطاقة بمقدار بسيط
-            حسب موقعها في الصف لنحصل على تتابع بصري طبيعي عند التمرير */}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((feature, index) => (
             <Reveal
@@ -34,12 +24,12 @@ export function FeaturesSection() {
               className="h-full"
             >
               <div className="group relative h-full overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500/30 hover:shadow-xl hover:shadow-indigo-500/5">
-                {/* تدرّج خفيف يظهر عند المرور: يضيف عمقاً دون تغيير لون البطاقة */}
+
                 <div
                   aria-hidden
                   className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-transparent to-cyan-500/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                 />
-                {/* رقم تسلسلي بخط أحادي يعطي إحساس التوثيق التقني */}
+
                 <span className="absolute top-5 right-5 font-mono text-[11px] text-muted-foreground/40">
                   {String(index + 1).padStart(2, "0")}
                 </span>

@@ -1,44 +1,33 @@
 {
-  // إعدادات TypeScript لواجهة Next.js.
   "compilerOptions": {
-    // إصدار JavaScript المستهدف في المتصفحات المدعومة.
     "target": "ES2017",
-    // مكتبات الأنواع المتاحة: DOM للمتصفح وESNext لأحدث الميزات.
-    "lib": ["dom", "dom.iterable", "esnext"],
-    // نسمح بملفات JavaScript ضمن المشروع (بعض أدوات الإعداد).
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
-    // تجاهل فحص أنواع الحزم الخارجية لتسريع البناء.
     "skipLibCheck": true,
-    // الوضع الصارم يمنع أخطاء الأنواع في الواجهة قبل الوصول للإنتاج.
     "strict": true,
-    // Next.js يتولى التوليد والتحسين، لذا لا نخرج ملفات من tsc.
     "noEmit": true,
-    // توافق أفضل مع الحزم التي تعتمد على module.exports.
     "esModuleInterop": true,
-    // نظام وحدات ESNext المتوافق مع أدوات البناء الحديثة.
     "module": "esnext",
-    // حل الوحدات بأسلوب bundler ليدعم exports وimports الحديثة.
     "moduleResolution": "bundler",
-    // يسمح باستيراد ملفات JSON مباشرة.
     "resolveJsonModule": true,
-    // كل ملف يُعامل كوحدة مستقلة، وهو مطلوب لتحويلات Next.js السريعة.
     "isolatedModules": true,
-    // استخدام محوّل JSX الحديث دون الحاجة لاستيراد React في كل ملف.
     "jsx": "react-jsx",
-    // بناء تزايدي أسرع بالاعتماد على ملف tsbuildinfo.
     "incremental": true,
-    // إضافة أنواع Next.js إلى TypeScript أثناء التطوير والبناء.
     "plugins": [
       {
         "name": "next"
       }
     ],
-    // اختصار @/ للإشارة إلى جذر مجلد client.
     "paths": {
-      "@/*": ["./*"]
+      "@/*": [
+        "./*"
+      ]
     }
   },
-  // الملفات التي يفحصها TypeScript، بما فيها الأنواع المولّدة من Next.js.
   "include": [
     "next-env.d.ts",
     "**/*.ts",
@@ -47,6 +36,7 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  // لا نفحص الاعتماديات المثبتة.
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules"
+  ]
 }

@@ -1,24 +1,16 @@
-// ملف إعدادات وضع الوكيل (Agent Mode): يطلب من النموذج اللغوي مواصفات تطبيق كامل،
-// يتحقق من بنيتها عبر Zod، ثم يكتب الملفات المولّدة على القرص داخل مسار آمن
-// ويعرض شجرة المشروع وأوامر التشغيل. أهمية الملف: يحوّل مخرجات النموذج النصية
-// إلى مشروع فعلي قابل للتشغيل على جهاز المستخدم، مع حدود أمان واضحة.
-
-// استيراد أدوات النظام للتعامل مع الملفات والمسارات.
 import fs from "node:fs/promises";
 import path from "node:path";
-// استيراد مكتبات الطرف الثالث: تلوين الطرفية، مؤشر التحميل، والتحقق من المخططات.
+
 import chalk from "chalk";
 import yoctoSpinner from "yocto-spinner";
 import { z, type ZodType } from "zod";
-// استيراد أدوات المشروع الداخلية: حماية المسارات، التسجيل، وتنظيف النصوص.
-import { resolveWritablePath } from "../lib/safe-path.js";
-import { logger } from "../lib/logger.js";
-import { truncate } from "../lib/text-sanitizer.js";
 
-// سجل خاص بوحدة الوكيل، لتتبع الأخطاء والعمليات دون خلطها بسجلات بقية الوحدات.
+import { resolveWritablePath } from "../../lib/safe-path.js";
+import { logger } from "../../lib/logger.js";
+import { truncate } from "../../lib/text-sanitizer.js";
+
 const log = logger.child("agent");
 
-// حدود قصوى تمنع النموذج من كتابة أوامر أو مسارات أو محتوى غير محدود الحجم إلى القرص.
 const MAX_SETUP_CMD_LEN = 500;
 const MAX_FILE_PATH_LEN = 500;
 const MAX_FILE_CONTENT_LEN = 5_000_000;
@@ -26,13 +18,6 @@ const MAX_FOLDER_NAME_LEN = 64;
 const MAX_DESC_LEN = 200;
 const MAX_SETUP_COMMANDS = 10;
 
-/**
- * مخطط Zod لتوليد تطبيق منظم.
- * تحدّ حدود الأحجام من انفلات النموذج وكتابة حمولات ضخمة بلا سقف إلى القرص.
- * أوصاف الحقول بمستوى التعليمات: ترسلها generateObject() إلى النموذج، لذا
- * يعيد كل وصف تذكيره بمعيار الجودة (بلا عناصر نائبة، قابل للتشغيل، تسمية
- * متسقة) عند نقطة القرار نفسها.
- */
 const ApplicationSchema = z.object({
   folderName: z
     .string()
@@ -56,17 +41,8 @@ const ApplicationSchema = z.object({
     .describe("Minimal ordered commands that take the project from files to running. Empty only for pure static pages opened directly."),
 });
 
-// نوع مخرجات المخطط، مستنبط تلقائياً من ApplicationSchema لضمان تطابق الأنواع.
 type ApplicationOutput = z.infer<typeof ApplicationSchema>;
 
-/**
- * عقد بسيط: وضع الوكيل يحتاج فقط إلى التوليد المنظم من AIService.
- *
- * ليس `{ model: LanguageModel }` عمداً. فخاصية `AIService.model` خاصة (private)،
- * وطلبها كان يجبر كل مستدعٍ على استخدام `as any` ويدفع وضع الوكيل إلى استدعاء
- * AI SDK مباشرةً — متجاوزاً ميزانية إعادة المحاولة وتنسيق الأخطاء في
- * `AIService.generateStructured()`.
- */
 export interface AIServiceLike {
   generateStructured<T>(
     schema: ZodType<T>,
@@ -75,7 +51,6 @@ export interface AIServiceLike {
   ): Promise<T>;
 }
 
-// نتيجة عملية التوليد: بيانات المشروع الذي أُنشئ فعلياً، وتُعاد إلى من يستدعي الدالة.
 export interface GenerationResult {
   folderName: string;
   appDir: string;
@@ -84,12 +59,10 @@ export interface GenerationResult {
   success: boolean;
 }
 
-// كتابة سطر واحد إلى stdout (يتجنب تداخل console.log في الاختبارات).
 function printSystem(message: string): void {
   process.stdout.write(`${message}\n`);
 }
 
-// عرض شجرة مختصرة للملفات التي أنتجها النموذج، مجمّعة حسب المجلد.
 function displayFileTree(files: ApplicationOutput["files"], folderName: string): void {
   printSystem(chalk.cyan("\n📂 Project Structure:"));
   printSystem(chalk.white(`${folderName}/`));
@@ -116,23 +89,18 @@ function displayFileTree(files: ApplicationOutput["files"], folderName: string):
   }
 }
 
-/**
- * كتابة الملفات المولّدة إلى القرص داخل حدود `baseDir` الآمنة.
- * تعيد `resolveWritablePath` استخدام الحماية نفسها الموجودة في أداة write_file:
- * فلا يمكن لمخرجات النموذج الخروج من مجلد العمل أو لمس secrets أو .git أو node_modules.
- */
 async function createApplicationFiles(
   baseDir: string,
   folderName: string,
   files: ApplicationOutput["files"]
 ): Promise<string> {
-  // حماية أمنية: التحقق من اسم المجلد وحصره داخل baseDir قبل إنشائه.
+
   const appDir = resolveWritablePath(baseDir, folderName);
   await fs.mkdir(appDir, { recursive: true });
   printSystem(chalk.cyan(`\n📁 Created directory: ${folderName}/`));
 
   for (const file of files) {
-    // حماية أمنية: كل مسار ملف يمر عبر resolveWritablePath لمنع الهروب من مجلد التطبيق.
+
     const absoluteFilePath = resolveWritablePath(appDir, file.path);
     await fs.mkdir(path.dirname(absoluteFilePath), { recursive: true });
     await fs.writeFile(absoluteFilePath, file.content, "utf8");
@@ -142,10 +110,6 @@ async function createApplicationFiles(
   return appDir;
 }
 
-/**
- * وضع الوكيل: يطلب من النموذج اللغوي مواصفات تطبيق كامل، ثم يكتب الملفات
- * إلى مجلد العمل (داخل حدود آمنة)، ويطبع أوامر الخطوات التالية.
- */
 export async function generateApplication(
   prompt: string,
   aiService: AIServiceLike,
@@ -155,7 +119,6 @@ export async function generateApplication(
     printSystem(chalk.cyan("\n🤖 Agent Mode: Generating your application...\n"));
     printSystem(chalk.gray(`Request: ${truncate(prompt, MAX_DESC_LEN).text}\n`));
 
-    // مؤشر تحميل مرئي أثناء انتظار استجابة النموذج.
     const spinner = yoctoSpinner({
       text: "AI is generating your application...",
       color: "magenta",
@@ -163,11 +126,7 @@ export async function generateApplication(
 
     let application: ApplicationOutput;
     try {
-      // يمر الطلب عبر AIService (وليس AI SDK مباشرةً) ليتشارك وضع الوكيل مع
-      // وضع الخطة (Plan Mode) ميزانية إعادة المحاولة وتنسيق الأخطاء. النص المرسل
-      // هو مواصفات الجودة الكاملة التي يبنيها buildAgentGenerationPrompt()
-      // في جهة المستدعي — أما قائمة التحقق القصيرة أدناه فهي تذكير أخير
-      // يبقى بجوار المخطط.
+
       application = await aiService.generateStructured(
         ApplicationSchema,
         [
@@ -179,13 +138,12 @@ export async function generateApplication(
           "- README explains how to run; setupCommands are ordered and non-interactive.",
         ].join("\n"),
         {
-          // إبلاغ المستخدم عند تحوّل BOB إلى نموذج آخر أثناء الطلب
-          // (مثلاً عندما يرد النموذج الأساسي بالخطأ 503 "high demand").
+
           onStatus: (message) => printSystem(chalk.gray(`\n${message}`)),
         }
       );
     } finally {
-      // إيقاف المؤشر في كل الحالات، سواء نجح التوليد أو فشل.
+
       spinner.stop();
     }
 
@@ -220,8 +178,7 @@ export async function generateApplication(
       success: true,
     };
   } catch (error: unknown) {
-    // حلقة الوكيل هي التي تعرض صندوق الخطأ وتقترح إعادة المحاولة، لذا نكتفي
-    // بالتسجيل هنا — الطباعة في المكانين كانت تكرر الرسالة على الشاشة.
+
     log.error(
       `Agent generation failed: ${error instanceof Error ? error.message : String(error)}`
     );

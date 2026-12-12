@@ -1,14 +1,6 @@
-/**
- * حالة فراغ (Empty State) — واجهة بديلة تُعرض عندما لا توجد بيانات أو نتائج.
- *
- * الأهمية في BOB: تمنع الشاشات الفارغة المربكة، وتشرح للمستخدم سبب الفراغ
- * وتقترح الخطوة التالية عبر عنوان ووصف وزر إجراء وأيقونة.
- */
-
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
-/** الحاوية: توسّط المحتوى رأسياً وأفقياً وتملأ المساحة المتاحة. */
 function Empty({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -22,7 +14,6 @@ function Empty({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** الرأس: يقيّد عرض النص ويجمع العنوان والوصف والأيقونة. */
 function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -33,7 +24,6 @@ function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** variants الوسائط: default شفافة أو icon داخل مربع بخلفية خافتة. */
 const emptyMediaVariants = cva(
   "mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
@@ -49,7 +39,6 @@ const emptyMediaVariants = cva(
   }
 )
 
-/** مساحة الأيقونة أو الصورة أعلى العنوان. */
 function EmptyMedia({
   className,
   variant = "default",
@@ -65,7 +54,6 @@ function EmptyMedia({
   )
 }
 
-/** عنوان قصير يوضّح الحالة (مثل «لا توجد محادثات بعد»). */
 function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -79,7 +67,6 @@ function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** شرح مساعد يخبر المستخدم بما يمكنه فعله الآن. */
 function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <div
@@ -93,7 +80,6 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
-/** منطقة المحتوى أو الإجراءات أسفل الوصف (مثل زر «إنشاء جديد»). */
 function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

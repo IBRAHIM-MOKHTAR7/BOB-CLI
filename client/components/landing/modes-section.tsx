@@ -1,15 +1,7 @@
-/**
- * قسم الأوضاع (Modes) — يشرح الفرق بين Plan وAgent بشكل تفاعلي.
- *
- * هذا القسم يجيب عن السؤال الأهم: "كيف تعمل الأداة فعلاً؟" بدل سرد
- * ميزات متفرقة. المكوّن التفاعلي نفسه يعيش في ModeShowcase.
- */
-
-// أيقونة شارة القسم.
 import { Terminal } from "lucide-react"
-// تأثير الظهور عند التمرير.
+
 import { Reveal } from "@/components/reveal"
-// رأس القسم الموحّد + مكوّن العرض التفاعلي.
+
 import { SectionHeader } from "./section-header"
 import { ModeShowcase } from "@/components/mode-showcase"
 

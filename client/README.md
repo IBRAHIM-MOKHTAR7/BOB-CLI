@@ -58,5 +58,5 @@ npm run lint    # ESLint
 npx tsc --noEmit  # typecheck
 ```
 
-See the repository root `README.md` and `DEPLOY.md` for the full stack
+See the repository root `README.md` for the full stack
 (server + client + CLI) and deployment instructions.

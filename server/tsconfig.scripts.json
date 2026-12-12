@@ -1,14 +1,11 @@
 {
-  // إعدادات فحص سكربتات البناء والتثبيت المكتوبة بـ JavaScript.
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    // نسمح بملفات .mjs لأن سكربتات ما قبل/بعد التثبيت مكتوبة بها.
     "allowJs": true,
-    // نفحص أنواع JavaScript أيضاً لاكتشاف الأخطاء قبل النشر.
     "checkJs": true,
-    // فحص فقط دون إخراج: هذه السكربتات تُنفَّذ مباشرة عبر Node.
     "noEmit": true
   },
-  // نطاق الفحص: سكربتات التثبيت والبناء فقط.
-  "include": ["scripts/**/*.mjs"]
+  "include": [
+    "scripts/**/*.mjs"
+  ]
 }

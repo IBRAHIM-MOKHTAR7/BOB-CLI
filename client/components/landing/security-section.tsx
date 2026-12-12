@@ -1,19 +1,9 @@
-/**
- * قسم الأمان (Security) — يعالج أكبر اعتراض لدى المطوّر قبل تثبيت
- * أداة تصل إلى ملفاته: أين تُخزَّن المفاتيح؟ وما الذي تستطيع الأدوات فعله؟
- *
- * تخطيط مختلف عن بقية الأقسام: نص تسويقي على اليسار وبطاقات مفصّلة
- * على اليمين، لذا لا يستخدم SectionHeader الموحّد.
- */
-
-// أيقونات: قفل الشارة وعلامة الصح في قائمة المزايا.
 import { Check, Lock } from "lucide-react"
-// تأثير الظهور عند التمرير.
+
 import { Reveal } from "@/components/reveal"
-// بيانات بطاقات الأمان.
+
 import { SECURITY } from "./landing-data"
 
-// وعود الأمان الثلاثة المعروضة كقائمة تحقق تحت النص الرئيسي.
 const SECURITY_CHECKLIST = [
   "No passwords typed into the terminal",
   "No API keys sent to the dashboard",
@@ -23,7 +13,7 @@ const SECURITY_CHECKLIST = [
 export function SecuritySection() {
   return (
     <section id="security" className="relative scroll-mt-20 overflow-hidden border-b border-border/60">
-      {/* شبكة نقاط خفيفة في الخلفية، تتلاشى نحو الحواف */}
+
       <div aria-hidden className="dot-grid absolute inset-0 opacity-60" />
       <div className="relative mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:items-center">
         <Reveal>
@@ -51,7 +41,6 @@ export function SecuritySection() {
           </ul>
         </Reveal>
 
-        {/* بطاقات الأمان: ثلاث بطاقات متراصة عمودياً على اليمين */}
         <div className="grid gap-4">
           {SECURITY.map((item, index) => (
             <Reveal key={item.title} delay={index * 90}>

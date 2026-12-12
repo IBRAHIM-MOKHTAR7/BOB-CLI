@@ -1,12 +1,3 @@
-/**
- * بيانات أقسام صفحة الهبوط (Landing Page).
- *
- * كل المصفوفات هنا ثابتة ولا تتغيّر مع حالة المكوّن، لذلك وُضعت في ملف
- * مستقل: يجعل مكوّنات الأقسام تركّز على العرض فقط، ويجعل تحديث نص أو
- * إضافة ميزة/مزوّد/أمر عملية تعديل بيانات لا لمس لبنية الواجهة.
- */
-
-// أيقونات البطاقات تأتي من lucide-react وتُخزَّن كمرجع للمكوّن.
 import {
   Boxes,
   History,
@@ -18,8 +9,6 @@ import {
   Zap,
 } from "lucide-react"
 
-// بيانات الميزات معرّفة خارج المكوّن لأنها ثابتة لا تتغيّر مع الحالة؛
-// إبقاؤها هنا يجعل JSX نظيفاً ويسهّل إضافة ميزة جديدة بسطر واحد.
 export const FEATURES = [
   {
     icon: MessageSquare,
@@ -59,10 +48,6 @@ export const FEATURES = [
   },
 ]
 
-// مزوّدو النماذج المدعومون. نستخدم شعاراتهم الرسمية من public/icons بدل
-// أيقونات عامة، لأن الشعار الحقيقي يمنح القسم مصداقية بصرية فورية.
-// invertInDark: الشعارات السوداء (OpenAI/Ollama) تحتاج قلباً في الوضع الداكن
-// حتى لا تختفي فوق البطاقة الداكنة، أما الشعارات الملوّنة فتبقى كما هي.
 export const PROVIDERS = [
   {
     name: "OpenAI",
@@ -94,8 +79,6 @@ export const PROVIDERS = [
   },
 ]
 
-// مرجع سريع لأوامر CLI. فصله في مصفوفة يضمن اتساق العرض ويجعل إضافة أمر
-// جديد عملية إضافة عنصر فقط دون لمس بنية الواجهة.
 export const COMMANDS = [
   { command: "BOB login", description: "Authenticate with GitHub via device flow" },
   { command: "BOB up", description: "Start a chat session and pick a mode" },
@@ -106,7 +89,6 @@ export const COMMANDS = [
   { command: "BOB logout", description: "Clear the stored session token" },
 ]
 
-// أرقام سريعة تحت أزرار البطل: تعطي الزائر ملخصاً قبل قراءة التفاصيل.
 export const STATS = [
   { value: "4", label: "AI providers" },
   { value: "2", label: "working modes" },
@@ -114,8 +96,6 @@ export const STATS = [
   { value: "100%", label: "open source" },
 ]
 
-// عناصر قسم الأمان: كل بطاقة تعالج اعتراضاً محتملاً لدى المطوّر
-// (أين مفاتيحي؟ كيف أسجّل الدخول؟ ما الذي تستطيع الأدوات لمسه؟).
 export const SECURITY = [
   {
     icon: KeyRound,
@@ -137,8 +117,6 @@ export const SECURITY = [
   },
 ]
 
-// خطوات التثبيت الثلاث: تُعرّف هنا لأنها تُستخدم في هذا القسم فقط،
-// وترقيمها يمنح الزائر خريطة طريق واضحة من التثبيت إلى أول محادثة.
 export const INSTALL_STEPS = [
   {
     step: "1",
@@ -157,7 +135,6 @@ export const INSTALL_STEPS = [
   },
 ]
 
-// عناصر قائمة التذييل السفلية وروابط أقسامها المقابلة.
 export const FOOTER_LINKS = [
   { href: "/#modes", label: "Modes" },
   { href: "/#features", label: "Features" },

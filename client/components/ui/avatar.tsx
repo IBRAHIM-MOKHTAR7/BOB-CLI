@@ -1,18 +1,9 @@
 "use client"
 
-/**
- * صورة رمزية (Avatar) — تمثيل بصري للمستخدم أو المنظمة أو النموذج،
- * مع بديل نصي يُعرض عند تعذّر تحميل الصورة.
- *
- * الأهمية في BOB: تسهّل التعرّف السريع على المرسل أو المستخدم في المحادثات
- * والقوائم، وتدعم ثلاثة أحجام وشارات حالة وتجميع عدة صور متراكبة.
- */
-
 import * as React from "react"
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar"
 import { cn } from "cn"
 
-/** الجذر: يحفظ أبعاداً ثابتة (sm/default/lg) ويمنع اهتزاز التخطيط أثناء تحميل الصورة. */
 function Avatar({
   className,
   size = "default",
@@ -33,7 +24,6 @@ function Avatar({
   )
 }
 
-/** الصورة الفعلية؛ تُقصّ دائرياً وتغطي كامل المساحة (object-cover). */
 function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
   return (
     <AvatarPrimitive.Image
@@ -47,7 +37,6 @@ function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
   )
 }
 
-/** البديل النصي (أحرف أولى أو أيقونة) يظهر عند فشل تحميل الصورة أو تأخره. */
 function AvatarFallback({
   className,
   ...props
@@ -64,7 +53,6 @@ function AvatarFallback({
   )
 }
 
-/** شارة حالة صغيرة في الزاوية (مثل متصل/غير متصل) تتغيّر أبعادها مع حجم الأفاتار. */
 function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -81,7 +69,6 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
-/** حاوية لتجميع عدة أفاتارات متراكبة مع حدود تفصل بينها. */
 function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -95,7 +82,6 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** عدّاد «+N» يُعرض بعد مجموعة الأفاتارات للإشارة إلى مشاركين إضافيين. */
 function AvatarGroupCount({
   className,
   ...props

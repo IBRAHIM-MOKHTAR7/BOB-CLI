@@ -1,17 +1,9 @@
-/* ملف الأنماط العام لواجهة العميل (globals.css).
-   يستورد Tailwind CSS وحركات tw-animate-css وأنماط shadcn، ويعرّف متغيرات
-   الألوان والخطوط لوضعي الفاتح والداكن، إضافةً إلى حركات صفحة الهبوط.
-   أهمية الملف: المصدر المركزي لهوية الواجهة البصرية وتجاوبها مع الوضع الداكن. */
-
-/* استيراد Tailwind CSS ومكتبة الحركات وأنماط shadcn الأساسية. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* تعريف متغير Tailwind المخصص للوضع الداكن اعتماداً على وجود الصنف .dark. */
 @custom-variant dark (&:is(.dark *));
 
-/* ربط رموز Tailwind (الألوان والخطوط وأنصاف الأقطار) بمتغيرات CSS المعرّفة أدناه. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -56,7 +48,6 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* قيم الوضع الفاتح الافتراضي: ألوان الخلفية والنصوص والعناصر ولوحة الألوان. */
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -90,14 +81,12 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-  /* ألوان العلامة المستخدمة في التدرّجات والعناصر ثلاثية الأبعاد.
-     نعرّفها كمتغيرات حتى يتبدّل تشبّعها تلقائياً مع الوضع الداكن. */
+
   --brand-1: #4f46e5;
   --brand-2: #0891b2;
   --brand-3: #db2777;
 }
 
-/* تجاوزات الوضع الداكن: نفس المتغيرات بقيم ألوان مناسبة للخلفية الداكنة. */
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -130,13 +119,12 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
-  /* ألوان علامة أكثر إشراقاً في الوضع الداكن لتظهر فوق الخلفية الداكنة. */
+
   --brand-1: #818cf8;
   --brand-2: #22d3ee;
   --brand-3: #f472b6;
 }
 
-/* الأنماط الأساسية المطبقة على كل الصفحات: الحدود والحلقة والخط والخلفية. */
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -146,18 +134,15 @@
   }
   html {
     @apply font-sans;
-    /* تمرير سلس للروابط الداخلية (مثل #features) مع احترام تقليل الحركة أدناه. */
+
     scroll-behavior: smooth;
   }
-  /* لون تحديد النص: لمسة بنفسجية خفيفة بدل الأزرق الافتراضي. */
+
   ::selection {
     background: color-mix(in oklab, var(--brand-1) 25%, transparent);
   }
 }
 
-/* ── حركات صفحة الهبوط (Landing page animations) ──────────────────── */
-
-/* تعريف حركات Tailwind المخصصة والـ keyframes المستخدمة في صفحة الهبوط. */
 @theme {
   --animate-fade-up: fade-up 0.8s cubic-bezier(0.21, 1.02, 0.73, 1) both;
   --animate-float: float 16s ease-in-out infinite;
@@ -165,7 +150,6 @@
   --animate-blink: blink 1.1s step-end infinite;
   --animate-gradient: gradient 8s ease infinite;
 
-  /* ظهور تدريجي من الأسفل إلى الأعلى. */
   @keyframes fade-up {
     from {
       opacity: 0;
@@ -176,7 +160,7 @@
       transform: translateY(0);
     }
   }
-  /* حركة طفو بطيئة للعناصر الزخرفية. */
+
   @keyframes float {
     0%,
     100% {
@@ -189,13 +173,13 @@
       transform: translate(-30px, 25px) scale(0.94);
     }
   }
-  /* وميض المؤشر النصي. */
+
   @keyframes blink {
     50% {
       opacity: 0;
     }
   }
-  /* تحريك موضع تدرج الخلفية أفقياً. */
+
   @keyframes gradient {
     0%,
     100% {
@@ -207,7 +191,6 @@
   }
 }
 
-/* شبكة خلفية خفيفة تشبه مخططاً هندسياً خلف قسم الهيرو، تتلاشى نحو الحواف. */
 .hero-grid {
   background-image:
     linear-gradient(
@@ -224,9 +207,6 @@
   mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, black 35%, transparent 100%);
 }
 
-/* تدرّج العلامة النصي: يُستخدم في كلمات العنوان الرئيسي وأسماء الأوضاع.
-   background-clip: text يجعل التدرّج داخل الحروف فقط، وcolor: transparent
-   يمنع لون النص الأصلي من تغطية التدرّج. */
 .brand-gradient {
   background-image: linear-gradient(
     100deg,
@@ -240,8 +220,6 @@
   color: transparent;
 }
 
-/* هالة الخلفية خلف قسم الهيرو ومكوّن Three.js: ثلاث بقع لونية ناعمة
-   تعمل كخلفية بديلة إذا تعذّر إنشاء سياق WebGL، وتمنح المشهد عمقاً. */
 .hero-aurora {
   background:
     radial-gradient(50% 50% at 50% 45%, rgb(129 140 248 / 16%), transparent 70%),
@@ -249,7 +227,6 @@
     radial-gradient(30% 30% at 20% 70%, rgb(244 114 182 / 10%), transparent 70%);
 }
 
-/* في الوضع الداكن نرفع الشفافية قليلاً لأن الخلفية الداكنة تبتلع الألوان. */
 .dark .hero-aurora {
   background:
     radial-gradient(50% 50% at 50% 45%, rgb(129 140 248 / 22%), transparent 70%),
@@ -257,8 +234,6 @@
     radial-gradient(30% 30% at 20% 70%, rgb(244 114 182 / 14%), transparent 70%);
 }
 
-/* قناع تلاشي على canvas ثلاثي الأبعاد: يمنع حداً حاداً بين المشهد والقسم
-   ويجعل الجسيمات تختفي تدريجياً نحو الحواف بدل أن تُقطع فجأة. */
 .three-canvas {
   mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, transparent 100%);
   -webkit-mask-image: radial-gradient(
@@ -266,12 +241,10 @@
     #000 35%,
     transparent 100%
   );
-  /* خفض الشفافية يمنع خطوط الشبكة من منافسة نص العنوان */
+
   opacity: 0.9;
 }
 
-/* طبقة تعتيم فوق المشهد ثلاثي الأبعاد: تُخفّف المشهد خلف العنوان والنص
-   حيث تكون القراءة أهم، لكنها تترك الجسيمات والخطوط ظاهرة حول الحواف. */
 .hero-fade {
   background:
     radial-gradient(
@@ -283,7 +256,6 @@
     linear-gradient(to bottom, transparent 0%, transparent 60%, var(--background) 100%);
 }
 
-/* شبكة نقاط خفيفة تُستخدم كخلفية لبعض الأقسام (مثل الأمان والدعوة الختامية). */
 .dot-grid {
   background-image: radial-gradient(
     circle,
@@ -299,8 +271,6 @@
   );
 }
 
-/* كشف عند التمرير: يبدأ العنصر مخفياً ثم ينزلق للأعلى عند ظهوره في الشاشة.
-   يتحكم في ذلك مكوّن العميل <Reveal> عبر IntersectionObserver. */
 .reveal {
   opacity: 0;
   transform: translateY(28px);
@@ -309,13 +279,12 @@
     transform 0.7s cubic-bezier(0.21, 1.02, 0.73, 1);
   will-change: opacity, transform;
 }
-/* الحالة الظاهرة للعنصر بعد دخوله نطاق الرؤية. */
+
 .reveal-visible {
   opacity: 1;
   transform: none;
 }
 
-/* احترام تفضيل تقليل الحركة: إظهار المحتوى فوراً وتعطيل الحركات. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

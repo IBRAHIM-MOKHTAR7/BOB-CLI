@@ -1,16 +1,7 @@
-/**
- * رأس موحّد لأقسام صفحة الهبوط.
- *
- * كان نمط "شارة صغيرة + عنوان + وصف" مكرراً يدوياً في خمسة أقسام.
- * تجميعه هنا يضمن اتساق المسافات والنصوص، ويجعل تغيير أسلوب الأقسام
- * كلها process تعديلاً واحداً.
- */
-
-// نوع أيقونة Lucide — نستخدم LucideIcon حتى يقبل أي أيقونة من المكتبة.
 import type { LucideIcon } from "lucide-react"
-// نوع ReactNode لأن الوصف قد يحتوي عناصر JSX (مثل وسم code في قسم المزوّدين).
+
 import type { ReactNode } from "react"
-// غلاف الظهور التدريجي عند التمرير المستخدم في بقية أقسام الصفحة.
+
 import { Reveal } from "@/components/reveal"
 
 export function SectionHeader({
@@ -20,15 +11,15 @@ export function SectionHeader({
   description,
   className = "mb-12",
 }: {
-  /** أيقونة الشارة الجانبية للعنوان. */
+
   icon: LucideIcon
-  /** نص الشارة العلوية ( pill label ). */
+
   badge: string
-  /** عنوان القسم الرئيسي. */
+
   title: string
-  /** سطر الوصف التوضيحي أسفل العنوان (نص أو JSX). */
+
   description?: ReactNode
-  /** أصناف إضافية على غلاف Reveal (افتراضياً هامش سفلي موحّد). */
+
   className?: string
 }) {
   return (

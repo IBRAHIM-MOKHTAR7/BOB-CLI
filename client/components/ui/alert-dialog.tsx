@@ -1,41 +1,27 @@
 "use client"
 
-/**
- * نافذة تأكيد (Alert Dialog) — نافذة حوار نمطية تطلب من المستخدم قراراً صريحاً
- * قبل تنفيذ إجراء خطير أو غير قابل للتراجع، مثل حذف محادثة أو مسح بيانات.
- *
- * الأهمية في BOB: تحمي المستخدم من الأخطاء غير المقصودة، وتحبس التركيز داخل النافذة،
- * وتفرض وجود زر تأكيد وزر إلغاء واضحين، مع دعم الوصولية واتجاه RTL.
- *
- * مبنية على primitives من Base UI (نظير Radix UI) وتُعاد تسميتها هنا لتوحيد التصميم.
- */
-
 import * as React from "react"
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
 
-/** جذر المكوّن: يدير حالة الفتح والإغلاق ويجمع Trigger مع Content. */
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
 }
 
-/** العنصر الذي يفتح النافذة (زر أو أي عنصر قابل للنقر). */
 function AlertDialogTrigger({ ...props }: AlertDialogPrimitive.Trigger.Props) {
   return (
     <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />
   )
 }
 
-/** يرسم المحتوى في نهاية body كي لا يُقصّ بسبب overflow الحاويات الأب. */
 function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
   return (
     <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />
   )
 }
 
-/** الطبقة الخلفية المعتمة التي تحجب الصفحة وتمنع التفاعل معها. */
 function AlertDialogOverlay({
   className,
   ...props
@@ -52,7 +38,6 @@ function AlertDialogOverlay({
   )
 }
 
-/** الحاوية المرئية للنافذة؛ تدعم حجمين (default و sm) مع حركات دخول وخروج. */
 function AlertDialogContent({
   className,
   size = "default",
@@ -76,7 +61,6 @@ function AlertDialogContent({
   )
 }
 
-/** رأس النافذة: يجمع العنوان والوصف وأيقونة اختيارية، ويتمركز وفق حجم النافذة. */
 function AlertDialogHeader({
   className,
   ...props
@@ -93,7 +77,6 @@ function AlertDialogHeader({
   )
 }
 
-/** شريط الأزرار السفلي؛ يعكس ترتيب الأزرار على الشاشات الصغيرة ثم يصطف أفقياً. */
 function AlertDialogFooter({
   className,
   ...props
@@ -110,7 +93,6 @@ function AlertDialogFooter({
   )
 }
 
-/** مساحة مخصّصة لأيقونة أو صورة توضيحية بجانب العنوان. */
 function AlertDialogMedia({
   className,
   ...props
@@ -127,7 +109,6 @@ function AlertDialogMedia({
   )
 }
 
-/** عنوان النافذة؛ يرتبط تلقائياً بـ aria-labelledby عبر Base UI. */
 function AlertDialogTitle({
   className,
   ...props
@@ -144,7 +125,6 @@ function AlertDialogTitle({
   )
 }
 
-/** شرح تفصيلي للعواقب؛ يرتبط بـ aria-describedby لقارئات الشاشة. */
 function AlertDialogDescription({
   className,
   ...props
@@ -161,7 +141,6 @@ function AlertDialogDescription({
   )
 }
 
-/** زر التأكيد (الإجراء الأساسي) ويُعاد استخدام ستايل Button نفسه. */
 function AlertDialogAction({
   className,
   ...props
@@ -175,7 +154,6 @@ function AlertDialogAction({
   )
 }
 
-/** زر الإلغاء: يغلق النافذة عبر Close مع ستايل outline افتراضياً. */
 function AlertDialogCancel({
   className,
   variant = "outline",

@@ -1,20 +1,5 @@
 "use client"
 
-/**
- * مكوّن "الأوضاع" التفاعلي في صفحة الهبوط.
- *
- * يعرض أوضاع BOB (Plan / Agent) كتبويبات، ولكل وضع شرح مختصر
- * ومعاينة طرفية مختلفة. الهدف هو تحويل قائمة ميزات ثابتة إلى تجربة يجرّبها
- * الزائر بنفسه، فيفهم الفرق بين التخطيط والتنفيذ قبل التثبيت.
- *
- * الأهمية الهندسية:
- * - الحالة محلية بالكامل (useState) فلا حاجة لأي طلب شبكة.
- * - التبويبات تتبع نمط ARIA الصحيح (tablist/tab/tabpanel) وتدعم الأسهم.
- * - المحتوى يُعاد تركيبه بمفتاح key عند تغيير الوضع لإعادة تشغيل حركة الظهور.
- */
-
-// hooks: الحالة المحلية ومراجع أزرار التبويبات للتنقل بلوحة المفاتيح،
-// ونوع ComponentType لوصف أيقونة قابلة للتبديل بين الأوضاع.
 import {
   useRef,
   useState,
@@ -22,19 +7,14 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react"
 
-// أيقونات الأوضاع والعلامات المستخدمة في الشرح والمعاينة.
 import { Bot, Check, ClipboardList, Terminal } from "lucide-react"
 
-// دمج الأصناف الشرطية.
 import { cn } from "cn"
 
-// نوع أيقونة مبسّط: يكفينا className لأن كل أيقونات lucide تقبلها.
 type IconComponent = ComponentType<{ className?: string }>
 
-// معرّفات الأوضاع المتاحة؛ نوع اتحاد يمنع تمرير قيمة غير معروفة.
 type ModeId = "plan" | "agent"
 
-// أنواع أسطر المعاينة الطرفية، ولكل نوع لون ومعالجة عرض مختلفة.
 type TerminalLineKind = "cmd" | "muted" | "user" | "bob" | "ok" | "note" | "warn"
 
 type TerminalLine = {
@@ -50,19 +30,17 @@ type Mode = {
   description: string
   points: string[]
   icon: IconComponent
-  /** تدرّج خلفية الأيقونة (أصناف كاملة حتى يلتقطها Tailwind). */
+
   iconBg: string
-  /** تدرّج الهالة خلف نافذة الطرفية. */
+
   glow: string
-  /** أصناف شارة الوضع داخل شريط النافذة. */
+
   badge: string
-  /** أصناف علامة الصح في قائمة النقاط. */
+
   check: string
   terminal: TerminalLine[]
 }
 
-// بيانات الأوضاع. الأصناف مكتوبة كاملة (لا تركيب ديناميكي)
-// حتى يستطيع ماسح Tailwind توليدها في ملف CSS النهائي.
 const MODES: Mode[] = [
   {
     id: "plan",
@@ -126,10 +104,6 @@ const MODES: Mode[] = [
   },
 ]
 
-/**
- * عرض سطر واحد من المعاينة الطرفية حسب نوعه.
- * فصل هذا المنطق يبقي JSX الرئيسي مقروءاً ويسهّل إضافة أنواع أسطر جديدة.
- */
 function TerminalLineView({ line }: { line: TerminalLine }) {
   switch (line.kind) {
     case "cmd":
@@ -172,27 +146,16 @@ function TerminalLineView({ line }: { line: TerminalLine }) {
   }
 }
 
-/**
- * الواجهة الرئيسية: تبويبات في الأعلى، ثم لوحة مقسومة إلى شرح (يسار)
- * ومعاينة طرفية (يمين) على الشاشات الكبيرة.
- */
 export function ModeShowcase() {
-  // الوضع النشط حالياً؛ Plan هو الافتراضي لأنه أول خطوة في سير العمل.
+
   const [activeId, setActiveId] = useState<ModeId>("plan")
 
-  // مراجع أزرار التبويبات لتنفيذ التنقل بالأسهم (roving tabindex).
   const tabRefs = useRef<Partial<Record<ModeId, HTMLButtonElement | null>>>({})
 
-  // الوضع المطابق للمعرّف النشط. non-null assertion آمنة لأن كل id في MODES.
   const activeMode = MODES.find((mode) => mode.id === activeId) ?? MODES[0]
 
-  // نستخرج الأيقونة في متغيّر يبدأ بحرف كبير لاستخدامها كمكوّن JSX.
   const ActiveIcon = activeMode.icon
 
-  /**
-   * التنقل بين التبويبات بالأسهم اليمين/اليسار مع لفّ الدوران.
-   * ننقل التركيز أيضاً حتى يبقى المستخدم على التبويب الجديد.
-   */
   function handleTabKeyDown(
     event: ReactKeyboardEvent<HTMLButtonElement>,
     index: number
@@ -207,7 +170,7 @@ export function ModeShowcase() {
 
   return (
     <div className="mx-auto w-full max-w-5xl">
-      {/* شريط التبويبات: خلفية كبسولة وزجاجية، والتبويب النشط يبرز بلون الوضع */}
+
       <div
         role="tablist"
         aria-label="BOB modes"
@@ -243,7 +206,6 @@ export function ModeShowcase() {
         })}
       </div>
 
-      {/* لوحة المحتوى: شرح على اليسار ومعاينة طرفية على اليمين */}
       <div
         role="tabpanel"
         id="mode-panel"
@@ -251,7 +213,7 @@ export function ModeShowcase() {
         tabIndex={0}
         className="grid items-center gap-10 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:grid-cols-[0.9fr_1.1fr]"
       >
-        {/* جانب الشرح: يتغيّر بالكامل مع الوضع النشط */}
+
         <div key={`${activeMode.id}-copy`} className="animate-fade-up">
           <div className="mb-4 flex items-center gap-3">
             <span
@@ -288,7 +250,6 @@ export function ModeShowcase() {
             ))}
           </ul>
 
-          {/* تذكير بأن التبديل بين الأوضاع متاح داخل الجلسة نفسها */}
           <div className="mt-8 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
             <Terminal className="size-4 text-primary" />
             Switch anytime with
@@ -302,7 +263,6 @@ export function ModeShowcase() {
           </div>
         </div>
 
-        {/* جانب المعاينة: نافذة طرفية داكنة مع هالة بلون الوضع */}
         <div className="relative">
           <div
             aria-hidden
@@ -312,7 +272,7 @@ export function ModeShowcase() {
             )}
           />
           <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/95 shadow-2xl shadow-black/30">
-            {/* شريط عنوان النافذة */}
+
             <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
               <span className="size-2.5 rounded-full bg-red-400/80" />
               <span className="size-2.5 rounded-full bg-amber-400/80" />
@@ -331,7 +291,6 @@ export function ModeShowcase() {
               </span>
             </div>
 
-            {/* أسطر المعاينة: key يعيد تركيب المحتوى لتشغيل حركة الظهور */}
             <div
               key={`${activeMode.id}-terminal`}
               className="animate-fade-up space-y-1.5 p-5 font-mono text-[12.5px] leading-relaxed"
@@ -339,7 +298,7 @@ export function ModeShowcase() {
               {activeMode.terminal.map((line, index) => (
                 <TerminalLineView key={`${line.kind}-${index}`} line={line} />
               ))}
-              {/* مؤشر وميض في نهاية الطرفية يوحي بأن الجلسة ما زالت حية */}
+
               <div className="pt-1">
                 <span className="text-emerald-400">$</span>{" "}
                 <span className="animate-blink inline-block h-3.5 w-1.5 translate-y-0.5 bg-zinc-300" />

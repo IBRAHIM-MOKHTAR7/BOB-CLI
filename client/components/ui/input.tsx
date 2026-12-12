@@ -1,15 +1,7 @@
-/**
- * حقل إدخال (Input) — حقل نصي أحادي السطر لكل النماذج في BOB.
- *
- * الأهمية في BOB: نقطة الإدخال الأساسية (البحث، الرسائل، مفاتيح API)، ويدعم
- * حالات التركيز والخطأ والتعطيل وحقول الملفات، مع خلفية شفافة تنسجم مع الثيم.
- */
-
 import * as React from "react"
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cn } from "cn"
 
-/** يعيد توجيه كل props إلى input الأصلي عبر Base UI مع ستايل موحّد. */
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <InputPrimitive

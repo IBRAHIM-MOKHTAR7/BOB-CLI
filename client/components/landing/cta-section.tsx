@@ -1,22 +1,20 @@
-/**
- * قسم دعوة الإجراء الختامية (Final CTA) + تذييل الصفحة.
- *
- * الـ CTA آخر فرصة للتحويل، لذا تعيد الفكرة الأساسية بجملة واحدة وزرّين
- * بلا مشتتات بصرية، فوق خلفية متدرّجة تمنح القسم ثقلاً بصرياً.
- * التذييل يجمع هوية المشروع وروابط تنقّل سريعة إلى الأقسام نفسها.
- */
+"use client"
 
-// مكوّن الزر الأساسي وعبور الروابط الداخلية.
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-// أيقونات: سهم زر الدعوة، شرارة الشارة، وشعار البوت في التذييل.
+
 import { ArrowRight, Bot, Sparkles } from "lucide-react"
-// تأثير الظهور عند التمرير.
+
 import { Reveal } from "@/components/reveal"
-// روابط التذييل المعرّفة في ملف البيانات المشترك.
+
 import { FOOTER_LINKS } from "./landing-data"
 
+import { authClient } from "@/lib/auth-client"
+
 export function CtaSection() {
+  const { data: session } = authClient.useSession()
+  const user = session?.user
+
   return (
     <section className="relative overflow-hidden border-b border-border/60">
       <div aria-hidden className="dot-grid absolute inset-0 opacity-50" />
@@ -26,40 +24,77 @@ export function CtaSection() {
       />
       <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 py-24 text-center sm:px-6">
         <Reveal>
-          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
-            <Sparkles className="size-3.5 text-indigo-500 dark:text-indigo-300" />
-            Start in under a minute
-          </span>
-          <h2 className="max-w-3xl text-balance text-4xl font-bold tracking-tight sm:text-5xl">
-            Put AI in your terminal.
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-            Sign in with GitHub, run one command, and start building with the models you
-            already trust.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Button
-              size="lg"
-              className="group h-11 bg-gradient-to-r from-indigo-600 to-violet-600 px-6 text-sm text-white shadow-lg shadow-indigo-600/20 transition-all hover:-translate-y-0.5 hover:from-indigo-500 hover:to-violet-500"
-              nativeButton={false}
-              render={<Link href="/sign-in" />}
-            >
-              Get started free
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="h-11 border-border/80 bg-background/50 px-6 text-sm backdrop-blur transition-transform hover:-translate-y-0.5"
-              nativeButton={false}
-              render={<Link href="#commands" />}
-            >
-              Explore commands
-            </Button>
-          </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            No credit card · Works with your own API keys or a local Ollama model.
-          </p>
+          {user ? (
+            <>
+              <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
+                <Sparkles className="size-3.5 text-indigo-500 dark:text-indigo-300" />
+                Welcome back{user.name ? `, ${user.name}` : ""}
+              </span>
+              <h2 className="max-w-3xl text-balance text-4xl font-bold tracking-tight sm:text-5xl">
+                Ready to jump back in?
+              </h2>
+              <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
+                Manage your saved conversations, check active terminal sessions, or launch BOB from your shell.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <Button
+                  size="lg"
+                  className="group h-11 bg-gradient-to-r from-indigo-600 to-violet-600 px-6 text-sm text-white shadow-lg shadow-indigo-600/20 transition-all hover:-translate-y-0.5 hover:from-indigo-500 hover:to-violet-500"
+                  nativeButton={false}
+                  render={<Link href="/dashboard" />}
+                >
+                  Open Dashboard
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </Button>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="h-11 border-border/80 bg-background/50 px-6 text-sm backdrop-blur transition-transform hover:-translate-y-0.5"
+                  nativeButton={false}
+                  render={<Link href="#commands" />}
+                >
+                  Explore commands
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
+                <Sparkles className="size-3.5 text-indigo-500 dark:text-indigo-300" />
+                Start in under a minute
+              </span>
+              <h2 className="max-w-3xl text-balance text-4xl font-bold tracking-tight sm:text-5xl">
+                Put AI in your terminal.
+              </h2>
+              <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
+                Sign in with GitHub, run one command, and start building with the models you
+                already trust.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <Button
+                  size="lg"
+                  className="group h-11 bg-gradient-to-r from-indigo-600 to-violet-600 px-6 text-sm text-white shadow-lg shadow-indigo-600/20 transition-all hover:-translate-y-0.5 hover:from-indigo-500 hover:to-violet-500"
+                  nativeButton={false}
+                  render={<Link href="/sign-in" />}
+                >
+                  Get started free
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </Button>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="h-11 border-border/80 bg-background/50 px-6 text-sm backdrop-blur transition-transform hover:-translate-y-0.5"
+                  nativeButton={false}
+                  render={<Link href="#commands" />}
+                >
+                  Explore commands
+                </Button>
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground">
+                No credit card · Works with your own API keys or a local Ollama model.
+              </p>
+            </>
+          )}
         </Reveal>
       </div>
     </section>

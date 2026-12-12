@@ -1,16 +1,9 @@
-/**
- * قسم الأوامر (Commands) — مرجع مختصر بدل توثيق كامل.
- *
- * الهدف أن يرى المستخدم صِغر سطح الأوامر فيثق أنه يستطيع حفظه بسرعة.
- */
-
-// أيقونة شارة القسم.
 import { Terminal } from "lucide-react"
-// دمج الأصناف الشرطية لرسم الحدّ بين الصفوف.
+
 import { cn } from "cn"
-// تأثير الظهور عند التمرير.
+
 import { Reveal } from "@/components/reveal"
-// رأس القسم الموحّد وبيانات الأوامر.
+
 import { SectionHeader } from "./section-header"
 import { COMMANDS } from "./landing-data"
 
@@ -25,8 +18,6 @@ export function CommandsSection() {
           description="A small surface you can actually remember — every command does one thing well."
         />
 
-        {/* نرسم الحدّ العلوي لكل صف بعد الأول فقط، فيبدو الجدول كقائمة
-            متصلة بلا خط زائد أعلى أول عنصر */}
         <Reveal delay={120} className="mx-auto max-w-2xl">
           <div className="overflow-hidden rounded-2xl border border-border bg-card/60 transition-shadow duration-300 hover:shadow-xl hover:shadow-indigo-500/5">
             {COMMANDS.map((cmd, index) => (
