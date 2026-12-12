@@ -4,8 +4,7 @@
   "description": "Terminal AI coding assistant with device-flow login — Plan Mode and Agent Mode app generation, powered by Gemini, OpenAI, Anthropic or a local Ollama model. This package also ships the BOB API server.",
   "main": "dist/index.js",
   "bin": {
-    "BOB": "./dist/cli/main.js",
-    "bob": "./dist/cli/main.js"
+    "bob": "dist/cli/main.js"
   },
   "files": [
     "dist",
