@@ -12,6 +12,7 @@
   },
   "include": [
     "prisma.config.ts",
-    "src/**/*"
+    "src/**/*",
+    "api/**/*"
   ]
 }
