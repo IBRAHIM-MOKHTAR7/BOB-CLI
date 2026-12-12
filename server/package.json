@@ -47,6 +47,14 @@
   ],
   "author": "BOB CLI contributors",
   "license": "ISC",
+  "homepage": "https://github.com/IBRAHIM-MOKHTAR7/BOB-CLI",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IBRAHIM-MOKHTAR7/BOB-CLI.git"
+  },
+  "bugs": {
+    "url": "https://github.com/IBRAHIM-MOKHTAR7/BOB-CLI/issues"
+  },
   "type": "module",
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.53",
