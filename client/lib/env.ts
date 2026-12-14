@@ -22,15 +22,10 @@ function readOrigin(envVar: string, fallback: string): string {
   }
 }
 
-let cache: ClientEnv | null = null;
-
 export function clientEnv(): ClientEnv {
-  if (cache) return cache;
-  cache = {
-    appUrl: readOrigin("NEXT_PUBLIC_APP_URL", DEFAULT_APP_URL),
-    apiUrl: readOrigin("NEXT_PUBLIC_AUTH_SERVER_URL", DEFAULT_API_URL),
-  };
-  return cache;
+  const appUrl = readOrigin("NEXT_PUBLIC_APP_URL", DEFAULT_APP_URL);
+  const apiUrl = readOrigin("NEXT_PUBLIC_AUTH_SERVER_URL", DEFAULT_API_URL);
+  return { appUrl, apiUrl };
 }
 
 if (process.env.NODE_ENV !== "production") {
