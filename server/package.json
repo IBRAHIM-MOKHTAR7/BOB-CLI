@@ -1,6 +1,6 @@
 {
   "name": "bob-ai-cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Terminal AI coding assistant with device-flow login — Plan Mode and Agent Mode app generation, powered by Gemini, OpenAI, Anthropic or a local Ollama model. This package also ships the BOB API server.",
   "main": "dist/index.js",
   "bin": {
