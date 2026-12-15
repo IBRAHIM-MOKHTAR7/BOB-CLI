@@ -21,6 +21,14 @@ export const auth = betterAuth({
   secret: betterAuthSecret(),
 
   trustedOrigins: allOrigins(),
+  advanced: {
+    useSecureCookies: env.isProduction,
+    defaultCookieAttributes: {
+      sameSite: "lax",
+      secure: env.isProduction,
+      httpOnly: true,
+    },
+  },
   plugins: [
     deviceAuthorization({
       expiresIn: "30m",
