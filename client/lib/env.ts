@@ -7,6 +7,8 @@ export interface ClientEnv {
 
 const DEFAULT_APP_URL = "http://localhost:3000";
 const DEFAULT_API_URL = "http://localhost:3005";
+const PRODUCTION_APP_URL = "https://bob-cli-sigma.vercel.app";
+const PRODUCTION_API_URL = "https://bob-cli-u2xl.vercel.app";
 
 function readOrigin(envVar: string, fallback: string): string {
   const raw = process.env[envVar]?.trim();
@@ -23,8 +25,15 @@ function readOrigin(envVar: string, fallback: string): string {
 }
 
 export function clientEnv(): ClientEnv {
-  const appUrl = readOrigin("NEXT_PUBLIC_APP_URL", DEFAULT_APP_URL);
-  const apiUrl = readOrigin("NEXT_PUBLIC_AUTH_SERVER_URL", DEFAULT_API_URL);
+  const production = process.env.NODE_ENV === "production";
+  const appUrl = readOrigin(
+    "NEXT_PUBLIC_APP_URL",
+    production ? PRODUCTION_APP_URL : DEFAULT_APP_URL
+  );
+  const apiUrl = readOrigin(
+    "NEXT_PUBLIC_AUTH_SERVER_URL",
+    production ? PRODUCTION_API_URL : DEFAULT_API_URL
+  );
   return { appUrl, apiUrl };
 }
 

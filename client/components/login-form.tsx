@@ -10,8 +10,6 @@ import { Spinner } from "@/components/ui/spinner";
 
 import { authClient } from "@/lib/auth-client";
 
-import { clientEnv } from "@/lib/env";
-
 import { ShieldCheck, Terminal, Sparkles, Lock } from "lucide-react";
 
 import { toast } from "sonner";
@@ -28,7 +26,7 @@ export function LoginForm() {
       await authClient.signIn.social({
         provider: "github",
 
-        callbackURL: clientEnv().appUrl,
+        callbackURL: window.location.origin,
       });
      } catch (err: unknown) {
 

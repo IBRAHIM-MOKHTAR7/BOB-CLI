@@ -111,7 +111,11 @@ function loadEnv(): AppEnv {
     port: readPort(),
     clientAppUrl,
 
-    trustedOrigins: [clientAppUrl, ...extraOrigins],
+    trustedOrigins: [
+      clientAppUrl,
+      "https://*-ibrahim-mokhtar7s-projects.vercel.app",
+      ...extraOrigins,
+    ],
 
     databaseUrl: process.env["DATABASE_URL"]?.trim() ?? "",
     betterAuthSecret: process.env["BETTER_AUTH_SECRET"]?.trim() ?? "",
@@ -133,6 +137,18 @@ export const env: AppEnv = loadEnv();
 
 export function allOrigins(): string[] {
   return [...new Set([...env.trustedOrigins, ...env.allowedOrigins])];
+}
+
+function matchesOrigin(origin: string, pattern: string): boolean {
+  if (!pattern.includes("*")) return origin === pattern;
+  const expression = pattern
+    .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/\*/g, "[^/]*");
+  return new RegExp(`^${expression}$`).test(origin);
+}
+
+export function isOriginAllowed(origin: string): boolean {
+  return allOrigins().some((pattern) => matchesOrigin(origin, pattern));
 }
 
 export function betterAuthSecret(): string {

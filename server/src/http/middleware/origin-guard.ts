@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 
 import { ApiError } from "../../lib/api-error.js";
 
-import { allOrigins } from "../../lib/env.js";
+import { isOriginAllowed } from "../../lib/env.js";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
@@ -26,7 +26,7 @@ export function originGuard(req: Request, _res: Response, next: NextFunction): v
     return;
   }
 
-  if (allOrigins().includes(origin)) {
+  if (isOriginAllowed(origin)) {
     next();
     return;
   }

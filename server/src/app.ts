@@ -6,7 +6,7 @@ import { toNodeHandler } from "better-auth/node";
 
 import { auth } from "./lib/auth.js";
 
-import { env, allOrigins } from "./lib/env.js";
+import { env, isOriginAllowed } from "./lib/env.js";
 
 import { applyRateLimitHeaders, rateLimiter, rateLimitKey } from "./lib/rate-limit.js";
 
@@ -34,8 +34,6 @@ const GLOBAL_RATE_LIMIT = {
 
 function corsOptions(): CorsOptions {
 
-  const allowed = new Set(allOrigins());
-
   return {
     origin(origin, callback) {
       if (!origin) {
@@ -44,7 +42,7 @@ function corsOptions(): CorsOptions {
         return;
       }
 
-      callback(null, allowed.has(origin));
+      callback(null, isOriginAllowed(origin));
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
