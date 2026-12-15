@@ -26,14 +26,29 @@ function readOrigin(envVar: string, fallback: string): string {
 
 export function clientEnv(): ClientEnv {
   const production = process.env.NODE_ENV === "production";
-  const appUrl = readOrigin(
+  let appUrl = readOrigin(
     "NEXT_PUBLIC_APP_URL",
     production ? PRODUCTION_APP_URL : DEFAULT_APP_URL
   );
-  const apiUrl = readOrigin(
+  let apiUrl = readOrigin(
     "NEXT_PUBLIC_AUTH_SERVER_URL",
     production ? PRODUCTION_API_URL : DEFAULT_API_URL
   );
+
+  if (typeof window !== "undefined") {
+    const hostname = window.location.hostname;
+    const deployed = hostname !== "localhost" && hostname !== "127.0.0.1";
+
+    if (deployed) {
+      if (new URL(appUrl).hostname === "localhost") {
+        appUrl = PRODUCTION_APP_URL;
+      }
+      if (new URL(apiUrl).hostname === "localhost") {
+        apiUrl = PRODUCTION_API_URL;
+      }
+    }
+  }
+
   return { appUrl, apiUrl };
 }
 
