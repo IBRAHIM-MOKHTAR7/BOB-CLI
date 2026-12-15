@@ -24,7 +24,11 @@ function readOrigin(envVar: string, fallback: string): string {
   }
 }
 
+let cache: ClientEnv | null = null;
+
 export function clientEnv(): ClientEnv {
+  if (cache) return cache;
+
   const production = process.env.NODE_ENV === "production";
   let appUrl = readOrigin(
     "NEXT_PUBLIC_APP_URL",
@@ -49,7 +53,8 @@ export function clientEnv(): ClientEnv {
     }
   }
 
-  return { appUrl, apiUrl };
+  cache = { appUrl, apiUrl };
+  return cache;
 }
 
 if (process.env.NODE_ENV !== "production") {
