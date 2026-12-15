@@ -40,3 +40,6 @@ prisma/migrations/dev.db*
 tmp/
 temp/
 *.tmp
+
+.vercel
+.env*

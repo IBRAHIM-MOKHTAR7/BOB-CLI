@@ -94,3 +94,5 @@ export function createApp(): Express {
   log.debug(`CORS allow-list: ${env.trustedOrigins.join(", ")}`);
   return app;
 }
+
+export default createApp();

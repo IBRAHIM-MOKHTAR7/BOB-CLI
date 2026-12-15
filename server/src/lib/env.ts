@@ -113,6 +113,7 @@ function loadEnv(): AppEnv {
 
     trustedOrigins: [
       clientAppUrl,
+      "https://bob-cli-sigma.vercel.app",
       "https://*-ibrahim-mokhtar7s-projects.vercel.app",
       ...extraOrigins,
     ],
